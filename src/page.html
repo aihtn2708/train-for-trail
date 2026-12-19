@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train for Trail</title>
+<meta name="claude:search" content="Train for Trail is a bilingual Vietnamese and English website of supplementary strength exercises for trail runners. It opens straight onto a library of animated stick-figure demos with voice guidance, grouped by purpose with muscle and equipment filters. A slide-in combo builder makes goal-based or hand-picked workouts with a set and circuit timer; research, a season plan and sources open on demand. Like an illustrated exercise library or training app on a mountain-themed page.">
+<script>try{var l=localStorage.getItem('tsl-lang')||((navigator.language||'').slice(0,2)==='vi'?'vi':'en');document.documentElement.dataset.lang=l;document.documentElement.lang=l}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 22%22%3E%3Cpath d=%22M1 21 11 5l5 8 4-5 9 13Z%22 fill=%22%23ff5a36%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ec,#0d1611);--card:light-dark(#fffdf8,#142019);--ink:light-dark(#13201a,#ebe6d8);--mute:light-dark(#4b5a52,#a8b3ab);--line:light-dark(#d9d2c1,#2a3a31);--pine:#123a2c;--moss:light-dark(#2f5d46,#86bb9e);--sand:light-dark(#e8dcc2,#2a382f);--blaze:#ff5a36;--blazeInk:light-dark(#c2361a,#ff7a5c);--fig:light-dark(#13201a,#ebe6d8);--fig2:light-dark(#9db4a7,#4e695a);--stage:light-dark(#efe8d8,#101b15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-lang=vi] .en,:root[data-lang=en] .vi{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Be Vietnam Pro",sans-serif;line-height:1.05;margin:0;font-weight:700}
+a{color:var(--moss)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blaze);outline-offset:2px}
+.scroll{overflow-x:auto}.scroll>*{flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--pine);color:#f3eedf}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.brand{font:800 22px/1 "Barlow Condensed",sans-serif;color:#f3eedf;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px}
+.brand svg{width:30px;height:22px}
+.links{display:flex;gap:4px;flex:1;white-space:nowrap}
+.links a{color:#dfe9e0;text-decoration:none;padding:10px 10px;border-radius:8px;font-size:15px}
+.links a:hover{background:#ffffff14}
+.lang{display:flex;background:#0a271d;border-radius:999px;padding:3px;flex:none}
+.lang button{border:0;background:none;color:#cfe0d4;min-width:48px;min-height:40px;border-radius:999px;font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--blaze);color:#1b0d07}
+.navcount{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--blaze);color:#1b0d07;font-size:12px;font-weight:700;padding:0 5px;margin-left:2px}
+@media(max-width:640px){.brand>span{display:none}.top .wrap{gap:8px}.links a{padding:10px 7px;font-size:14px}}
+</style>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
+    <div class="links scroll">
+      <a href="#combo" data-open-combo><span class="en">Combo</span><span class="vi">Combo</span> <span class="navcount" id="navCount" hidden></span></a>
+      <a href="#library"><span class="en">Exercises</span><span class="vi">Bài tập</span></a>
+      <a href="#why"><span class="en">Reference</span><span class="vi">Tham khảo</span></a>
+      <a href="#plan"><span class="en">Plan</span><span class="vi">Giáo án</span></a>
+    </div>
+    <div class="lang" role="group" aria-label="Language / Ngôn ngữ">
+      <button type="button" id="lang-vi" data-l="vi" aria-pressed="false">VI</button>
+      <button type="button" id="lang-en" data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</nav>
+
+<style>
+.hero{position:relative;background:linear-gradient(#f1dcae,#f6b27c 70%);overflow:hidden;color:#13201a}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1dcaef2 0,#f1dcaecc 30%,#f1dcae00 58%);pointer-events:none}
+@media(max-width:700px){.hero::after{background:linear-gradient(180deg,#f1dcaef0 0,#f1dcaed9 52%,#f1dcae00 78%)}}
+.hero .wrap{position:relative;z-index:1;min-height:clamp(250px,30vw,360px);display:flex;flex-direction:column;padding-top:clamp(22px,3.4vw,44px);padding-bottom:22px}
+.hero h1{font-size:clamp(44px,6vw,72px);color:#13201a;letter-spacing:-.01em}
+.hero .lead{font-size:clamp(15px,1.5vw,18px);max-width:36ch;margin:8px 0 0;color:#22322a}
+.stats{margin:0 0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;color:#f3eedf}
+.stat{background:#0b2a1fd9;border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:800 clamp(34px,4vw,46px)/1 "Barlow Condensed",sans-serif;color:#ff7a5c}
+.stat span{font-size:14px;line-height:1.4;display:block;margin-top:4px}
+.stat small{display:block;color:#a9c3b3;font-size:13px;margin-top:4px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;font-weight:600;font-size:16px;text-decoration:none;background:var(--blaze);color:#1b0d07}
+.btn.ghost{background:#13201a;color:#f3eedf}
+.cta{margin-top:16px}
+@media(max-width:600px){.hero .wrap{min-height:0;padding-top:18px;padding-bottom:18px}.hero h1{font-size:40px}.hero .lead{max-width:none;font-size:14.5px;line-height:1.45}.cta{margin-top:12px}.cta .btn{min-height:44px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:10px}.stat b{font-size:28px}.stat span{font-size:13px}.stat small{display:none}}
+</style>
+<header class="hero" id="top">
+  <svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c9b6"/><stop offset="1" stop-color="#9fb6a4"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9580"/><stop offset="1" stop-color="#557d68"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36654d"/><stop offset="1" stop-color="#244c39"/></linearGradient>
+    </defs>
+    <circle cx="725" cy="262" r="64" fill="#ffe7b3"/>
+    <path d="M0 330 140 220 230 280 360 160 470 250 560 200 690 300 820 170 950 270 1060 210 1200 290V560H0Z" fill="url(#g1)"/>
+    <path d="M360 160 395 205 372 214 340 182Z M820 170 860 214 835 222 800 192Z" fill="#e9efe4" opacity=".8"/>
+    <path d="M0 400C90 350 160 310 250 330S400 270 480 300 610 360 700 320 860 250 960 300 1110 340 1200 310V560H0Z" fill="url(#g2)"/>
+    <g id="heroRunner" transform="translate(657 226) scale(.5)"></g>
+    <path d="M0 470C120 430 210 380 330 400S520 360 640 395 820 440 930 405 1110 360 1200 380V560H0Z" fill="url(#g3)"/>
+    <path d="M300 405C340 420 380 425 420 410" stroke="#ffffff22" stroke-width="3" fill="none"/>
+    <g fill="#1a4332">
+      <path d="M90 455c10-38 18-60 22-70 4 10 12 32 22 70Z"/><path d="M128 448c8-30 14-48 17-56 3 8 9 26 17 56Z"/>
+      <path d="M1010 420c9-34 16-54 20-63 4 9 11 29 20 63Z"/><path d="M1045 415c7-26 12-41 15-48 3 7 8 22 15 48Z"/><path d="M1080 410c9-34 16-54 20-63 4 9 11 29 20 63Z"/>
+    </g>
+    <path d="M0 520C160 500 300 470 450 478S700 520 860 500 1060 452 1200 460V560H0Z" fill="#123a2c"/>
+    <path d="M60 520C220 505 330 486 460 492S690 516 840 504" stroke="#e8dcc2" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" fill="none" opacity=".75"/>
+    
+  </svg>
+  <div class="wrap">
+    <h1>Train for Trail</h1>
+    <p class="lead"><span class="en">28 animated strength exercises for trail runners, with voice guidance. Tap any exercise below, or build today’s combo.</span><span class="vi">28 bài tập sức mạnh có hoạt ảnh và giọng hướng dẫn cho người chạy trail. Chọn bài tập bên dưới, hoặc tạo combo hôm nay.</span></p>
+    <div class="cta"><button type="button" class="btn" data-open-combo><span class="en">Build today’s combo</span><span class="vi">Tạo combo hôm nay</span></button></div>
+  </div>
+</header>
+
+
+<style>
+#library{background:var(--sand)}
+.filters{z-index:10;background:var(--sand);padding-block:12px;margin-top:20px;border-bottom:1px solid var(--line)}
+@media(min-width:900px){.filters{position:sticky;top:60px}}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;padding-bottom:4px}
+.frow+.frow{margin-top:6px}
+.frow>span{font-size:14px;color:var(--mute);flex:none;width:5.6em}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#f3eedf}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--moss);color:#0d1611}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
+.tools .chip{min-height:44px}
+.tools #count{margin-right:auto}
+.sec{padding-top:clamp(32px,5vw,56px)}
+@media(max-width:600px){#library{padding-top:14px}#library>.wrap>.h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#library .kicker{display:none}.filters{margin-top:0!important}.sechead p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.sechead p.open{display:block}.filters{margin-top:10px;padding-block:8px}.frow>span{width:4.6em;font-size:13.5px}.tools{margin-top:4px}.sec:first-of-type{padding-top:20px}.sechead{margin-bottom:14px}.sechead h2{font-size:28px}}
+.sechead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 40px;align-items:end;margin-bottom:20px}
+@media(max-width:760px){.sechead{grid-template-columns:minmax(0,1fr)}}
+.sechead h2{font-size:clamp(30px,3.6vw,44px)}
+.sechead p{margin:0;color:var(--mute);font-size:15.5px}
+.sechead p b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.empty{padding:40px 0;font-size:18px}
+</style>
+<section class="band" id="library">
+  <div class="wrap">
+    <p class="kicker"><span class="en">Exercise library</span><span class="vi">Thư viện bài tập</span></p>
+    <h2 class="h2"><span class="en">Eight jobs your legs do on a trail</span><span class="vi">Tám nhiệm vụ đôi chân làm trên đường mòn</span></h2>
+    <div class="filters">
+      <div class="frow scroll" id="fm"><span><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span></div>
+      <div class="frow scroll" id="fe"><span><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span></div>
+      <div class="tools"><span id="count"></span>
+        <button type="button" class="chip" id="slow" aria-pressed="false"><span class="en">Slow motion</span><span class="vi">Chậm lại</span></button>
+        <button type="button" class="chip" id="pauseAll" aria-pressed="false"><span class="en">Pause all</span><span class="vi">Dừng tất cả</span></button>
+      </div>
+    </div>
+
+    <div class="sec" data-sec="down"><div class="sechead"><h2><span class="en">Downhill durability</span><span class="vi">Bền bỉ khi xuống dốc</span></h2><p><span class="en">Every descent step is a controlled landing on a lengthening quad. Training slow, heavy eccentrics builds the <b>repeated-bout protection</b> that keeps your legs working in the last third of a mountain race.</span><span class="vi">Mỗi bước xuống dốc là một cú tiếp đất có kiểm soát trên cơ tứ đầu đang bị kéo dài. Tập ly tâm chậm và nặng tạo nên <b>khả năng bảo vệ nhờ hiệu ứng lặp lại</b>, giúp chân còn sức ở phần ba cuối của cuộc đua núi.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="up"><div class="sechead"><h2><span class="en">Climbing power</span><span class="vi">Sức mạnh leo dốc</span></h2><p><span class="en">Steep climbs are hundreds of single-leg step-ups carrying your body and pack. <b>Glutes and quads</b> do the lifting; heavier strength work also makes every stride cheaper in energy.</span><span class="vi">Leo dốc gắt là hàng trăm lần bước lên bằng một chân, mang theo cơ thể và balo. <b>Cơ mông và tứ đầu</b> làm việc nâng; tập sức mạnh nặng hơn còn giúp mỗi bước chạy tốn ít năng lượng hơn.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="ankle"><div class="sechead"><h2><span class="en">Ankle and foot resilience</span><span class="vi">Cổ chân và bàn chân bền bỉ</span></h2><p><span class="en">Roots, rocks and cambered singletrack. Strong <b>calves and shins</b> absorb the landings, and balance training cuts sprains — especially if you have rolled an ankle before.</span><span class="vi">Rễ cây, đá và lối mòn nghiêng. <b>Bắp chân và ống chân</b> khỏe hấp thụ cú tiếp đất, còn tập thăng bằng giúp giảm lật cổ chân — nhất là khi bạn từng bị lật trước đây.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="hip"><div class="sechead"><h2><span class="en">Hip and knee control</span><span class="vi">Kiểm soát hông và gối</span></h2><p><span class="en">The <b>gluteus medius</b> holds your pelvis level on every single-leg landing. When it tires, the knee drifts inward — a pattern linked to runner’s knee and IT-band pain.</span><span class="vi"><b>Cơ mông nhỡ</b> giữ khung chậu cân bằng mỗi lần tiếp đất bằng một chân. Khi cơ này mỏi, gối trôi vào trong — kiểu chuyển động liên quan đến đau gối runner và đau dải chậu chày.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="post"><div class="sechead"><h2><span class="en">Posterior chain</span><span class="vi">Chuỗi cơ sau</span></h2><p><span class="en"><b>Hamstrings and glutes</b> drive power-hiking and decelerate the swing leg. Nordic curls are the best-proven hamstring protection; after a build-up, about 48 reps a week maintains the gains.</span><span class="vi"><b>Cơ đùi sau và mông</b> tạo lực khi leo dốc kiểu đi bộ nhanh và giảm tốc chân lăng. Nordic là bài bảo vệ đùi sau được chứng minh tốt nhất; sau giai đoạn tăng dần, khoảng 48 lần mỗi tuần đủ để duy trì.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="core"><div class="sechead"><h2><span class="en">Core and posture</span><span class="vi">Cơ lõi và tư thế</span></h2><p><span class="en">A stiff trunk keeps you upright late in a race, under a pack and on poles. Honest note: core work rests more on <b>coaching consensus</b> than on trials — keep it short and do it after the leg work.</span><span class="vi">Thân người vững giữ bạn thẳng lưng ở cuối cuộc đua, khi đeo balo và dùng gậy. Nói thật: bài cơ lõi dựa nhiều vào <b>kinh nghiệm huấn luyện</b> hơn là thử nghiệm — tập ngắn gọn và tập sau phần chân.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="endur"><div class="sechead"><h2><span class="en">Muscular endurance</span><span class="vi">Sức bền cơ bắp</span></h2><p><span class="en">Long races drain leg strength: after mountain ultras, runners lose <b>about a quarter of their maximal quad and calf force</b>. Longer sets, holds and circuits train muscles to keep working when tired. Use them alongside heavy lifting, not instead of it — heavy and explosive work has the stronger evidence for running economy.</span><span class="vi">Đường đua dài bào mòn sức mạnh của chân: sau các giải ultra địa hình núi, runner mất <b>khoảng một phần tư lực tối đa của cơ tứ đầu và bắp chân</b>. Hiệp dài, giữ tĩnh và circuit giúp cơ tiếp tục làm việc khi đã mỏi. Tập song song với tạ nặng, không thay thế — tạ nặng và bài bùng nổ có bằng chứng mạnh hơn về hiệu quả chạy.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="plyo"><div class="sechead"><h2><span class="en">Spring and reactivity</span><span class="vi">Độ bật và phản xạ</span></h2><p><span class="en">Plyometrics teach tendons to store and return energy. They improve <b>running economy at trail-like speeds</b> and prepare the legs for quick foot placement on technical ground. Do them fresh, early in a session.</span><span class="vi">Plyometric dạy gân tích trữ và trả lại năng lượng. Chúng cải thiện <b>hiệu quả chạy ở tốc độ kiểu trail</b> và chuẩn bị đôi chân cho việc đặt chân nhanh trên địa hình kỹ thuật. Tập khi còn sung sức, ở đầu buổi.</span></p></div><div class="grid"></div></div>
+
+    <p class="empty" id="empty" hidden><span class="en">No exercises match these filters.</span><span class="vi">Không có bài tập nào phù hợp bộ lọc.</span></p>
+  </div>
+</section>
+
+<style>
+.band{padding-block:clamp(36px,6vw,80px)}
+.kicker{color:var(--blazeInk);font-weight:700;font-size:15px;margin:0 0 6px}
+.panel{padding-block:0;border-top:1px solid var(--line)}
+.ptoggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;border:0;background:none;color:inherit;text-align:left;padding:clamp(22px,3.5vw,38px) 0;cursor:pointer}
+.ptext{display:flex;flex-direction:column;gap:4px}
+.ptext .kicker{display:block;margin:0}
+.ptext .h2{display:block;font-family:"Barlow Condensed","Be Vietnam Pro",sans-serif;font-weight:700;line-height:1.05;font-size:clamp(28px,3.8vw,46px)}
+.teaser{color:var(--mute);font-size:15.5px}
+.chev{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--sand);transition:transform .45s cubic-bezier(.2,.8,.2,1),background .3s}
+.chev svg{width:20px;height:20px}
+.panel.open .chev{transform:rotate(180deg);background:var(--blaze);color:#1b0d07}
+.pbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1)}
+.panel.open .pbody{grid-template-rows:1fr}
+.pin{overflow:hidden}
+.pin>*{opacity:0;transform:translateY(18px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.panel.open .pin>*{opacity:1;transform:none;transition-delay:.12s}
+.panel.open .pin>*:nth-child(2){transition-delay:.2s}.panel.open .pin>*:nth-child(3){transition-delay:.28s}.panel.open .pin>*:nth-child(n+4){transition-delay:.34s}
+.panel .pin{padding-bottom:4px}.panel.open .pin{padding-bottom:clamp(28px,4vw,56px)}
+.stats.ev{color:#f3eedf}
+.reflist{margin-top:40px;border-top:2px solid var(--ink);padding-top:16px;scroll-margin-top:80px}
+.reflist h3{font-size:28px}
+.reflist ol{margin:14px 0 0;padding-left:1.4em;columns:2 340px;column-gap:40px}
+.reflist li{break-inside:avoid;margin-bottom:10px;font-size:14.5px;line-height:1.5}
+.rdisc{margin-top:22px;font-size:14px;color:var(--mute);max-width:70ch}
+.h2{font-size:clamp(32px,4.4vw,52px)}
+.why-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:28px}
+@media(max-width:860px){.why-grid{grid-template-columns:minmax(0,1fr)}}
+.chart h3{font-size:24px}
+.chart p{color:var(--mute);margin:4px 0 16px;font-size:15px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;align-items:center;gap:10px;margin:10px 0;font-size:15px}
+.bar i{display:block;height:28px;border-radius:6px;background:var(--moss)}
+.bar.best i{background:var(--blaze)}
+.bar.ref i{background:var(--line)}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+.axis{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;gap:10px;font-size:13px;color:var(--mute)}
+.axis span:nth-child(2){border-top:2px dashed var(--mute);padding-top:4px;text-align:right}
+.demands{display:grid;gap:18px}
+.demand{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:16px}
+.demand b{font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--blazeInk)}
+.demand h3{font-size:22px;margin-bottom:4px}
+.demand p{margin:0;color:var(--mute);font-size:15px}
+.demand cite{font-style:normal;font-size:13px;color:var(--mute);opacity:.85}
+</style>
+<section class="band panel" id="why">
+  <div class="wrap">
+    <button type="button" class="ptoggle" aria-expanded="false" aria-controls="why-body"><span class="ptext"><span class="kicker"><span class="en">Reference</span><span class="vi">Tham khảo</span></span><span class="h2"><span class="en">Strength training is the most effective injury prevention we have</span><span class="vi">Tập sức mạnh là cách phòng chấn thương hiệu quả nhất hiện có</span></span><span class="teaser"><span class="en">The injury and performance research behind every exercise, with 19 linked sources.</span><span class="vi">Nghiên cứu về chấn thương và thành tích đằng sau từng bài tập, kèm 19 nguồn có đường dẫn.</span></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span></button>
+    <div class="pbody" id="why-body" inert><div class="pin">
+    <div class="stats ev">
+      <div class="stat"><b>−69%</b><span class="en">sports injuries in trials of strength training</span><span class="vi">chấn thương thể thao trong các thử nghiệm tập sức mạnh</span><small>Lauersen 2014 · 25 RCTs</small></div>
+      <div class="stat"><b>≈½</b><span class="en">hamstring injuries when programmes include Nordics</span><span class="vi">số ca chấn thương đùi sau khi chương trình có bài Nordic</span><small>van Dyk 2019 · 8,459 athletes</small></div>
+      <div class="stat"><b>−41%</b><span class="en">ankle sprains with balance / proprioceptive training</span><span class="vi">ca lật cổ chân nhờ tập thăng bằng / cảm thụ bản thể</span><small>Clin Rehabil 2023 · 17 studies</small></div>
+    </div>
+    <div class="why-grid">
+      <div class="chart">
+        <h3><span class="en">Injury risk compared with no programme</span><span class="vi">Nguy cơ chấn thương so với không tập</span></h3>
+        <p><span class="en">Relative risk across 25 randomised trials (26,610 people). Shorter bar = fewer injuries.</span><span class="vi">Nguy cơ tương đối qua 25 thử nghiệm ngẫu nhiên (26.610 người). Thanh càng ngắn = càng ít chấn thương.</span></p>
+        <div class="bar ref"><span><span class="en">No programme</span><span class="vi">Không tập</span></span><i style="width:100%"></i><em>1.00</em></div>
+        <div class="bar"><span><span class="en">Stretching</span><span class="vi">Giãn cơ</span></span><i style="width:96%"></i><em>0.96</em></div>
+        <div class="bar"><span><span class="en">Mixed programmes</span><span class="vi">Chương trình kết hợp</span></span><i style="width:66%"></i><em>0.66</em></div>
+        <div class="bar"><span><span class="en">Balance / proprioception</span><span class="vi">Thăng bằng / cảm thụ</span></span><i style="width:55%"></i><em>0.55</em></div>
+        <div class="bar best"><span><span class="en">Strength training</span><span class="vi">Tập sức mạnh</span></span><i style="width:31.5%"></i><em>0.32</em></div>
+        <p style="margin-top:14px"><span class="en">Source: Lauersen et al., Br J Sports Med 2014. A 2018 follow-up found the effect is dose-dependent: each 10% increase in strength-training volume lowered injury risk by more than 4 percentage points.</span><span class="vi">Nguồn: Lauersen và cộng sự, Br J Sports Med 2014. Nghiên cứu tiếp theo năm 2018 cho thấy hiệu quả phụ thuộc liều: mỗi khi tăng 10% khối lượng tập sức mạnh, nguy cơ chấn thương giảm hơn 4 điểm phần trăm.</span></p>
+      </div>
+      <div class="demands">
+        <div class="demand"><b>15–40%</b><div><h3><span class="en">Descents wreck unprepared legs</span><span class="vi">Xuống dốc tàn phá đôi chân chưa sẵn sàng</span></h3><p><span class="en">Braking downhill is eccentric work. After downhill running or ultras, maximal strength of the quads and calves typically drops 15–40%, and damage lingers for days. Prior eccentric exposure blunts this (the “repeated-bout effect”).</span><span class="vi">Phanh khi xuống dốc là co cơ ly tâm. Sau chạy xuống dốc hoặc ultra, sức mạnh tối đa của cơ tứ đầu và bắp chân thường giảm 15–40%, tổn thương kéo dài nhiều ngày. Đã từng tiếp xúc với tải ly tâm giúp giảm mức tổn thương này (“hiệu ứng lặp lại”).</span></p><cite>Bontemps et al., Sports Med 2020</cite></div></div>
+        <div class="demand"><b>31</b><div><h3><span class="en">Heavy + explosive work improves economy</span><span class="vi">Tạ nặng + bùng nổ giúp chạy tiết kiệm hơn</span></h3><p><span class="en">A 2024 meta-analysis of 31 studies (652 runners): heavy loads, plyometrics and especially their combination improved running economy. Plyometrics helped most at speeds ≤12 km/h — typical trail pace.</span><span class="vi">Phân tích gộp 2024 với 31 nghiên cứu (652 runner): tạ nặng, plyometric và đặc biệt là kết hợp cả hai đều cải thiện hiệu quả chạy. Plyometric hiệu quả nhất ở tốc độ ≤12 km/h — tốc độ chạy trail thường gặp.</span></p><cite>Llanos-Lagos et al., Sports Med 2024</cite></div></div>
+        <div class="demand"><b>≤7 m/s</b><div><h3><span class="en">Calves carry the load</span><span class="vi">Bắp chân gánh phần lớn tải</span></h3><p><span class="en">At all but sprint speeds, the soleus and gastrocnemius supply most of the vertical support force in running. Stronger plantar flexors and a stiffer Achilles tendon are linked to a lower energy cost of running.</span><span class="vi">Ở mọi tốc độ trừ chạy nước rút, cơ dép và cơ bụng chân cung cấp phần lớn lực chống đỡ thẳng đứng khi chạy. Cơ gập lòng bàn chân khỏe và gân Achilles cứng hơn gắn với chi phí năng lượng khi chạy thấp hơn.</span></p><cite>Dorn et al., J Exp Biol 2012 · Bohm et al., Proc R Soc B 2021</cite></div></div>
+        <div class="demand"><b>~10%</b><div><h3><span class="en">Weak hips show up at the knee</span><span class="vi">Hông yếu biểu hiện ở gối</span></h3><p><span class="en">Iliotibial band syndrome makes up about a tenth of running injuries. Runners with it have weaker hip abductors, and hip-abductor strengthening is a common part of successful rehab.</span><span class="vi">Hội chứng dải chậu chày chiếm khoảng một phần mười chấn thương khi chạy. Người bị hội chứng này có cơ dạng hông yếu hơn, và tập mạnh cơ dạng hông là phần thường gặp trong các phác đồ phục hồi hiệu quả.</span></p><cite>Fredericson 2000 · Sanchez-Alvarado 2024</cite></div></div>
+      </div>
+    </div>
+    <div class="reflist" id="refs">
+      <h3><span class="en">Sources</span><span class="vi">Nguồn</span></h3>
+      <ol>
+      <li>Lauersen JB et al. The effectiveness of exercise interventions to prevent sports injuries: a systematic review and meta-analysis of RCTs. <i>Br J Sports Med</i> 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/24100287/">PubMed</a></li>
+      <li>Lauersen JB et al. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries. <i>Br J Sports Med</i> 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/30131332/">PubMed</a></li>
+      <li>Llanos-Lagos C et al. Effect of strength training programs in middle- and long-distance runners’ economy at different running speeds. <i>Sports Med</i> 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887/">PMC</a></li>
+      <li>Balsalobre-Fernández C et al. Effects of strength training on running economy in highly trained runners. <i>J Strength Cond Res</i> 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/26694507/">PubMed</a></li>
+      <li>Denadai BS et al. Explosive training and heavy weight training are effective for improving running economy in endurance athletes. <i>Sports Med</i> 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/27497600/">PubMed</a></li>
+      <li>Bontemps B et al. Downhill running: what are the effects and how can we adapt? A narrative review. <i>Sports Med</i> 2020. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7674385/">PMC</a></li>
+      <li>Martinez-Navarro I et al. Downhill running-induced muscle damage in trail runners. <i>Sports</i> 2026. <a href="https://www.mdpi.com/2075-4663/14/1/12">MDPI</a></li>
+      <li>van Dyk N et al. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries. <i>Br J Sports Med</i> 2019. <a href="https://bjsm.bmj.com/content/early/2019/02/26/bjsports-2018-100045.long">BJSM</a></li>
+      <li>The effects of Nordic hamstring exercise on performance and injury in the lower extremities: an umbrella review. <i>Healthcare</i> 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11311354/">PMC</a></li>
+      <li>Preventive interventions for lateral ankle sprains: a systematic review and meta-analysis. <i>Clin Rehabil</i> 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36630892/">PubMed</a></li>
+      <li>Hübscher M et al. Neuromuscular training for sports injury prevention: a systematic review. <i>Med Sci Sports Exerc</i> 2010. <a href="https://pubmed.ncbi.nlm.nih.gov/19952811/">PubMed</a></li>
+      <li>Dorn TW, Schache AG, Pandy MG. Muscular strategy shift in human running. <i>J Exp Biol</i> 2012. <a href="https://pubmed.ncbi.nlm.nih.gov/22573774/">PubMed</a></li>
+      <li>Bohm S et al. Enthalpy efficiency of the soleus muscle contributes to improvements in running economy. <i>Proc R Soc B</i> 2021. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7893283/">PMC</a></li>
+      <li>Fredericson M et al. Hip abductor weakness in distance runners with iliotibial band syndrome. <i>Clin J Sport Med</i> 2000. <a href="https://pubmed.ncbi.nlm.nih.gov/10959926/">PubMed</a></li>
+      <li>Ferber R et al. Changes in knee biomechanics after a hip-abductor strengthening protocol for runners with patellofemoral pain. <i>J Athl Train</i> 2011. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3070501/">PMC</a></li>
+      <li>Rønnestad BR, Mujika I. Optimizing strength training for running and cycling endurance performance: a review. <i>Scand J Med Sci Sports</i> 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/23914932/">PubMed</a></li>
+      <li>Saugy J et al. Alterations of neuromuscular function after the world’s most challenging mountain ultra-marathon. <i>PLoS ONE</i> 2013. <a href="https://doi.org/10.1371/journal.pone.0065596">PLoS ONE</a></li>
+      <li>Effects of mountain ultramarathon fatigue on foot–ground impact and soft-tissue vibration in 52 trail runners (40–171 km). 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/35730761/">PubMed</a></li>
+      <li>Sanchez-Alvarado A et al. Effects of conservative treatment strategies for iliotibial band syndrome in runners: a systematic review. <i>Front Sports Act Living</i> 2024. <a href="https://pubmed.ncbi.nlm.nih.gov/39247485/">PubMed</a></li>
+      </ol>
+    </div>
+    </div></div>
+  </div>
+</section>
+
+
+<style>
+.card{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line),0 8px 24px -18px #0006;scroll-margin-top:80px}
+@media(min-width:900px){.card{scroll-margin-top:200px}}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;border:1.5px solid var(--moss);background:none;color:var(--moss);font-weight:600;font-size:15px;margin-top:4px}
+.add svg{width:16px;height:16px}
+.add[aria-pressed=true]{background:var(--moss);color:var(--card)}
+.add .on,.add[aria-pressed=true] .off{display:none}.add[aria-pressed=true] .on{display:inline}
+.card.flash{outline:3px solid var(--blaze)}
+.stage{position:relative;display:block;width:100%;border:0;padding:0;background:var(--stage);aspect-ratio:260/216}
+.stage svg{display:block;width:100%;height:100%}
+.stage .pp{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 4px #0003}
+.stage .pp svg{width:16px;height:16px}
+.stage .pp .play,.stage[aria-pressed=true] .pp .pause{display:none}
+.stage[aria-pressed=true] .pp .play{display:block}
+.view{position:absolute;left:10px;top:10px;font-size:13px;background:var(--card);border-radius:999px;padding:2px 10px;color:var(--mute)}
+.ground{stroke:var(--line);stroke-width:2}
+.prop{fill:light-dark(#cdb892,#3b4c41)}.pad{fill:var(--mute)}.wall{stroke:var(--mute);stroke-width:4;stroke-linecap:round}
+.far{fill:none;stroke:var(--fig2);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.body{fill:none;stroke:var(--fig);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.head{fill:var(--fig)}
+.mus{fill:var(--blaze);opacity:.92}
+.rband{stroke:var(--blaze);stroke-width:3;fill:none}
+.db circle{fill:light-dark(#38443e,#c9c2b2)}.db .dbh{fill:light-dark(#9aa59f,#6b7a70)}.kb{fill:light-dark(#38443e,#c9c2b2)}.sdisc{fill:var(--mute)}
+.cbody{padding:16px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.cbody h3{font-size:26px}
+.ctitle{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.listen{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--moss)}
+.listen svg{width:16px;height:16px}
+.listen[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:var(--card)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--sand);color:var(--ink)}
+.tag.m{background:color-mix(in srgb,var(--blaze) 18%,transparent);color:var(--blazeInk);font-weight:600}
+.tag.l{background:none;border:1px solid var(--line);color:var(--mute)}
+.cbody p{margin:0;font-size:15px}
+.cbody .lbl{font-weight:700;font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.cbody ol{margin:0;padding-left:1.25em;font-size:15px}
+.cbody ol li+li{margin-top:3px}
+.dose{background:var(--sand);border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px}
+.cue{border-left:3px solid var(--blaze);padding-left:10px}
+.prog{color:var(--mute)}
+.mbtn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;padding:6px 0 0;font-size:15px;font-weight:600;color:var(--moss)}
+.mbtn svg{width:16px;height:16px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.mbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.more.open{grid-template-rows:1fr}
+.more>div{overflow:hidden;display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .4s}
+.more.open>div{opacity:1;transform:none;transition-delay:.08s}
+#heroRunner .body{stroke:#13201a}#heroRunner .far{stroke:#3d5a4b}#heroRunner .head{fill:#13201a}
+</style>
+
+<style>
+#plan .lede{max-width:62ch;color:var(--mute);margin:12px 0 0}
+.phases{margin-top:28px;display:flex;gap:4px;border-radius:12px;overflow:hidden}
+.ph{padding:14px 14px 16px;color:#f3eedf;min-width:0}
+.ph:nth-child(1){flex:12;background:#2f5d46}.ph:nth-child(2){flex:8;background:#123a2c}.ph:nth-child(3){flex:4;background:#c2361a}.ph:nth-child(4){flex:2.2;background:#7a2412}
+.ph b{display:block;font:700 22px/1.05 "Barlow Condensed",sans-serif}
+.ph small{display:block;font-size:13px;opacity:.85;margin:2px 0 6px}
+.ph p{margin:0;font-size:14px;line-height:1.45}
+@media(max-width:760px){.phases{flex-direction:column}.ph{flex:auto!important}}
+.sessions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:28px}
+.sess{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:0 1px 0 var(--line)}
+.sess h3{font-size:26px}
+.sess>p{margin:4px 0 10px;color:var(--mute);font-size:15px}
+.sess ol{margin:0;padding-left:1.3em}
+.sess li{padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sess li:last-child{border:0}
+.sess li span.r{color:var(--mute);font-size:14px}
+.load{margin-top:12px;width:100%;min-height:44px;border-radius:999px;border:1.5px solid var(--moss);background:none;color:var(--moss);font-weight:600;font-size:15px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 32px;margin-top:32px;counter-reset:r}
+.rule{border-top:2px solid var(--ink);padding:12px 0 18px}
+.rule h3{font-size:22px;margin-bottom:4px}
+.rule p{margin:0;font-size:15px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+</style>
+<section class="band panel" id="plan">
+  <div class="wrap">
+    <button type="button" class="ptoggle" aria-expanded="false" aria-controls="plan-body"><span class="ptext"><span class="kicker"><span class="en">Putting it together</span><span class="vi">Ghép lại thành giáo án</span></span><span class="h2"><span class="en">Two short sessions a week, built around your running</span><span class="vi">Hai buổi ngắn mỗi tuần, xếp quanh lịch chạy</span></span><span class="teaser"><span class="en">Season phases, three sample sessions and training rules.</span><span class="vi">Các giai đoạn trong mùa, ba buổi tập mẫu và nguyên tắc tập.</span></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span></button>
+    <div class="pbody" id="plan-body" inert><div class="pin">
+    <p class="lede"><span class="en">This plan combines the research above with common coaching practice; adjust to your race calendar. Click any exercise to jump to its demo.</span><span class="vi">Giáo án này kết hợp các nghiên cứu ở trên với thực hành huấn luyện phổ biến; điều chỉnh theo lịch thi đấu của bạn. Bấm vào bài tập để xem hoạt ảnh.</span></p>
+    <div class="phases" aria-label="Season phases">
+      <div class="ph"><b><span class="en">Base</span><span class="vi">Nền tảng</span></b><small><span class="en">8–12 weeks · 2× per week</span><span class="vi">8–12 tuần · 2 buổi/tuần</span></small><p><span class="en">8–12 reps, learn technique, start Nordics and calf volume, low-level hops.</span><span class="vi">8–12 lần, học kỹ thuật, bắt đầu Nordic và tăng khối lượng bắp chân, bật nhẹ.</span></p></div>
+      <div class="ph"><b><span class="en">Build</span><span class="vi">Tăng tốc</span></b><small><span class="en">6–8 weeks · 2× per week</span><span class="vi">6–8 tuần · 2 buổi/tuần</span></small><p><span class="en">Heavier 3–6 reps, slow eccentric descents, plyometrics, downhill runs.</span><span class="vi">Nặng hơn 3–6 lần, ly tâm chậm, plyometric, chạy xuống dốc.</span></p></div>
+      <div class="ph"><b><span class="en">Race block</span><span class="vi">Mùa giải</span></b><small><span class="en">1× per week</span><span class="vi">1 buổi/tuần</span></small><p><span class="en">Keep the weight, cut the sets.</span><span class="vi">Giữ mức tạ, giảm số hiệp.</span></p></div>
+      <div class="ph"><b><span class="en">Taper</span><span class="vi">Giảm tải</span></b><small><span class="en">7–10 days</span><span class="vi">7–10 ngày</span></small><p><span class="en">Last heavy session; then light activation only.</span><span class="vi">Buổi nặng cuối; sau đó chỉ khởi động nhẹ.</span></p></div>
+    </div>
+    <div class="sessions" id="sessions"></div>
+    <div class="rules">
+      <div class="rule"><h3><span class="en">Keep hard days hard</span><span class="vi">Ngày nặng thì nặng hẳn</span></h3><p><span class="en">Lift on the same day as a quality run (after it, or 6+ hours apart) so easy days stay easy.</span><span class="vi">Tập tạ cùng ngày với buổi chạy chất lượng (sau buổi chạy, hoặc cách 6 tiếng trở lên) để ngày nhẹ vẫn nhẹ.</span></p></div>
+      <div class="rule"><h3><span class="en">Protect key runs</span><span class="vi">Bảo vệ buổi chạy chính</span></h3><p><span class="en">No heavy eccentric leg work in the 48 hours before a long run or big descent session.</span><span class="vi">Không tập ly tâm nặng cho chân trong 48 giờ trước buổi chạy dài hoặc buổi xuống dốc lớn.</span></p></div>
+      <div class="rule"><h3><span class="en">Leave 2–3 in the tank</span><span class="vi">Chừa lại 2–3 lần</span></h3><p><span class="en">End each set feeling you could do 2–3 more. When every set hits the top of the rep range, add weight.</span><span class="vi">Kết thúc mỗi hiệp khi cảm thấy còn làm được 2–3 lần nữa. Khi mọi hiệp đều đạt mức lặp cao nhất, hãy tăng tạ.</span></p></div>
+      <div class="rule"><h3><span class="en">Jumps first, fresh</span><span class="vi">Bật nhảy trước, khi còn sung</span></h3><p><span class="en">Plyometrics go at the start after a warm-up. Stop the set when contacts get slow or loud.</span><span class="vi">Plyometric tập ở đầu buổi sau khởi động. Dừng hiệp khi thời gian chạm đất chậm hoặc tiếp đất mạnh.</span></p></div>
+      <div class="rule"><h3><span class="en">Expect soreness, then less</span><span class="vi">Đau mỏi lúc đầu, rồi sẽ giảm</span></h3><p><span class="en">New eccentric work causes muscle soreness for 1–2 weeks. Start with low volume; it fades as your muscles adapt.</span><span class="vi">Bài ly tâm mới gây đau mỏi cơ trong 1–2 tuần. Bắt đầu với khối lượng thấp; cảm giác này giảm dần khi cơ thích nghi.</span></p></div>
+      <div class="rule"><h3><span class="en">Pain is a stop sign</span><span class="vi">Đau là tín hiệu dừng</span></h3><p><span class="en">Sharp or joint pain, or pain that is worse the next morning: stop that exercise and see a physiotherapist.</span><span class="vi">Đau nhói, đau khớp, hoặc đau tăng vào sáng hôm sau: dừng bài đó và gặp chuyên viên vật lý trị liệu.</span></p></div>
+    </div>
+    </div></div>
+  </div>
+</section>
+
+
+<style>
+.foot{background:var(--pine);color:#cfe0d4;padding:28px max(16px,4vw) calc(28px + env(safe-area-inset-bottom,0px));font-size:14px}
+.foot .wrap{padding:0;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;justify-content:space-between}
+.foot b{font:800 22px/1 "Barlow Condensed",sans-serif;color:#f3eedf}
+.foot p{margin:0;max-width:70ch}
+</style>
+<footer class="foot"><div class="wrap"><b>Train for Trail</b><p><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p></div></footer>
+
+<style>
+.drawer{position:fixed;inset:0;z-index:40;visibility:hidden;transition:visibility 0s .4s}
+.drawer.open{visibility:visible;transition:none}
+.dback{position:absolute;inset:0;background:#06140ecc;opacity:0;transition:opacity .35s}
+.drawer.open .dback{opacity:1}
+.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--pine);color:#ebe6d8;overflow-y:auto;overscroll-behavior:contain;padding:22px clamp(16px,3vw,28px) 40px;transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px -20px #000a}
+.drawer.open .dpanel{transform:none}
+@media(max-width:640px){.dpanel{top:6vh;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%);padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dclose{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1a;color:#f3eedf;display:grid;place-items:center}
+.dclose svg{width:16px;height:16px}
+#combo .h2{color:#f3eedf;font-size:clamp(28px,4vw,38px)}
+#combo .kicker{color:#ff8a6c}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:18px}
+.gen h3,.mine h3{font-size:24px;color:#f3eedf;margin-bottom:10px}
+.gen fieldset{border:0;padding:0;margin:0 0 16px}
+.gen legend{font-size:14px;color:#a9c3b3;margin-bottom:8px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:#0d2c21;color:#e6eee6;font-size:14.5px;font-weight:500}
+.opt[aria-pressed=true]{background:#ebe6d8;border-color:#ebe6d8;color:#123a2c}
+.goal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
+.goal .opt{border-radius:12px;text-align:left;padding:10px 12px;min-height:58px;line-height:1.3}
+.goal .opt small{display:block;font-size:13px;opacity:.75;font-weight:400;margin-top:2px}
+.gen .btn{width:100%;margin-top:4px}
+.mine{background:#0b2a1f;border-radius:18px;padding:18px}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mhead span{color:#a9c3b3;font-size:14px}
+#clist{list-style:none;margin:8px 0 0;padding:0}
+#clist li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1f4635}
+#clist .th{width:64px;height:53px;border-radius:8px;background:#efe8d8;overflow:hidden}
+#clist .th svg{width:100%;height:100%;display:block}
+#clist b{display:block;font-weight:600;font-size:15px;color:#f3eedf;line-height:1.3}
+#clist small{display:block;font-size:13px;color:#a9c3b3}
+.ibtn{display:flex;gap:2px}
+.ibtn button{width:36px;height:40px;border:0;border-radius:8px;background:#15392b;color:#e6eee6;display:grid;place-items:center}
+.ibtn button svg{width:14px;height:14px}
+.ibtn button:disabled{opacity:.3}
+.cempty{color:#a9c3b3;padding:18px 0;margin:0}
+.cfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cfoot .btn{flex:1 1 180px}
+.cfoot .sm{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:none;color:#e6eee6;font-size:14.5px}
+.cnote{font-size:13.5px;color:#a9c3b3;margin:10px 0 0}
+.fmt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 4px;font-size:14px;color:#a9c3b3}
+.fmt .opt{min-height:38px;padding:0 12px;font-size:14px}
+.fmt .sep{width:100%;height:0}
+</style>
+<div class="drawer" id="combo" aria-hidden="true">
+  <div class="dback" data-close-combo></div>
+  <div class="dpanel" role="dialog" aria-modal="true" aria-labelledby="comboTitle">
+    <div class="dhead"><div><p class="kicker"><span class="en">Combo of the day</span><span class="vi">Combo hôm nay</span></p><h2 class="h2" id="comboTitle"><span class="en">Pick a goal, or hand-pick</span><span class="vi">Chọn mục tiêu, hoặc tự chọn</span></h2></div><button type="button" class="dclose" id="comboClose" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg></button></div>
+    <div class="cgrid">
+      <div class="mine">
+        <div class="mhead"><h3><span class="en">Your combo</span><span class="vi">Combo của bạn</span></h3><span id="cmeta"></span></div>
+        <div class="fmt" id="fmt"></div>
+        <ol id="clist"></ol>
+        <p class="cempty" id="cempty"><span class="en">Empty for now. Generate one below, or press “Add to combo” on any exercise.</span><span class="vi">Chưa có bài nào. Tạo combo ở bên dưới, hoặc bấm “Thêm vào combo” ở bất kỳ bài tập nào.</span></p>
+        <div class="cfoot">
+          <button type="button" class="btn" id="startBtn"><span class="en">Start workout</span><span class="vi">Bắt đầu tập</span></button>
+          <button type="button" class="sm" id="copyBtn"><span class="en">Copy list</span><span class="vi">Sao chép</span></button>
+          <button type="button" class="sm" id="addMore"><span class="en">Add exercises</span><span class="vi">Thêm bài</span></button>
+          <button type="button" class="sm" id="clearBtn"><span class="en">Clear</span><span class="vi">Xóa hết</span></button>
+        </div>
+        <p class="cnote" id="cnote"><span class="en">Warm up for 5–10 minutes first (easy jog, leg swings, a few light reps). Your combo is saved on this device.</span><span class="vi">Khởi động 5–10 phút trước (chạy nhẹ, đá chân, vài lần tập nhẹ). Combo được lưu trên thiết bị này.</span></p>
+      </div>
+      <div class="gen">
+        <h3><span class="en">Generate from a training need</span><span class="vi">Tạo theo nhu cầu tập</span></h3>
+        <fieldset><legend><span class="en">Goal</span><span class="vi">Mục tiêu</span></legend><div class="opts goal" id="gGoal"></div></fieldset>
+        <fieldset><legend><span class="en">Time available</span><span class="vi">Thời gian có</span></legend><div class="opts" id="gTime"></div></fieldset>
+        <fieldset><legend><span class="en">Equipment you have (bodyweight is always included)</span><span class="vi">Dụng cụ bạn có (luôn gồm trọng lượng cơ thể)</span></legend><div class="opts" id="gEq"></div></fieldset>
+        <button type="button" class="btn" id="genBtn"><span class="en">Generate combo</span><span class="vi">Tạo combo</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.fbar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;background:#0b2a1f;color:#f3eedf;border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 10px 30px -8px #000a;width:min(calc(100% - 24px),460px)}
+body.has-fbar{padding-bottom:84px}
+.fbar span{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbar .fedit{color:#f3eedf;font-size:14px;background:none;border:0;text-decoration:underline;min-height:44px;padding:0 6px}
+.fbar .btn{min-height:42px;padding:0 16px;font-size:15px}
+.player{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.pscroll{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.player[hidden]{display:none}
+.ptop{display:flex;align-items:center;gap:10px;padding:10px max(16px,4vw);background:var(--pine);color:#f3eedf;padding-top:max(10px,env(safe-area-inset-top,0px))}
+.ptop b{flex:1;font-weight:600}
+.ptop button{min-width:44px;min-height:44px;border:0;border-radius:10px;background:#ffffff1a;color:#f3eedf;font-size:15px;padding:0 12px}
+.pbar{height:5px;background:#0b2a1f}.pbar i{display:block;height:100%;background:var(--blaze);transition:width .3s}
+.pmain{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);max-width:1100px;width:100%;margin:0 auto;padding:clamp(14px,3vw,32px) max(16px,4vw) 28px;align-items:center}
+@media(max-width:760px){.pmain{grid-template-columns:minmax(0,1fr);align-items:start}}
+.pstage{background:var(--stage);border-radius:18px;aspect-ratio:260/216;overflow:hidden;position:relative}
+.pfoot{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:10px max(16px,4vw) max(10px,env(safe-area-inset-bottom,0px))}
+.pfoot .pctl{max-width:1100px;margin:0 auto}
+@media(max-width:760px){.pstage{width:min(100%,calc(34vh * 260 / 216));margin:0 auto}.pinfo h2{font-size:28px}}
+@media(max-height:500px) and (orientation:landscape){.pmain{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:start}.pstage{width:100%;max-height:none}.pfoot{padding-block:6px}}
+.pstage svg{width:100%;height:100%;display:block}
+.ptimer{position:absolute;inset:0;display:grid;place-items:center;background:#123a2ce6;color:#f3eedf;text-align:center}
+.ptimer[hidden]{display:none}
+.ptimer b{font:800 clamp(64px,14vw,120px)/1 "Barlow Condensed",sans-serif;display:block}
+.ptimer span{font-size:16px}
+.pinfo h2{font-size:clamp(30px,4vw,44px)}
+.pinfo .dose{margin:12px 0}
+.pinfo .cue{margin:0 0 6px}
+.pinfo ol{padding-left:1.3em;margin:8px 0;font-size:15px}
+.sets{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.sets i{width:34px;height:34px;border-radius:50%;border:2px solid var(--moss);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.sets i.done{background:var(--moss);color:var(--card)}
+.pctl{display:flex;gap:8px;flex-wrap:wrap}
+.pctl .btn{flex:1 1 160px}
+.pctl .sm{min-height:46px;min-width:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.rest{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
+.rest button{min-height:36px;min-width:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px}
+.rest button[aria-pressed=true]{background:var(--pine);color:#f3eedf;border-color:var(--pine)}
+.pdone{text-align:center;padding:40px 16px}
+.vbtn{display:flex;align-items:center;gap:6px}.vbtn svg{width:16px;height:16px}
+.vbtn[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.pv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}.pv small{color:var(--mute);font-size:13px}
+.pdone h2{font-size:clamp(36px,6vw,56px)}
+</style>
+<div class="fbar" id="fbar" hidden><span id="fbarTxt"></span><button type="button" class="fedit" data-open-combo><span class="en">Edit</span><span class="vi">Sửa</span></button><button type="button" class="btn" id="fbarStart"><span class="en">Start</span><span class="vi">Tập</span></button></div>
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Workout" hidden>
+  <div class="ptop"><b id="pcount"></b><button type="button" id="pvoiceBtn" class="vbtn" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.2a4 4 0 0 1 0 5.6M12.8 3.4a6.5 6.5 0 0 1 0 9.2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span class="en">Voice</span><span class="vi">Giọng đọc</span></button><button type="button" id="pclose"><span class="en">Close</span><span class="vi">Đóng</span></button></div>
+  <div class="pbar"><i id="pprog" style="width:0"></i></div>
+  <div class="pscroll">
+  <div class="pmain" id="pmain">
+    <div class="pstage" id="pstage"><svg viewBox="0 -16 260 216"></svg><div class="ptimer" id="ptimer" hidden><div><span><span class="en">Rest</span><span class="vi">Nghỉ</span></span><b id="ptime">0</b><span id="pnext"></span></div></div></div>
+    <div class="pinfo">
+      <h2 id="pname"></h2>
+      <p class="pv"><button type="button" class="listen" id="preplay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/></svg><span class="en">Replay instructions</span><span class="vi">Nghe lại hướng dẫn</span></button> <small id="pvoice"></small></p>
+      <p class="dose" id="pdose"></p>
+      <p class="cue" id="pcue"></p>
+      <ol id="psteps"></ol>
+      <div class="sets" id="psets" aria-label="Sets"></div>
+      <div class="rest"><span><span class="en">Rest between sets</span><span class="vi">Nghỉ giữa hiệp</span></span><span id="prest"></span></div>
+    </div>
+  </div>
+  <div class="pdone" id="pdone" hidden><h2><span class="en">Combo done</span><span class="vi">Hoàn thành combo</span></h2><p><span class="en">Nice work. Cool down with 5 minutes of easy walking and note how your legs feel tomorrow.</span><span class="vi">Làm tốt lắm. Thả lỏng 5 phút đi bộ nhẹ và ghi lại cảm giác của đôi chân vào ngày mai.</span></p><button type="button" class="btn" id="pfinish"><span class="en">Back to the site</span><span class="vi">Quay lại trang</span></button></div>
+  </div>
+  <div class="pfoot" id="pfoot">
+    <div class="pctl">
+      <button type="button" class="sm" id="pprev" aria-label="Previous exercise">‹</button>
+      <button type="button" class="btn" id="pset"></button>
+      <button type="button" class="sm" id="pnextBtn" aria-label="Next exercise">›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*ENGINE*/
+</script>
+<script>
+{
+/*APP*/
+}
+</script>
+</body>
+</html>
