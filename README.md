@@ -1,6 +1,8 @@
 # Train for Trail
 
-Bilingual (Vietnamese / English) library of supplementary strength exercises for trail runners: 28 animated exercises, a combo builder with a set and circuit timer, and VieNeu-TTS voice guidance.
+Bilingual (Vietnamese / English) training app for trail runners: 37 animated exercises and workouts (strength, muscular endurance, plyometrics, and aerobic / heart-rate sessions), a heart-rate zone calculator, a combo builder with set, circuit and interval timers, and VieNeu-TTS voice guidance.
+
+The main screen is the combo builder plus the exercise library. The heart-rate zones, training plan and reference open as separate views from the menu, and can be linked directly as `#zones`, `#plan` and `#refs`.
 
 ## Layout
 

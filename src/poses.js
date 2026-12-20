@@ -236,3 +236,60 @@ const POSES = {
     ],
   },
 };
+
+// ---- Aerobic workouts: running and walking cycles built from one template
+function runCycle({ d = 170, t = 12, stride = 1, lift = 1, tilt = 0, extra = {} }) {
+  const X = x => 130 + (x - 130) * stride, Y = y => G - (G - y) * lift;
+  const A = (u, e) => ({ u, e });
+  const f = (legBack, legFront, up) => [
+    { P: [130, 101], t, [legBack ? 'LR' : 'LL']: [X(134), G, 92], [legBack ? 'LL' : 'LR']: [X(98), Y(148), 35], [legBack ? 'AR' : 'AL']: A(-38 * stride, 90), [legBack ? 'AL' : 'AR']: A(38 * stride, 90), d, h: 0 },
+    { P: [130, 93], t, [legBack ? 'LR' : 'LL']: [X(94), Y(170), 28], [legBack ? 'LL' : 'LR']: [X(152), Y(156), 95], [legBack ? 'AR' : 'AL']: A(45 * stride, 85), [legBack ? 'AL' : 'AR']: A(-45 * stride, 85), d, h: 0 },
+  ];
+  return Object.assign({ lin: 1, tilt, frames: [...f(true), ...f(false)] }, extra);
+}
+function walkCycle({ d = 320, t = 2, tilt = 0, arms, extra = {} }) {
+  const F = (a, b) => [
+    { P: [130, 100], t, [a]: [152, G, 100], [b]: [108, 182, 62], AR: arms ? arms[0] : { u: 0, e: 4 }, AL: arms ? arms[1] : { u: 0, e: 4 }, d, h: 0 },
+    { P: [130, 97], t, [a]: [131, G, 90], [b]: [139, 166, 92], d, h: 0 },
+  ];
+  const fr = [...F('LR', 'LL'), ...F('LL', 'LR')];
+  if (arms) { fr[2].AR = arms[1]; fr[2].AL = arms[0]; }
+  return Object.assign({ lin: 1, tilt, frames: fr }, extra);
+}
+Object.assign(POSES, {
+  zone2: runCycle({ d: 230, t: 8, stride: 0.8, lift: 0.8, extra: { hl: [] } }),
+  longrun: runCycle({ d: 220, t: 9, stride: 0.85, lift: 0.85, extra: { hl: [], dyn: [{ pack: 1 }] } }),
+  tempo: runCycle({ d: 165, t: 12, stride: 1, extra: { hl: [] } }),
+  vo2: runCycle({ d: 135, t: 15, stride: 1.18, lift: 1.15, extra: { hl: [] } }),
+  hillrepeats: runCycle({ d: 150, t: 26, stride: 0.9, tilt: -12, extra: { hl: ['glute:R', 'gas:R'] } }),
+  powerhike: walkCycle({ d: 360, t: 36, tilt: -14, arms: [{ u: 34, e: 28 }, { u: -14, e: 40 }], extra: { hl: ['glute:R', 'quad:R'], dyn: [{ pole: 'handR', ahead: 20 }, { pole: 'handL', ahead: 4 }] } }),
+  stairs: {
+    hl: ['glute:R', 'quad:R'], props: [{ rect: [120, 157, 110, 28] }],
+    frames: [
+      { P: [100, 100], t: 6, LR: [104, G, 90], LL: [100, G, 90], AR: { u: -20, e: 60 }, AL: { u: 25, e: 60 }, d: 320, h: 40 },
+      { P: [118, 92], t: 14, LR: [142, 157, 90], LL: [104, G, 70], d: 320, h: 40 },
+      { P: [142, 71], t: 4, LR: [142, 157, 90], LL: [146, 157, 90], AR: { u: 25, e: 60 }, AL: { u: -20, e: 60 }, d: 380, h: 60 },
+      { P: [122, 92], t: 8, LR: [142, 157, 90], LL: [104, G, 90], d: 320, h: 40 },
+      { P: [100, 100], t: 6, LR: [104, G, 90], LL: [100, G, 90], AR: { u: 25, e: 60 }, AL: { u: -20, e: 60 }, d: 320, h: 40 },
+      { P: [118, 92], t: 14, LL: [142, 157, 90], LR: [104, G, 70], d: 320, h: 40 },
+      { P: [142, 71], t: 4, LL: [142, 157, 90], LR: [146, 157, 90], AR: { u: -20, e: 60 }, AL: { u: 25, e: 60 }, d: 380, h: 60 },
+      { P: [122, 92], t: 8, LL: [142, 157, 90], LR: [104, G, 90], d: 320, h: 40 },
+    ],
+  },
+  jumprope: {
+    lin: 1, hl: ['gas'], dyn: [{ rope: 1 }],
+    frames: [
+      { P: [130, 100], t: 3, LR: [131, G, 90], LL: [128, G, 90], AR: { u: 12, e: 38 }, AL: { u: 9, e: 40 }, rp: 0, d: 1, h: 0 },
+      { P: [130, 88], LR: [131, 176, 55], LL: [128, 176, 55], rp: 180, d: 260, h: 0 },
+      { P: [130, 100], LR: [131, G, 90], LL: [128, G, 90], rp: 360, d: 260, h: 0 },
+    ],
+  },
+  bike: (() => {
+    const C = [142, 163], r = 15, fr = [];
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45, b = a + 180, pr = [C[0] + Math.sin(rad(a)) * r, C[1] + Math.cos(rad(a)) * r], pl = [C[0] + Math.sin(rad(b)) * r, C[1] + Math.cos(rad(b)) * r];
+      fr.push({ P: [112, 104], t: 52, nk: -25, LR: [pr[0], pr[1], 88 - Math.sin(rad(a)) * 12], LL: [pl[0], pl[1], 88 - Math.sin(rad(b)) * 12], AR: [186, 101], AL: [184, 101], d: 110, h: 0 });
+    }
+    return { lin: 1, hl: [], frames: fr, props: [{ circ: [70, 163, 22] }, { circ: [206, 163, 22] }, { path: 'M70 163L112 108L142 163L70 163M112 108L188 106L206 163M142 163L188 106M104 104h18M186 100l6 -8', cls: 'frame' }] };
+  })(),
+});

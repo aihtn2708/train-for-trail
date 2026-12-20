@@ -3,11 +3,12 @@ const L2 = o => `<span class="en">${o.en}</span><span class="vi">${o.vi}</span>`
 const MUSN = {
   quad: { en: 'Quads', vi: 'Cơ tứ đầu' }, glute: { en: 'Glutes', vi: 'Cơ mông' }, ham: { en: 'Hamstrings', vi: 'Đùi sau' },
   calf: { en: 'Calves', vi: 'Bắp chân' }, abd: { en: 'Hip abductors', vi: 'Cơ dạng hông' }, core: { en: 'Core', vi: 'Cơ lõi' },
-  foot: { en: 'Ankle & shin', vi: 'Cổ chân & ống chân' },
+  foot: { en: 'Ankle & shin', vi: 'Cổ chân & ống chân' }, heart: { en: 'Heart & lungs', vi: 'Tim phổi' },
 };
 const EQN = {
   bw: { en: 'Bodyweight', vi: 'Không dụng cụ' }, db: { en: 'Dumbbell / kettlebell', vi: 'Tạ đơn / tạ ấm' }, band: { en: 'Mini band', vi: 'Dây mini band' },
   box: { en: 'Box / bench / step', vi: 'Bục / ghế / bậc' }, slide: { en: 'Slider / towel', vi: 'Đĩa trượt / khăn' }, anchor: { en: 'Partner / anchor', vi: 'Bạn tập / điểm neo' },
+  hill: { en: 'Hill or treadmill', vi: 'Đồi dốc / máy chạy' }, rope: { en: 'Jump rope', vi: 'Dây nhảy' }, cardio: { en: 'Bike / cardio machine', vi: 'Xe đạp / máy tập' },
 };
 const LVN = { 1: { en: 'Beginner', vi: 'Cơ bản' }, 2: { en: 'Intermediate', vi: 'Trung bình' }, 3: { en: 'Advanced', vi: 'Nâng cao' } };
 const LBL = {
@@ -17,6 +18,27 @@ const LBL = {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const both = (o, k) => ({ en: esc(o.en[k]), vi: esc(o.vi[k]) });
+
+// ----- heart-rate zones: %HRmax, or Karvonen (% of heart-rate reserve) when resting HR is known
+const ZN = [
+  { en: 'Recovery', vi: 'Hồi phục', tk: { en: 'Very easy, full conversation', vi: 'Rất nhẹ, nói chuyện thoải mái' }, use: { en: 'Warm-ups, recovery days, easy cycling', vi: 'Khởi động, ngày hồi phục, đạp xe nhẹ' } },
+  { en: 'Aerobic base', vi: 'Nền tảng hiếu khí', tk: { en: 'Easy, you can talk in sentences', vi: 'Nhẹ, vẫn nói được trọn câu' }, use: { en: 'Most running, long runs, hiking', vi: 'Phần lớn buổi chạy, chạy dài, leo dốc' } },
+  { en: 'Tempo', vi: 'Tempo', tk: { en: 'Moderate, short sentences', vi: 'Vừa, chỉ nói được câu ngắn' }, use: { en: 'Steady climbs, stair intervals', vi: 'Leo dốc đều, leo cầu thang theo hiệp' } },
+  { en: 'Threshold', vi: 'Ngưỡng', tk: { en: 'Hard, a few words at a time', vi: 'Nặng, chỉ nói vài từ' }, use: { en: 'Tempo blocks, hill repeats', vi: 'Đoạn tempo, chạy lặp lên dốc' } },
+  { en: 'VO2max', vi: 'VO2max', tk: { en: 'Very hard, no talking', vi: 'Rất nặng, không nói được' }, use: { en: '4 × 4 min intervals, short hills', vi: 'Interval 4 × 4 phút, dốc ngắn' } },
+];
+const ZB = [50, 60, 70, 80, 90, 100];
+let HR = (() => { try { return JSON.parse(localStorage.getItem('tsl-hr')) || {}; } catch (e) { return {}; } })();
+function zoneTable(h) {
+  const age = +h.age || 35, max = +h.max || Math.round(208 - 0.7 * age), rest = +h.rest || 0;
+  const at = pc => Math.round(rest ? rest + (max - rest) * pc / 100 : max * pc / 100);
+  return { max, rest, karvonen: !!rest, z: ZN.map((_, i) => [at(ZB[i]), at(ZB[i + 1]) - (i < 4 ? 1 : 0)]) };
+}
+const hasHR = () => !!(+HR.age || +HR.max);
+const zLabel = zs => {
+  const t = zoneTable(HR), a = zs[0], b = zs[zs.length - 1];
+  return `Z${a}${b !== a ? '–' + b : ''}` + (hasHR() ? ` · ${t.z[a - 1][0]}–${t.z[b - 1][1]} bpm` : '');
+};
 
 // ----- language
 const setLang = l => {
@@ -36,12 +58,12 @@ const card = x => {
   return `<article class="card" id="ex-${x.id}" data-id="${x.id}">
     <button type="button" class="stage" aria-pressed="false" aria-label="Play or pause animation: ${esc(x.en.n)}">
       ${svgFrame(ex, prep(ex)._f[1] || ex._f[0])}
-      ${ex.view === 'front' ? `<span class="view">${L2(LBL.front)}</span>` : ''}
+      ${ex.view === 'front' ? `<span class="vlabel">${L2(LBL.front)}</span>` : ''}
       <span class="pp">${pauseIco}</span>
     </button>
     <div class="cbody">
       <div class="ctitle"><h3>${L2(both(x, 'n'))}</h3><button type="button" class="listen" id="say-${x.id}" data-say="${x.id}" aria-pressed="false" aria-label="Listen to instructions">${SPK}<span>${L2({ en: 'Listen', vi: 'Nghe' })}</span></button></div>
-      <div class="tags">${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></div>
+      <div class="tags">${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}" data-z="${x.z.join(',')}">${zLabel(x.z)}</span>` : ''}${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></div>
       <div><span class="lbl">${L2(LBL.how)}</span><ol>${steps}</ol></div>
       <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}</p>
       <button type="button" class="mbtn" id="more-${x.id}" aria-expanded="false" aria-controls="moreb-${x.id}">${L2({ en: 'Why it helps, cues, easier or harder', vi: 'Vì sao cần, lưu ý, dễ hơn / khó hơn' })}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
@@ -73,6 +95,8 @@ const chips = (id, key, map) => {
 chips('fm', 'm', MUSN);
 chips('fe', 'e', EQN);
 const countEl = document.getElementById('count');
+const fBtn = document.getElementById('fToggle'), fBox = document.querySelector('.filters');
+fBtn.addEventListener('click', () => { const o = !fBox.classList.contains('open'); fBox.classList.toggle('open', o); fBtn.setAttribute('aria-expanded', String(o)); });
 function apply() {
   let n = 0;
   for (const x of EX) {
@@ -83,6 +107,8 @@ function apply() {
   for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.card:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
+  const act = (F.m !== 'all') + (F.e !== 'all');
+  fBtn.innerHTML = L2({ en: 'Filters', vi: 'Bộ lọc' }) + (act ? ` <span class="navcount">${act}</span>` : '');
 }
 apply();
 document.getElementById('library').addEventListener('click', ev => {
@@ -98,21 +124,58 @@ for (const p of document.querySelectorAll('.sechead p')) {
   p.addEventListener('click', t); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
 }
 
-// ----- collapsible panels (evidence, plan, sources)
-function setPanel(sec, open) {
-  const t = sec.querySelector('.ptoggle'), body = sec.querySelector('.pbody');
-  sec.classList.toggle('open', open); t.setAttribute('aria-expanded', String(open)); body.inert = !open;
+// ----- views (heart-rate zones, plan, reference) open only when chosen; the main screen is combo + exercises
+const VIEWS = ['zones', 'plan', 'refs'];
+let viewFocus = null;
+function showView(id) {
+  for (const v of VIEWS) {
+    const el = document.getElementById(v), on = v === id;
+    el.classList.toggle('open', on); el.setAttribute('aria-hidden', String(!on)); el.inert = !on;
+  }
+  for (const a of document.querySelectorAll('.links a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id);
+  if (id) { viewFocus = viewFocus || document.activeElement; document.body.style.overflow = 'hidden'; setTimeout(() => { const b = document.querySelector(`#${id} .vback`); b && b.focus(); }, 60); }
+  else if (document.getElementById('player').hidden) { document.body.style.overflow = ''; if (viewFocus && viewFocus.focus) viewFocus.focus(); viewFocus = null; }
 }
-for (const sec of document.querySelectorAll('.panel')) sec.querySelector('.ptoggle').addEventListener('click', () => setPanel(sec, !sec.classList.contains('open')));
-const openPanelFor = hash => {
-  if (!hash || hash.length < 2) return false;
-  const target = document.getElementById(hash.slice(1)), sec = target && target.closest('.panel');
-  if (!sec) return false;
-  setPanel(sec, true); setTimeout(() => target.scrollIntoView({ block: 'start' }), target === sec ? 0 : 450); return true;
-};
-for (const a of document.querySelectorAll('.links a[href^="#"]:not([data-open-combo])')) a.addEventListener('click', ev => { if (openPanelFor(a.getAttribute('href'))) ev.preventDefault(); });
-openPanelFor(location.hash);
-addEventListener('hashchange', () => openPanelFor(location.hash));
+function route() {
+  const h = location.hash.slice(1);
+  const v = h === 'why' || h === 'sources' ? 'refs' : h;
+  closeMenu(true);
+  showView(VIEWS.includes(v) ? v : null);
+  if (h === 'sources') setTimeout(() => document.getElementById('sources').scrollIntoView({ block: 'start' }), 450);
+}
+function closeView() {
+  if (VIEWS.includes(location.hash.slice(1)) || location.hash === '#why' || location.hash === '#sources') history.replaceState(null, '', location.pathname + location.search);
+  showView(null);
+}
+for (const v of VIEWS) document.getElementById(v).inert = true;
+document.addEventListener('click', ev => { if (ev.target.closest('[data-close-view]')) closeView(); });
+addEventListener('hashchange', route);
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.view.open') && document.getElementById('player').hidden) closeView(); });
+
+// ----- mobile menu
+const menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
+menu.inert = true;
+function openMenu() { menu.classList.add('open'); menu.setAttribute('aria-hidden', 'false'); menu.inert = false; menuBtn.setAttribute('aria-expanded', 'true'); setTimeout(() => menu.querySelector('.mclose').focus(), 60); }
+function closeMenu(silent) {
+  if (!menu.classList.contains('open')) return;
+  menu.classList.remove('open'); menu.setAttribute('aria-hidden', 'true'); menu.inert = true; menuBtn.setAttribute('aria-expanded', 'false');
+  if (!silent) menuBtn.focus();
+}
+menuBtn.addEventListener('click', openMenu);
+menu.addEventListener('click', ev => {
+  if (ev.target.closest('[data-close-menu]')) return closeMenu();
+  const a = ev.target.closest('a'); if (a) closeMenu(true);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) closeMenu(); });
+// links to the main screen close any open view first
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-go-main]'); if (!a) return;
+  ev.preventDefault(); closeMenu(true); closeView();
+  const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ block: 'start' });
+});
+
+// ----- section shortcuts
+document.getElementById('secnav').innerHTML = [...document.querySelectorAll('.sec')].map(sec => `<a href="#${sec.id}" data-go-main>${sec.querySelector('h2').innerHTML}</a>`).join('');
 
 // ----- sample sessions
 const SESS = [
@@ -126,10 +189,12 @@ const SESS = [
 const byId = Object.fromEntries(EX.map(x => [x.id, x]));
 document.getElementById('sessions').innerHTML = SESS.map(s => `<div class="sess"><h3>${L2({ en: s.en.n, vi: s.vi.n })}</h3><p>${L2({ en: s.en.d, vi: s.vi.d })}</p><ol>${
   s.items.map(([id, r]) => `<li><a href="#ex-${id}" data-go="${id}">${L2(both(byId[id], 'n'))}</a> <span class="r">${typeof r === 'string' ? r : L2(r)}</span></li>`).join('')}</ol><button type="button" class="load" data-load="${SESS.indexOf(s)}">${L2({ en: 'Load as today’s combo', vi: 'Dùng làm combo hôm nay' })}</button></div>`).join('');
-document.getElementById('sessions').addEventListener('click', ev => {
+document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go]'); if (!a) return;
+  ev.preventDefault(); closeView();
   const el = document.getElementById('ex-' + a.dataset.go);
   if (el.hidden) { F.m = F.e = 'all'; for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all')); apply(); }
+  requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
 });
 
@@ -224,9 +289,9 @@ document.getElementById('library').addEventListener('click', ev => {
 
 const OPT_DB = new Set(['bulgarian', 'lungedrive', 'hipthrust', 'stepup', 'soleus', 'calfraise', 'rdl', 'altlunge']);
 const needs = x => x.eq.filter(e => e !== 'bw' && !(e === 'db' && OPT_DB.has(x.id)));
-const setsOf = x => { const m = x.en.d.match(/(\d)(?:–\d)?\s*×/); return m ? +m[1] : 3; };
-const restOf = x => x.sec === 'plyo' ? 60 : x.sec === 'core' || x.sec === 'endur' ? 45 : 90;
-const minsOf = x => Math.round((setsOf(x) * (45 + restOf(x))) / 60);
+const setsOf = x => { if (x.sets) return x.sets; const m = x.en.d.match(/(\d)(?:–\d)?\s*×/); return m ? +m[1] : 3; };
+const restOf = x => x.rest || (x.sec === 'plyo' ? 60 : x.sec === 'core' || x.sec === 'endur' ? 45 : 90);
+const minsOf = x => x.mins || Math.round((setsOf(x) * (45 + restOf(x))) / 60);
 const GOALS = {
   downhill: { en: ['Downhill race prep', 'Eccentric quads, ankles, landings'], vi: ['Chuẩn bị xuống dốc', 'Ly tâm tứ đầu, cổ chân, tiếp đất'], list: ['jumpsquat', 'stepdown', 'bulgarian', 'goblet', 'nordic', 'calfraise', 'tibraise', 'balance', 'sideplank'] },
   climb: { en: ['Climbing & vertical', 'Glutes, quads, calves, hiking power'], vi: ['Leo dốc & vertical', 'Mông, tứ đầu, bắp chân, sức đi dốc'], list: ['skater', 'stepup', 'lungedrive', 'hipthrust', 'bulgarian', 'soleus', 'calfraise', 'rdl', 'plank'] },
@@ -234,12 +299,13 @@ const GOALS = {
   speed: { en: ['Running economy & speed', 'Plyometrics plus heavy strength'], vi: ['Hiệu quả chạy & tốc độ', 'Plyometric kết hợp tạ nặng'], list: ['pogo', 'skater', 'jumpsquat', 'goblet', 'rdl', 'stepup', 'calfraise', 'soleus'] },
   hams: { en: ['Hamstrings & posterior chain', 'Nordics, hinges, bridges'], vi: ['Đùi sau & chuỗi cơ sau', 'Nordic, gập hông, nâng hông'], list: ['nordic', 'rdl', 'slidercurl', 'hipthrust', 'lungedrive', 'birddog', 'deadbug'] },
   endurance: { en: ['Muscular endurance circuit', 'Long-race legs: lunges, holds, carries'], vi: ['Circuit sức bền cơ', 'Chân cho đường dài: lunge, giữ tĩnh, mang tạ'], keep: 1, fmt: 'circuit', list: ['altlunge', 'wallsit', 'stepup', 'climber', 'bridgemarch', 'calfraise', 'carry', 'sideplank', 'plank'] },
+  aerobic: { en: ['Aerobic & heart rate', 'Intervals, hills, Zone 2'], vi: ['Tim mạch & nhịp tim', 'Interval, leo dốc, Zone 2'], keep: 1, byTime: 1, list: ['vo2', 'hillrepeats', 'tempo', 'powerhike', 'stairs', 'jumprope', 'zone2', 'bike'] },
   full: { en: ['Full trail strength', 'A bit of everything'], vi: ['Sức mạnh trail toàn diện', 'Mỗi thứ một ít'], list: ['pogo', 'goblet', 'stepup', 'rdl', 'nordic', 'calfraise', 'bandwalk', 'sideplank', 'deadbug'] },
 };
-const TIMES = [[15, 4], [30, 6], [45, 8]];
-const GEN = Object.assign({ goal: 'full', time: 30, eq: ['box', 'slide'] }, store.get('tsl-gen', {}));
+const TIMES = [[15, 4], [30, 6], [45, 8], [60, 10]];
+const GEN = Object.assign({ goal: 'full', time: 30, eq: ['box', 'slide', 'hill'] }, store.get('tsl-gen', {}));
 let combo = store.get('tsl-combo', []).filter(id => byId[id]);
-const SECORDER = ['plyo', 'down', 'up', 'post', 'hip', 'ankle', 'endur', 'core'];
+const SECORDER = ['plyo', 'aero', 'down', 'up', 'post', 'hip', 'ankle', 'endur', 'core'];
 const FMT = Object.assign({ mode: 'sets', rounds: 3 }, store.get('tsl-fmt', {}));
 const roundDose = (x, l) => {
   const parts = x[l].d.split('·').map(t => t.trim()).filter(t => !/rest|nghỉ/i.test(t));
@@ -263,15 +329,29 @@ function generate() {
   const n = TIMES.find(t => t[0] === GEN.time)[1];
   const ok = x => needs(x).every(e => GEN.eq.includes(e));
   const g = GOALS[GEN.goal];
+  if (g.byTime) {
+    // aerobic sessions are long: fill the time you have, hardest available session first
+    const avail = g.list.filter(id => ok(byId[id]));
+    let left = GEN.time + 5; const pk = [];
+    for (const id of avail) { const m = minsOf(byId[id]); if (m <= left) { pk.push(id); left -= m; } if (pk.length >= 2) break; }
+    if (!pk.length && avail.length) pk.push(avail.reduce((a, b) => minsOf(byId[a]) <= minsOf(byId[b]) ? a : b));
+    combo = pk; FMT.mode = 'sets'; store.set('tsl-fmt', FMT); saveCombo(); return;
+  }
   let pick = g.list.filter(id => ok(byId[id])).slice(0, n);
   // top up from the same sections, then anything that fits
   const secs = new Set(g.list.map(id => byId[id].sec));
-  for (const x of [...EX.filter(x => secs.has(x.sec)), ...EX]) { if (pick.length >= n) break; if (ok(x) && !pick.includes(x.id)) pick.push(x.id); }
+  for (const x of [...EX.filter(x => secs.has(x.sec)), ...EX.filter(x => x.sec !== 'aero')]) { if (pick.length >= n) break; if (ok(x) && !pick.includes(x.id)) pick.push(x.id); }
   combo = g.keep ? pick : pick.sort((a, b) => SECORDER.indexOf(byId[a].sec) - SECORDER.indexOf(byId[b].sec));
   FMT.mode = g.fmt || 'sets'; store.set('tsl-fmt', FMT);
   saveCombo();
 }
-document.getElementById('genBtn').addEventListener('click', () => { generate(); document.querySelector('.dpanel').scrollTo({ top: 0, behavior: 'smooth' }); });
+const gToggle = document.getElementById('gToggle'), gWrap = document.getElementById('gWrap');
+function setGen(open) { gToggle.setAttribute('aria-expanded', String(open)); gWrap.classList.toggle('open', open); gWrap.inert = !open; }
+gToggle.addEventListener('click', () => setGen(gToggle.getAttribute('aria-expanded') !== 'true'));
+document.getElementById('genBtn').addEventListener('click', () => {
+  generate(); setGen(false);
+  const c = document.getElementById('combo'); c.scrollTo({ top: 0, behavior: 'smooth' }); c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
 const ico = { up: '<svg viewBox="0 0 14 14"><path d="M7 3 2 8.5h10z" fill="currentColor"/></svg>', down: '<svg viewBox="0 0 14 14"><path d="M7 11 2 5.5h10z" fill="currentColor"/></svg>', x: '<svg viewBox="0 0 14 14"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg>' };
 const thumbs = {};
 const thumb = id => thumbs[id] || (thumbs[id] = svgFrame(POSES[id], prep(POSES[id])._f[1] || POSES[id]._f[0]));
@@ -293,17 +373,17 @@ document.getElementById('fmt').addEventListener('click', ev => {
 function saveCombo() { store.set('tsl-combo', combo); renderCombo(); }
 function renderCombo() {
   const list = document.getElementById('clist');
-  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${L2(doseNow(x))}</small></div>
+  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : ''}${L2(doseNow(x))}</small></div>
     <div class="ibtn"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>${ico.up}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i < combo.length - 1 ? '' : 'disabled'}>${ico.down}</button><button type="button" data-rm="${i}" aria-label="Remove">${ico.x}</button></div></li>`; }).join('');
   const has = combo.length > 0;
   renderFmt(); document.getElementById('fmt').hidden = !has;
   document.getElementById('cempty').hidden = has;
-  for (const id of ['startBtn', 'copyBtn', 'clearBtn']) document.getElementById(id).hidden = !has;
+  for (const id of ['startBtn', 'copyBtn', 'clearBtn', 'addMore', 'cnote']) document.getElementById(id).hidden = !has;
   const circ = FMT.mode === 'circuit';
   const meta = has ? { en: `${combo.length} exercises${circ ? ` × ${FMT.rounds} rounds` : ''} · about ${totalMin()} min`, vi: `${combo.length} bài${circ ? ` × ${FMT.rounds} vòng` : ''} · khoảng ${totalMin()} phút` } : { en: '', vi: '' };
   document.getElementById('cmeta').innerHTML = L2(meta);
   document.getElementById('fbarTxt').innerHTML = L2({ en: `Combo · ${meta.en}`, vi: `Combo · ${meta.vi}` });
-  const nc = document.getElementById('navCount'); nc.hidden = !has; nc.textContent = combo.length;
+  for (const nc of document.querySelectorAll('[data-navcount]')) { nc.hidden = !has; nc.textContent = combo.length; }
   for (const b of document.querySelectorAll('[data-add]')) b.setAttribute('aria-pressed', String(combo.includes(b.dataset.add)));
   fbarUpdate();
 }
@@ -320,7 +400,7 @@ document.getElementById('library').addEventListener('click', ev => {
   saveCombo();
 });
 document.getElementById('clearBtn').addEventListener('click', () => { combo = []; saveCombo(); });
-document.getElementById('addMore').addEventListener('click', () => { closeCombo(); document.getElementById('library').scrollIntoView(); });
+document.getElementById('addMore').addEventListener('click', () => document.getElementById('library').scrollIntoView());
 document.getElementById('copyBtn').addEventListener('click', async ev => {
   const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
   const head = (l === 'vi' ? 'Combo hôm nay' : 'Today’s combo') + (FMT.mode === 'circuit' ? (l === 'vi' ? ` — circuit ${FMT.rounds} vòng` : ` — circuit, ${FMT.rounds} rounds`) : '');
@@ -331,26 +411,12 @@ document.getElementById('copyBtn').addEventListener('click', async ev => {
   setTimeout(() => { b.innerHTML = old; }, 1600);
 });
 // floating bar: visible when there is a combo and the combo panel is off screen
-const fbar = document.getElementById('fbar'), drawer = document.getElementById('combo');
-let lastFocus = null;
-function openCombo() {
-  lastFocus = document.activeElement; drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden'; fbarUpdate(); setTimeout(() => document.getElementById('comboClose').focus(), 60);
-}
-function closeCombo() {
-  if (!drawer.classList.contains('open')) return;
-  drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
-  if (document.getElementById('player').hidden) document.body.style.overflow = '';
-  fbarUpdate(); if (lastFocus && lastFocus.focus) lastFocus.focus();
-}
-document.addEventListener('click', ev => {
-  if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); }
-  else if (ev.target.closest('[data-close-combo]')) closeCombo();
-});
-document.getElementById('comboClose').addEventListener('click', closeCombo);
-addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open') && document.getElementById('player').hidden) closeCombo(); });
-if (location.hash === '#combo') openCombo();
-function fbarUpdate() { fbar.hidden = !combo.length || drawer.classList.contains('open') || !document.getElementById('player').hidden; document.body.classList.toggle('has-fbar', !fbar.hidden); }
+const fbar = document.getElementById('fbar'), comboEl = document.getElementById('combo');
+let comboSeen = true;
+new IntersectionObserver(es => { comboSeen = es[0].isIntersecting; fbarUpdate(); }).observe(document.getElementById('clist'));
+function openCombo() { closeMenu(true); closeView(); comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
+document.addEventListener('click', ev => { if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); } });
+function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
 
 // ----- workout player: a plan of steps (straight sets, or rounds of a circuit)
 const P = { j: 0, plan: [], rest: 0, timer: null, t: 0, restLen: store.get('tsl-rest', 0), heard: new Set() };
@@ -378,7 +444,6 @@ function restAfter(j) {
 function sayIfNew() { const st = cur(); if (VO.on && st && !P.heard.has(st.id)) { P.heard.add(st.id); say([st.id]); } }
 function openPlayer() {
   if (!combo.length) return;
-  drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
   P.plan = buildPlan(); P.j = 0; P.heard = new Set(); stopRest();
   pl.hidden = false; document.body.style.overflow = 'hidden'; fbarUpdate();
   $id('pmain').hidden = false; $id('pdone').hidden = true; $id('pfoot').hidden = false;
@@ -392,13 +457,15 @@ function showEx() {
     : L2({ en: `Exercise ${st.i + 1} of ${combo.length}`, vi: `Bài ${st.i + 1} / ${combo.length}` });
   $id('pprog').style.width = (100 * P.j / P.plan.length) + '%';
   $id('pname').innerHTML = L2(both(x, 'n'));
-  $id('pdose').innerHTML = L2(doseNow(x));
+  $id('pdose').innerHTML = (x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : '') + L2(doseNow(x));
   $id('pcue').innerHTML = L2(both(x, 'c'));
   $id('psteps').innerHTML = x.en.s.map((t, k) => `<li>${L2({ en: esc(t), vi: esc(x.vi.s[k]) })}</li>`).join('');
   $id('psets').setAttribute('aria-label', circ ? 'Rounds' : 'Sets');
   $id('psets').innerHTML = Array.from({ length: st.n }, (_, k) => `<i class="${k < st.k - 1 ? 'done' : ''}">${k + 1}</i>`).join('');
   $id('pset').innerHTML = circ
     ? L2({ en: P.j < P.plan.length - 1 ? 'Done, next' : 'Finish', vi: P.j < P.plan.length - 1 ? 'Xong, bài tiếp' : 'Hoàn thành' })
+    : x.work ? L2({ en: `Start rep ${st.k} · ${mmss(x.work)}`, vi: `Bắt đầu hiệp ${st.k} · ${mmss(x.work)}` })
+    : st.n === 1 ? L2({ en: 'Done', vi: 'Hoàn thành' })
     : L2({ en: `Set ${st.k} done`, vi: `Xong hiệp ${st.k}` });
   $id('pprev').disabled = P.j === 0;
   const ex = POSES[x.id];
@@ -411,16 +478,32 @@ function jumpTo(j) { stopRest(); if (j >= P.plan.length) return finish(); if (j 
 // prev/next move by exercise block (all sets of one exercise), or by step in a circuit
 function blockStart(j) { if (FMT.mode !== 'sets') return Math.max(0, j); while (j > 0 && P.plan[j - 1].id === P.plan[j].id) j--; return j; }
 function nextBlock() { let j = P.j; const id = cur().id; if (FMT.mode === 'sets') while (j < P.plan.length && P.plan[j].id === id) j++; else j++; return j; }
-function stopRest() { clearInterval(P.timer); P.timer = null; $id('ptimer').hidden = true; }
+const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+function stopRest() { clearInterval(P.timer); P.timer = null; P.working = false; $id('ptimer').hidden = true; $id('ptimer').classList.remove('work'); $id('ptimer').querySelector('span').innerHTML = L2({ en: 'Rest', vi: 'Nghỉ' }); }
+function startWork(sec) {
+  stopRest(); P.rest = sec; P.working = true;
+  const tm = $id('ptimer'); tm.classList.add('work'); tm.querySelector('span').innerHTML = L2({ en: 'Go', vi: 'Tập' });
+  $id('ptime').textContent = mmss(sec); $id('pnext').innerHTML = L2({ en: 'Tap to finish early', vi: 'Chạm để kết thúc sớm' }); tm.hidden = false;
+  $id('pset').innerHTML = L2({ en: 'Finish rep early', vi: 'Kết thúc hiệp sớm' });
+  P.timer = setInterval(() => {
+    P.rest--; $id('ptime').textContent = mmss(Math.max(0, P.rest));
+    if (P.rest <= 0) { stopRest(); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {} doneSet(); }
+  }, 1000);
+}
 function startRest(sec, nextLabel) {
   stopRest(); P.rest = sec;
-  $id('ptime').textContent = sec; $id('pnext').innerHTML = nextLabel; $id('ptimer').hidden = false;
+  $id('ptime').textContent = sec >= 100 ? mmss(sec) : sec; $id('pnext').innerHTML = nextLabel; $id('ptimer').hidden = false;
   P.timer = setInterval(() => {
-    P.rest--; $id('ptime').textContent = Math.max(0, P.rest);
+    P.rest--; $id('ptime').textContent = sec >= 100 ? mmss(Math.max(0, P.rest)) : Math.max(0, P.rest);
     if (P.rest <= 0) { stopRest(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
   }, 1000);
 }
 $id('pset').addEventListener('click', () => {
+  const x = byId[cur().id];
+  if (x.work && !P.working && FMT.mode === 'sets') return startWork(x.work);
+  doneSet();
+});
+function doneSet() {
   const j = P.j, a = P.plan[j], b = P.plan[j + 1];
   if (!b) return finish();
   const sec = restAfter(j);
@@ -432,8 +515,8 @@ $id('pset').addEventListener('click', () => {
       ? L2({ en: `Round ${b.k} next: ${esc(nx.en.n)}`, vi: `Tiếp vòng ${b.k}: ${esc(nx.vi.n)}` })
       : L2({ en: 'Next: ' + esc(nx.en.n), vi: 'Tiếp theo: ' + esc(nx.vi.n) });
   startRest(sec, label); sayIfNew();
-});
-$id('ptimer').addEventListener('click', stopRest);
+}
+$id('ptimer').addEventListener('click', () => { if (P.working) { stopRest(); doneSet(); } else stopRest(); });
 $id('pprev').addEventListener('click', () => { if (P.j === 0) return; const s0 = blockStart(P.j); jumpTo(s0 < P.j ? s0 : blockStart(P.j - 1)); if (VO.on) say([cur().id]); });
 $id('pnextBtn').addEventListener('click', () => jumpTo(nextBlock()));
 const vbtn = $id('pvoiceBtn');
@@ -452,8 +535,40 @@ document.getElementById('sessions').addEventListener('click', ev => {
   const b = ev.target.closest('[data-load]'); if (!b) return;
   const ss = SESS[+b.dataset.load];
   combo = ss.items.map(([id]) => id); FMT.mode = ss.fmt || 'sets'; if (ss.fmt) FMT.rounds = 3; store.set('tsl-fmt', FMT);
-  saveCombo(); openCombo();
+  saveCombo(); closeView(); openCombo();
 });
+
+// ----- heart-rate zones view
+const zIn = { age: document.getElementById('hrAge'), rest: document.getElementById('hrRest'), max: document.getElementById('hrMax') };
+for (const k in zIn) if (HR[k]) zIn[k].value = HR[k];
+function renderZones() {
+  const t = zoneTable(HR), own = hasHR();
+  document.getElementById('zmethod').innerHTML = own
+    ? L2(t.karvonen
+      ? { en: `Using max ${t.max} bpm and resting ${t.rest} bpm (heart-rate reserve method).`, vi: `Dùng nhịp tối đa ${t.max} và nhịp nghỉ ${t.rest} (phương pháp nhịp tim dự trữ).` }
+      : { en: `Using max ${t.max} bpm${HR.max ? '' : ' estimated as 208 − 0.7 × age'}. Add your resting heart rate for more personal zones.`, vi: `Dùng nhịp tối đa ${t.max}${HR.max ? '' : ' ước tính bằng 208 − 0,7 × tuổi'}. Thêm nhịp tim nghỉ để vùng sát với bạn hơn.` })
+    : L2({ en: 'Example for a 35-year-old. Enter your age to see your own zones.', vi: 'Ví dụ cho người 35 tuổi. Nhập tuổi của bạn để xem vùng của riêng bạn.' });
+  document.getElementById('zlist').innerHTML = ZN.map((z, i) => `<div class="zrow"><span class="zn z${i + 1}">Z${i + 1}</span><b>${L2({ en: z.en, vi: z.vi })}</b><span class="bpm">${t.z[i][0]}–${t.z[i][1]}<small>bpm · ${ZB[i]}–${ZB[i + 1]}%</small></span><p>${L2(z.tk)} · ${L2(z.use)}</p><span class="zbar z${i + 1}" style="width:${40 + i * 15}%"></span></div>`).join('');
+  for (const tg of document.querySelectorAll('.ztag[data-z]')) tg.textContent = zLabel(tg.dataset.z.split(',').map(Number));
+}
+document.getElementById('zform').addEventListener('input', () => {
+  for (const k in zIn) { const v = +zIn[k].value; HR[k] = v > 0 ? v : ''; }
+  try { localStorage.setItem('tsl-hr', JSON.stringify(HR)); } catch (e) {}
+  renderZones(); renderCombo();
+});
+document.getElementById('zform').addEventListener('submit', e => e.preventDefault());
+renderZones();
+const WEEK = [
+  { k: 'low', en: ['Mon', 'Rest or mobility'], vi: ['Thứ 2', 'Nghỉ hoặc giãn cơ'] },
+  { k: 'high', en: ['Tue', 'Hill repeats or 4 × 4'], vi: ['Thứ 3', 'Chạy lặp lên dốc hoặc 4 × 4'], go: 'hillrepeats', also: ['Strength B', 'Sức mạnh B'] },
+  { k: 'low', en: ['Wed', 'Zone 2 run, 45–60 min'], vi: ['Thứ 4', 'Chạy Zone 2, 45–60 phút'], go: 'zone2' },
+  { k: 'str', en: ['Thu', 'Zone 2 run + Strength A'], vi: ['Thứ 5', 'Chạy Zone 2 + Sức mạnh A'], go: 'zone2' },
+  { k: 'low', en: ['Fri', 'Rest or easy bike'], vi: ['Thứ 6', 'Nghỉ hoặc đạp xe nhẹ'], go: 'bike' },
+  { k: 'low', en: ['Sat', 'Long trail run'], vi: ['Thứ 7', 'Chạy dài trên trail'], go: 'longrun' },
+  { k: 'low', en: ['Sun', 'Recovery run, Zone 1–2'], vi: ['Chủ nhật', 'Chạy hồi phục, Zone 1–2'], go: 'zone2' },
+];
+document.getElementById('week').innerHTML = WEEK.map(d => `<div class="day ${d.k}"><b>${L2({ en: d.en[0], vi: d.vi[0] })}</b><p>${d.go ? `<a href="#ex-${d.go}" data-go="${d.go}">${L2({ en: d.en[1], vi: d.vi[1] })}</a>` : L2({ en: d.en[1], vi: d.vi[1] })}${d.also ? `<br>+ ${L2({ en: d.also[0], vi: d.also[1] })}` : ''}</p></div>`).join('');
+route();
 
 // ----- Markdown export: every exercise, in the current language
 addEventListener('claude:export', e => {

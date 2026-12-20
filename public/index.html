@@ -30,84 +30,124 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:var(--pine);color:#f3eedf}
-.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
-.brand{font:800 22px/1 "Barlow Condensed",sans-serif;color:#f3eedf;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px}
-.brand svg{width:30px;height:22px}
-.links{display:flex;gap:4px;flex:1;white-space:nowrap}
-.links a{color:#dfe9e0;text-decoration:none;padding:10px 10px;border-radius:8px;font-size:15px}
-.links a:hover{background:#ffffff14}
-.lang{display:flex;background:#0a271d;border-radius:999px;padding:3px;flex:none}
-.lang button{border:0;background:none;color:#cfe0d4;min-width:48px;min-height:40px;border-radius:999px;font-weight:600;font-size:14px}
-.lang button[aria-pressed=true]{background:var(--blaze);color:#1b0d07}
-.navcount{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--blaze);color:#1b0d07;font-size:12px;font-weight:700;padding:0 5px;margin-left:2px}
-@media(max-width:640px){.brand>span{display:none}.top .wrap{gap:8px}.links a{padding:10px 7px;font-size:14px}}
-</style>
-<nav class="top" aria-label="Main">
-  <div class="wrap">
-    <a class="brand" href="#top"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
-    <div class="links scroll">
-      <a href="#combo" data-open-combo><span class="en">Combo</span><span class="vi">Combo</span> <span class="navcount" id="navCount" hidden></span></a>
-      <a href="#library"><span class="en">Exercises</span><span class="vi">Bài tập</span></a>
-      <a href="#why"><span class="en">Reference</span><span class="vi">Tham khảo</span></a>
-      <a href="#plan"><span class="en">Plan</span><span class="vi">Giáo án</span></a>
-    </div>
-    <div class="lang" role="group" aria-label="Language / Ngôn ngữ">
-      <button type="button" id="lang-vi" data-l="vi" aria-pressed="false">VI</button>
-      <button type="button" id="lang-en" data-l="en" aria-pressed="false">EN</button>
-    </div>
-  </div>
-</nav>
-
-<style>
-.hero{position:relative;background:linear-gradient(#f1dcae,#f6b27c 70%);overflow:hidden;color:#13201a}
-.hero svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1dcaef2 0,#f1dcaecc 30%,#f1dcae00 58%);pointer-events:none}
-@media(max-width:700px){.hero::after{background:linear-gradient(180deg,#f1dcaef0 0,#f1dcaed9 52%,#f1dcae00 78%)}}
-.hero .wrap{position:relative;z-index:1;min-height:clamp(250px,30vw,360px);display:flex;flex-direction:column;padding-top:clamp(22px,3.4vw,44px);padding-bottom:22px}
-.hero h1{font-size:clamp(44px,6vw,72px);color:#13201a;letter-spacing:-.01em}
-.hero .lead{font-size:clamp(15px,1.5vw,18px);max-width:36ch;margin:8px 0 0;color:#22322a}
-.stats{margin:0 0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;color:#f3eedf}
+/* key figures */
+.stats{margin:22px 0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;color:#f3eedf}
 .stat{background:#0b2a1fd9;border-radius:14px;padding:14px 16px}
 .stat b{display:block;font:800 clamp(34px,4vw,46px)/1 "Barlow Condensed",sans-serif;color:#ff7a5c}
 .stat span{font-size:14px;line-height:1.4;display:block;margin-top:4px}
 .stat small{display:block;color:#a9c3b3;font-size:13px;margin-top:4px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:10px}.stat b{font-size:28px}.stat span{font-size:13px}.stat small{display:none}}
+/* shared buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;font-weight:600;font-size:16px;text-decoration:none;background:var(--blaze);color:#1b0d07}
 .btn.ghost{background:#13201a;color:#f3eedf}
-.cta{margin-top:16px}
-@media(max-width:600px){.hero .wrap{min-height:0;padding-top:18px;padding-bottom:18px}.hero h1{font-size:40px}.hero .lead{max-width:none;font-size:14.5px;line-height:1.45}.cta{margin-top:12px}.cta .btn{min-height:44px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stat{padding:10px}.stat b{font-size:28px}.stat span{font-size:13px}.stat small{display:none}}
+/* app bar + menu */
+.appbar{position:sticky;top:0;z-index:30;background:var(--pine);color:#f3eedf;padding-top:env(safe-area-inset-top,0px)}
+.appbar .wrap{display:flex;align-items:center;gap:14px;min-height:58px;max-width:1440px}
+.brand{font:800 23px/1 "Barlow Condensed",sans-serif;color:#f3eedf;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:9px;min-height:44px}
+.brand svg{width:30px;height:22px;flex:none}
+.links{display:flex;gap:2px;flex:1;white-space:nowrap;margin-left:12px}
+.links a{color:#dfe9e0;text-decoration:none;padding:10px 12px;border-radius:9px;font-size:15px}
+.links a:hover,.links a[aria-current=page]{background:#ffffff16}
+.lang{display:flex;background:#0a271d;border-radius:999px;padding:3px;flex:none}
+.lang button{border:0;background:none;color:#cfe0d4;min-width:48px;min-height:40px;border-radius:999px;font-weight:600;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--blaze);color:#1b0d07}
+.navcount{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--blaze);color:#1b0d07;font-size:12px;font-weight:700;padding:0 5px;margin-left:4px}
+.menubtn{display:none;margin-left:auto;width:46px;height:46px;border:0;border-radius:12px;background:#ffffff14;color:#f3eedf;place-items:center;position:relative}
+.menubtn svg{width:22px;height:22px}
+.menubtn .navcount{position:absolute;top:-4px;right:-4px;margin:0}
+@media(max-width:899px){.appbar .links,.appbar .lang{display:none}.menubtn{display:grid}}
+.menu{position:fixed;inset:0;z-index:60;visibility:hidden;transition:visibility 0s .35s}
+.menu.open{visibility:visible;transition:none}
+.mback{position:absolute;inset:0;background:#06140ecc;opacity:0;transition:opacity .3s}
+.menu.open .mback{opacity:1}
+.msheet{position:absolute;top:0;left:0;right:0;background:var(--pine);color:#f3eedf;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,4vw) 22px;border-radius:0 0 22px 22px;transform:translateY(-105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);box-shadow:0 20px 50px -20px #000a}
+.menu.open .msheet{transform:none}
+.mtop{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin-bottom:10px}
+.mclose{width:46px;height:46px;border:0;border-radius:12px;background:#ffffff14;color:#f3eedf;display:grid;place-items:center}
+.mclose svg{width:16px;height:16px}
+.mnav{display:grid;gap:6px}
+.mnav a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:12px 14px;border-radius:14px;background:#ffffff0d;color:#f3eedf;text-decoration:none;min-height:56px}
+.mnav a b{font-weight:600;font-size:17px}
+.mnav a small{grid-column:1;color:#a9c3b3;font-size:13.5px}
+.mnav a svg{grid-row:1/3;grid-column:2;width:16px;height:16px;opacity:.6}
+.mnav .sep{height:1px;background:#ffffff1f;margin:6px 0}
+.mlang{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:15px;color:#cfe0d4}
+.mlang .lang{display:flex}
+/* main: combo + exercises */
+.app{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);gap:clamp(20px,2.4vw,36px);padding:20px max(16px,2.6vw) 40px;align-items:start}
+@media(max-width:899px){.app{grid-template-columns:minmax(0,1fr);padding:12px 12px 32px;gap:16px}}
+.combo{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain;background:var(--pine);color:#ebe6d8;border-radius:22px;scroll-margin-top:70px}
+@media(max-width:899px){.combo{position:static;max-height:none;overflow:visible}}
+.cart{position:relative;height:118px;overflow:hidden;border-radius:22px 22px 0 0;background:linear-gradient(#f1dcae,#f6b27c)}
+.cart-art{position:absolute;inset:0;width:100%;height:100%}
+.cart::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1dcaef5 0,#f1dcaee0 45%,#f1dcae00 75%)}
+.cart h1,.cart p{z-index:1}
+.cart h1{position:absolute;left:18px;top:14px;font-size:30px;color:#13201a}
+.cart p{position:absolute;left:18px;top:48px;margin:0;font-size:13.5px;color:#22322a;max-width:62%;line-height:1.35}
+.cin{padding:16px 18px 20px}
+.combo .mine{background:none;padding:0}
+.gtoggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;border:1.5px solid #3c6a54;background:#0d2c21;color:#f3eedf;font-weight:600;font-size:15.5px;min-height:50px;text-align:left}
+.gtoggle svg{width:16px;height:16px;transition:transform .35s;flex:none}
+.gtoggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.gwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.gwrap.open{grid-template-rows:1fr}
+.gwrap>div{overflow:hidden}
+.combo .gen{padding-top:14px}
+.combo .gen h3{display:none}
+.combo .goal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.libhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#library{padding:0;background:none}
+#library>.wrap{padding:0;max-width:none}
+#library .h2{font-size:clamp(28px,3vw,40px)}
+.ftoggle{display:none}
+@media(max-width:899px){.ftoggle{display:inline-flex;align-items:center;gap:4px}.filters:not(.open) .frow{display:none}.cart{height:96px}.cart p{top:46px}}
+.secnav{display:flex;gap:6px;padding:4px 0 2px;margin-top:8px}
+.secnav a{flex:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center}
+.sec{scroll-margin-top:80px}
+/* full-screen views: heart-rate zones, plan, reference */
+.view{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;visibility:hidden;opacity:0;transform:scale(.97);transform-origin:50% 30%;transition:opacity .32s,transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s}
+.view.open{visibility:visible;opacity:1;transform:none;transition:opacity .32s,transform .42s cubic-bezier(.2,.8,.2,1)}
+.vbar{flex:none;display:flex;align-items:center;gap:10px;background:var(--pine);color:#f3eedf;padding:max(8px,env(safe-area-inset-top,0px)) max(12px,3vw) 8px;min-height:58px}
+.vback{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border:0;border-radius:12px;background:#ffffff16;color:#f3eedf;font-weight:600;font-size:15px}
+.vback svg{width:16px;height:16px}
+.vbar b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.vbody{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.vbody>.wrap{padding-block:clamp(22px,4vw,48px) 60px}
+.vbody .h2{font-size:clamp(30px,4vw,48px)}
+.vbody .kicker{margin-bottom:6px}
+.vin>*{opacity:0;transform:translateY(14px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.view.open .vin>*{opacity:1;transform:none;transition-delay:.15s}
+.view.open .vin>*:nth-child(n+3){transition-delay:.24s}
 </style>
-<header class="hero" id="top">
-  <svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c9b6"/><stop offset="1" stop-color="#9fb6a4"/></linearGradient>
-      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9580"/><stop offset="1" stop-color="#557d68"/></linearGradient>
-      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36654d"/><stop offset="1" stop-color="#244c39"/></linearGradient>
-    </defs>
-    <circle cx="725" cy="262" r="64" fill="#ffe7b3"/>
-    <path d="M0 330 140 220 230 280 360 160 470 250 560 200 690 300 820 170 950 270 1060 210 1200 290V560H0Z" fill="url(#g1)"/>
-    <path d="M360 160 395 205 372 214 340 182Z M820 170 860 214 835 222 800 192Z" fill="#e9efe4" opacity=".8"/>
-    <path d="M0 400C90 350 160 310 250 330S400 270 480 300 610 360 700 320 860 250 960 300 1110 340 1200 310V560H0Z" fill="url(#g2)"/>
-    <g id="heroRunner" transform="translate(657 226) scale(.5)"></g>
-    <path d="M0 470C120 430 210 380 330 400S520 360 640 395 820 440 930 405 1110 360 1200 380V560H0Z" fill="url(#g3)"/>
-    <path d="M300 405C340 420 380 425 420 410" stroke="#ffffff22" stroke-width="3" fill="none"/>
-    <g fill="#1a4332">
-      <path d="M90 455c10-38 18-60 22-70 4 10 12 32 22 70Z"/><path d="M128 448c8-30 14-48 17-56 3 8 9 26 17 56Z"/>
-      <path d="M1010 420c9-34 16-54 20-63 4 9 11 29 20 63Z"/><path d="M1045 415c7-26 12-41 15-48 3 7 8 22 15 48Z"/><path d="M1080 410c9-34 16-54 20-63 4 9 11 29 20 63Z"/>
-    </g>
-    <path d="M0 520C160 500 300 470 450 478S700 520 860 500 1060 452 1200 460V560H0Z" fill="#123a2c"/>
-    <path d="M60 520C220 505 330 486 460 492S690 516 840 504" stroke="#e8dcc2" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" fill="none" opacity=".75"/>
-    
-  </svg>
-  <div class="wrap">
-    <h1>Train for Trail</h1>
-    <p class="lead"><span class="en">28 animated strength exercises for trail runners, with voice guidance. Tap any exercise below, or build today’s combo.</span><span class="vi">28 bài tập sức mạnh có hoạt ảnh và giọng hướng dẫn cho người chạy trail. Chọn bài tập bên dưới, hoặc tạo combo hôm nay.</span></p>
-    <div class="cta"><button type="button" class="btn" data-open-combo><span class="en">Build today’s combo</span><span class="vi">Tạo combo hôm nay</span></button></div>
-  </div>
-</header>
-
-
+<style>
+/* heart-rate zones */
+.zform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 8px;max-width:640px}
+@media(max-width:520px){.zform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.zform label:last-child{grid-column:1/-1}}
+.zform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.zform input{font:inherit;font-size:18px;font-weight:600;min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.zform small{font-weight:400;font-size:13px}
+.znote{font-size:14px;color:var(--mute);margin:6px 0 0;max-width:68ch}
+.zlist{margin-top:20px;display:grid;gap:10px;max-width:900px}
+.zrow{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 0 var(--line)}
+.zrow .zn{grid-row:1/3;font:800 30px/1 "Barlow Condensed",sans-serif;color:#fff;border-radius:10px;display:grid;place-items:center;height:52px}
+.zrow b{font-size:16px}
+.zrow .bpm{grid-row:1/3;grid-column:3;font:700 22px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.zrow .bpm small{display:block;font:500 13px/1.3 "Be Vietnam Pro",sans-serif;color:var(--mute)}
+.zrow p{margin:0;font-size:14px;color:var(--mute)}
+.zbar{height:8px;border-radius:4px;margin-top:6px;grid-column:2/4}
+.z1{background:#6f9c86}.z2{background:#2e8a57}.z3{background:#c99a1c}.z4{background:#e0661f}.z5{background:#cf3426}
+.split{display:flex;height:40px;border-radius:12px;overflow:hidden;margin:12px 0 6px;max-width:900px;font-weight:700;font-size:14px;color:#fff}
+.split span{display:flex;align-items:center;padding:0 12px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+@media(max-width:760px){.week{grid-template-columns:minmax(0,1fr)}}
+.day{background:var(--card);border-radius:14px;padding:10px 12px 12px;box-shadow:0 1px 0 var(--line);border-top:5px solid var(--line)}
+.day.low{border-top-color:#2e8a57}.day.high{border-top-color:#cf3426}.day.str{border-top-color:#2f5d46}
+.day b{display:block;font:700 18px/1.1 "Barlow Condensed",sans-serif}
+.day p{margin:4px 0 0;font-size:14px;line-height:1.4}
+.day a{color:var(--moss)}
+.ztag{font-weight:700;color:#fff;border-radius:999px;padding:2px 9px;font-size:13px}
+.ptimer.work{background:#c2361ae8}
+</style>
 <style>
 #library{background:var(--sand)}
 .filters{z-index:10;background:var(--sand);padding-block:12px;margin-top:20px;border-bottom:1px solid var(--line)}
@@ -131,39 +171,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
 .empty{padding:40px 0;font-size:18px}
 </style>
-<section class="band" id="library">
-  <div class="wrap">
-    <p class="kicker"><span class="en">Exercise library</span><span class="vi">Thư viện bài tập</span></p>
-    <h2 class="h2"><span class="en">Eight jobs your legs do on a trail</span><span class="vi">Tám nhiệm vụ đôi chân làm trên đường mòn</span></h2>
-    <div class="filters">
-      <div class="frow scroll" id="fm"><span><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span></div>
-      <div class="frow scroll" id="fe"><span><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span></div>
-      <div class="tools"><span id="count"></span>
-        <button type="button" class="chip" id="slow" aria-pressed="false"><span class="en">Slow motion</span><span class="vi">Chậm lại</span></button>
-        <button type="button" class="chip" id="pauseAll" aria-pressed="false"><span class="en">Pause all</span><span class="vi">Dừng tất cả</span></button>
-      </div>
-    </div>
-
-    <div class="sec" data-sec="down"><div class="sechead"><h2><span class="en">Downhill durability</span><span class="vi">Bền bỉ khi xuống dốc</span></h2><p><span class="en">Every descent step is a controlled landing on a lengthening quad. Training slow, heavy eccentrics builds the <b>repeated-bout protection</b> that keeps your legs working in the last third of a mountain race.</span><span class="vi">Mỗi bước xuống dốc là một cú tiếp đất có kiểm soát trên cơ tứ đầu đang bị kéo dài. Tập ly tâm chậm và nặng tạo nên <b>khả năng bảo vệ nhờ hiệu ứng lặp lại</b>, giúp chân còn sức ở phần ba cuối của cuộc đua núi.</span></p></div><div class="grid"></div></div>
-
-    <div class="sec" data-sec="up"><div class="sechead"><h2><span class="en">Climbing power</span><span class="vi">Sức mạnh leo dốc</span></h2><p><span class="en">Steep climbs are hundreds of single-leg step-ups carrying your body and pack. <b>Glutes and quads</b> do the lifting; heavier strength work also makes every stride cheaper in energy.</span><span class="vi">Leo dốc gắt là hàng trăm lần bước lên bằng một chân, mang theo cơ thể và balo. <b>Cơ mông và tứ đầu</b> làm việc nâng; tập sức mạnh nặng hơn còn giúp mỗi bước chạy tốn ít năng lượng hơn.</span></p></div><div class="grid"></div></div>
-
-    <div class="sec" data-sec="ankle"><div class="sechead"><h2><span class="en">Ankle and foot resilience</span><span class="vi">Cổ chân và bàn chân bền bỉ</span></h2><p><span class="en">Roots, rocks and cambered singletrack. Strong <b>calves and shins</b> absorb the landings, and balance training cuts sprains — especially if you have rolled an ankle before.</span><span class="vi">Rễ cây, đá và lối mòn nghiêng. <b>Bắp chân và ống chân</b> khỏe hấp thụ cú tiếp đất, còn tập thăng bằng giúp giảm lật cổ chân — nhất là khi bạn từng bị lật trước đây.</span></p></div><div class="grid"></div></div>
-
-    <div class="sec" data-sec="hip"><div class="sechead"><h2><span class="en">Hip and knee control</span><span class="vi">Kiểm soát hông và gối</span></h2><p><span class="en">The <b>gluteus medius</b> holds your pelvis level on every single-leg landing. When it tires, the knee drifts inward — a pattern linked to runner’s knee and IT-band pain.</span><span class="vi"><b>Cơ mông nhỡ</b> giữ khung chậu cân bằng mỗi lần tiếp đất bằng một chân. Khi cơ này mỏi, gối trôi vào trong — kiểu chuyển động liên quan đến đau gối runner và đau dải chậu chày.</span></p></div><div class="grid"></div></div>
-
-    <div class="sec" data-sec="post"><div class="sechead"><h2><span class="en">Posterior chain</span><span class="vi">Chuỗi cơ sau</span></h2><p><span class="en"><b>Hamstrings and glutes</b> drive power-hiking and decelerate the swing leg. Nordic curls are the best-proven hamstring protection; after a build-up, about 48 reps a week maintains the gains.</span><span class="vi"><b>Cơ đùi sau và mông</b> tạo lực khi leo dốc kiểu đi bộ nhanh và giảm tốc chân lăng. Nordic là bài bảo vệ đùi sau được chứng minh tốt nhất; sau giai đoạn tăng dần, khoảng 48 lần mỗi tuần đủ để duy trì.</span></p></div><div class="grid"></div></div>
-
-    <div class="sec" data-sec="core"><div class="sechead"><h2><span class="en">Core and posture</span><span class="vi">Cơ lõi và tư thế</span></h2><p><span class="en">A stiff trunk keeps you upright late in a race, under a pack and on poles. Honest note: core work rests more on <b>coaching consensus</b> than on trials — keep it short and do it after the leg work.</span><span class="vi">Thân người vững giữ bạn thẳng lưng ở cuối cuộc đua, khi đeo balo và dùng gậy. Nói thật: bài cơ lõi dựa nhiều vào <b>kinh nghiệm huấn luyện</b> hơn là thử nghiệm — tập ngắn gọn và tập sau phần chân.</span></p></div><div class="grid"></div></div>
-
-    <div class="sec" data-sec="endur"><div class="sechead"><h2><span class="en">Muscular endurance</span><span class="vi">Sức bền cơ bắp</span></h2><p><span class="en">Long races drain leg strength: after mountain ultras, runners lose <b>about a quarter of their maximal quad and calf force</b>. Longer sets, holds and circuits train muscles to keep working when tired. Use them alongside heavy lifting, not instead of it — heavy and explosive work has the stronger evidence for running economy.</span><span class="vi">Đường đua dài bào mòn sức mạnh của chân: sau các giải ultra địa hình núi, runner mất <b>khoảng một phần tư lực tối đa của cơ tứ đầu và bắp chân</b>. Hiệp dài, giữ tĩnh và circuit giúp cơ tiếp tục làm việc khi đã mỏi. Tập song song với tạ nặng, không thay thế — tạ nặng và bài bùng nổ có bằng chứng mạnh hơn về hiệu quả chạy.</span></p></div><div class="grid"></div></div>
-
-    <div class="sec" data-sec="plyo"><div class="sechead"><h2><span class="en">Spring and reactivity</span><span class="vi">Độ bật và phản xạ</span></h2><p><span class="en">Plyometrics teach tendons to store and return energy. They improve <b>running economy at trail-like speeds</b> and prepare the legs for quick foot placement on technical ground. Do them fresh, early in a session.</span><span class="vi">Plyometric dạy gân tích trữ và trả lại năng lượng. Chúng cải thiện <b>hiệu quả chạy ở tốc độ kiểu trail</b> và chuẩn bị đôi chân cho việc đặt chân nhanh trên địa hình kỹ thuật. Tập khi còn sung sức, ở đầu buổi.</span></p></div><div class="grid"></div></div>
-
-    <p class="empty" id="empty" hidden><span class="en">No exercises match these filters.</span><span class="vi">Không có bài tập nào phù hợp bộ lọc.</span></p>
-  </div>
-</section>
-
 <style>
 .band{padding-block:clamp(36px,6vw,80px)}
 .kicker{color:var(--blazeInk);font-weight:700;font-size:15px;margin:0 0 6px}
@@ -208,62 +215,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .demand p{margin:0;color:var(--mute);font-size:15px}
 .demand cite{font-style:normal;font-size:13px;color:var(--mute);opacity:.85}
 </style>
-<section class="band panel" id="why">
-  <div class="wrap">
-    <button type="button" class="ptoggle" aria-expanded="false" aria-controls="why-body"><span class="ptext"><span class="kicker"><span class="en">Reference</span><span class="vi">Tham khảo</span></span><span class="h2"><span class="en">Strength training is the most effective injury prevention we have</span><span class="vi">Tập sức mạnh là cách phòng chấn thương hiệu quả nhất hiện có</span></span><span class="teaser"><span class="en">The injury and performance research behind every exercise, with 19 linked sources.</span><span class="vi">Nghiên cứu về chấn thương và thành tích đằng sau từng bài tập, kèm 19 nguồn có đường dẫn.</span></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span></button>
-    <div class="pbody" id="why-body" inert><div class="pin">
-    <div class="stats ev">
-      <div class="stat"><b>−69%</b><span class="en">sports injuries in trials of strength training</span><span class="vi">chấn thương thể thao trong các thử nghiệm tập sức mạnh</span><small>Lauersen 2014 · 25 RCTs</small></div>
-      <div class="stat"><b>≈½</b><span class="en">hamstring injuries when programmes include Nordics</span><span class="vi">số ca chấn thương đùi sau khi chương trình có bài Nordic</span><small>van Dyk 2019 · 8,459 athletes</small></div>
-      <div class="stat"><b>−41%</b><span class="en">ankle sprains with balance / proprioceptive training</span><span class="vi">ca lật cổ chân nhờ tập thăng bằng / cảm thụ bản thể</span><small>Clin Rehabil 2023 · 17 studies</small></div>
-    </div>
-    <div class="why-grid">
-      <div class="chart">
-        <h3><span class="en">Injury risk compared with no programme</span><span class="vi">Nguy cơ chấn thương so với không tập</span></h3>
-        <p><span class="en">Relative risk across 25 randomised trials (26,610 people). Shorter bar = fewer injuries.</span><span class="vi">Nguy cơ tương đối qua 25 thử nghiệm ngẫu nhiên (26.610 người). Thanh càng ngắn = càng ít chấn thương.</span></p>
-        <div class="bar ref"><span><span class="en">No programme</span><span class="vi">Không tập</span></span><i style="width:100%"></i><em>1.00</em></div>
-        <div class="bar"><span><span class="en">Stretching</span><span class="vi">Giãn cơ</span></span><i style="width:96%"></i><em>0.96</em></div>
-        <div class="bar"><span><span class="en">Mixed programmes</span><span class="vi">Chương trình kết hợp</span></span><i style="width:66%"></i><em>0.66</em></div>
-        <div class="bar"><span><span class="en">Balance / proprioception</span><span class="vi">Thăng bằng / cảm thụ</span></span><i style="width:55%"></i><em>0.55</em></div>
-        <div class="bar best"><span><span class="en">Strength training</span><span class="vi">Tập sức mạnh</span></span><i style="width:31.5%"></i><em>0.32</em></div>
-        <p style="margin-top:14px"><span class="en">Source: Lauersen et al., Br J Sports Med 2014. A 2018 follow-up found the effect is dose-dependent: each 10% increase in strength-training volume lowered injury risk by more than 4 percentage points.</span><span class="vi">Nguồn: Lauersen và cộng sự, Br J Sports Med 2014. Nghiên cứu tiếp theo năm 2018 cho thấy hiệu quả phụ thuộc liều: mỗi khi tăng 10% khối lượng tập sức mạnh, nguy cơ chấn thương giảm hơn 4 điểm phần trăm.</span></p>
-      </div>
-      <div class="demands">
-        <div class="demand"><b>15–40%</b><div><h3><span class="en">Descents wreck unprepared legs</span><span class="vi">Xuống dốc tàn phá đôi chân chưa sẵn sàng</span></h3><p><span class="en">Braking downhill is eccentric work. After downhill running or ultras, maximal strength of the quads and calves typically drops 15–40%, and damage lingers for days. Prior eccentric exposure blunts this (the “repeated-bout effect”).</span><span class="vi">Phanh khi xuống dốc là co cơ ly tâm. Sau chạy xuống dốc hoặc ultra, sức mạnh tối đa của cơ tứ đầu và bắp chân thường giảm 15–40%, tổn thương kéo dài nhiều ngày. Đã từng tiếp xúc với tải ly tâm giúp giảm mức tổn thương này (“hiệu ứng lặp lại”).</span></p><cite>Bontemps et al., Sports Med 2020</cite></div></div>
-        <div class="demand"><b>31</b><div><h3><span class="en">Heavy + explosive work improves economy</span><span class="vi">Tạ nặng + bùng nổ giúp chạy tiết kiệm hơn</span></h3><p><span class="en">A 2024 meta-analysis of 31 studies (652 runners): heavy loads, plyometrics and especially their combination improved running economy. Plyometrics helped most at speeds ≤12 km/h — typical trail pace.</span><span class="vi">Phân tích gộp 2024 với 31 nghiên cứu (652 runner): tạ nặng, plyometric và đặc biệt là kết hợp cả hai đều cải thiện hiệu quả chạy. Plyometric hiệu quả nhất ở tốc độ ≤12 km/h — tốc độ chạy trail thường gặp.</span></p><cite>Llanos-Lagos et al., Sports Med 2024</cite></div></div>
-        <div class="demand"><b>≤7 m/s</b><div><h3><span class="en">Calves carry the load</span><span class="vi">Bắp chân gánh phần lớn tải</span></h3><p><span class="en">At all but sprint speeds, the soleus and gastrocnemius supply most of the vertical support force in running. Stronger plantar flexors and a stiffer Achilles tendon are linked to a lower energy cost of running.</span><span class="vi">Ở mọi tốc độ trừ chạy nước rút, cơ dép và cơ bụng chân cung cấp phần lớn lực chống đỡ thẳng đứng khi chạy. Cơ gập lòng bàn chân khỏe và gân Achilles cứng hơn gắn với chi phí năng lượng khi chạy thấp hơn.</span></p><cite>Dorn et al., J Exp Biol 2012 · Bohm et al., Proc R Soc B 2021</cite></div></div>
-        <div class="demand"><b>~10%</b><div><h3><span class="en">Weak hips show up at the knee</span><span class="vi">Hông yếu biểu hiện ở gối</span></h3><p><span class="en">Iliotibial band syndrome makes up about a tenth of running injuries. Runners with it have weaker hip abductors, and hip-abductor strengthening is a common part of successful rehab.</span><span class="vi">Hội chứng dải chậu chày chiếm khoảng một phần mười chấn thương khi chạy. Người bị hội chứng này có cơ dạng hông yếu hơn, và tập mạnh cơ dạng hông là phần thường gặp trong các phác đồ phục hồi hiệu quả.</span></p><cite>Fredericson 2000 · Sanchez-Alvarado 2024</cite></div></div>
-      </div>
-    </div>
-    <div class="reflist" id="refs">
-      <h3><span class="en">Sources</span><span class="vi">Nguồn</span></h3>
-      <ol>
-      <li>Lauersen JB et al. The effectiveness of exercise interventions to prevent sports injuries: a systematic review and meta-analysis of RCTs. <i>Br J Sports Med</i> 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/24100287/">PubMed</a></li>
-      <li>Lauersen JB et al. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries. <i>Br J Sports Med</i> 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/30131332/">PubMed</a></li>
-      <li>Llanos-Lagos C et al. Effect of strength training programs in middle- and long-distance runners’ economy at different running speeds. <i>Sports Med</i> 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887/">PMC</a></li>
-      <li>Balsalobre-Fernández C et al. Effects of strength training on running economy in highly trained runners. <i>J Strength Cond Res</i> 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/26694507/">PubMed</a></li>
-      <li>Denadai BS et al. Explosive training and heavy weight training are effective for improving running economy in endurance athletes. <i>Sports Med</i> 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/27497600/">PubMed</a></li>
-      <li>Bontemps B et al. Downhill running: what are the effects and how can we adapt? A narrative review. <i>Sports Med</i> 2020. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7674385/">PMC</a></li>
-      <li>Martinez-Navarro I et al. Downhill running-induced muscle damage in trail runners. <i>Sports</i> 2026. <a href="https://www.mdpi.com/2075-4663/14/1/12">MDPI</a></li>
-      <li>van Dyk N et al. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries. <i>Br J Sports Med</i> 2019. <a href="https://bjsm.bmj.com/content/early/2019/02/26/bjsports-2018-100045.long">BJSM</a></li>
-      <li>The effects of Nordic hamstring exercise on performance and injury in the lower extremities: an umbrella review. <i>Healthcare</i> 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11311354/">PMC</a></li>
-      <li>Preventive interventions for lateral ankle sprains: a systematic review and meta-analysis. <i>Clin Rehabil</i> 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36630892/">PubMed</a></li>
-      <li>Hübscher M et al. Neuromuscular training for sports injury prevention: a systematic review. <i>Med Sci Sports Exerc</i> 2010. <a href="https://pubmed.ncbi.nlm.nih.gov/19952811/">PubMed</a></li>
-      <li>Dorn TW, Schache AG, Pandy MG. Muscular strategy shift in human running. <i>J Exp Biol</i> 2012. <a href="https://pubmed.ncbi.nlm.nih.gov/22573774/">PubMed</a></li>
-      <li>Bohm S et al. Enthalpy efficiency of the soleus muscle contributes to improvements in running economy. <i>Proc R Soc B</i> 2021. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7893283/">PMC</a></li>
-      <li>Fredericson M et al. Hip abductor weakness in distance runners with iliotibial band syndrome. <i>Clin J Sport Med</i> 2000. <a href="https://pubmed.ncbi.nlm.nih.gov/10959926/">PubMed</a></li>
-      <li>Ferber R et al. Changes in knee biomechanics after a hip-abductor strengthening protocol for runners with patellofemoral pain. <i>J Athl Train</i> 2011. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3070501/">PMC</a></li>
-      <li>Rønnestad BR, Mujika I. Optimizing strength training for running and cycling endurance performance: a review. <i>Scand J Med Sci Sports</i> 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/23914932/">PubMed</a></li>
-      <li>Saugy J et al. Alterations of neuromuscular function after the world’s most challenging mountain ultra-marathon. <i>PLoS ONE</i> 2013. <a href="https://doi.org/10.1371/journal.pone.0065596">PLoS ONE</a></li>
-      <li>Effects of mountain ultramarathon fatigue on foot–ground impact and soft-tissue vibration in 52 trail runners (40–171 km). 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/35730761/">PubMed</a></li>
-      <li>Sanchez-Alvarado A et al. Effects of conservative treatment strategies for iliotibial band syndrome in runners: a systematic review. <i>Front Sports Act Living</i> 2024. <a href="https://pubmed.ncbi.nlm.nih.gov/39247485/">PubMed</a></li>
-      </ol>
-    </div>
-    </div></div>
-  </div>
-</section>
-
-
 <style>
 .card{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line),0 8px 24px -18px #0006;scroll-margin-top:80px}
 @media(min-width:900px){.card{scroll-margin-top:200px}}
@@ -278,7 +229,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage .pp svg{width:16px;height:16px}
 .stage .pp .play,.stage[aria-pressed=true] .pp .pause{display:none}
 .stage[aria-pressed=true] .pp .play{display:block}
-.view{position:absolute;left:10px;top:10px;font-size:13px;background:var(--card);border-radius:999px;padding:2px 10px;color:var(--mute)}
+.vlabel{position:absolute;left:10px;top:10px;font-size:13px;background:var(--card);border-radius:999px;padding:2px 10px;color:var(--mute)}
 .ground{stroke:var(--line);stroke-width:2}
 .prop{fill:light-dark(#cdb892,#3b4c41)}.pad{fill:var(--mute)}.wall{stroke:var(--mute);stroke-width:4;stroke-linecap:round}
 .far{fill:none;stroke:var(--fig2);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
@@ -313,7 +264,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .more.open>div{opacity:1;transform:none;transition-delay:.08s}
 #heroRunner .body{stroke:#13201a}#heroRunner .far{stroke:#3d5a4b}#heroRunner .head{fill:#13201a}
 </style>
-
 <style>
 #plan .lede{max-width:62ch;color:var(--mute);margin:12px 0 0}
 .phases{margin-top:28px;display:flex;gap:4px;border-radius:12px;overflow:hidden}
@@ -338,114 +288,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rule p{margin:0;font-size:15px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
 </style>
-<section class="band panel" id="plan">
-  <div class="wrap">
-    <button type="button" class="ptoggle" aria-expanded="false" aria-controls="plan-body"><span class="ptext"><span class="kicker"><span class="en">Putting it together</span><span class="vi">Ghép lại thành giáo án</span></span><span class="h2"><span class="en">Two short sessions a week, built around your running</span><span class="vi">Hai buổi ngắn mỗi tuần, xếp quanh lịch chạy</span></span><span class="teaser"><span class="en">Season phases, three sample sessions and training rules.</span><span class="vi">Các giai đoạn trong mùa, ba buổi tập mẫu và nguyên tắc tập.</span></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span></button>
-    <div class="pbody" id="plan-body" inert><div class="pin">
-    <p class="lede"><span class="en">This plan combines the research above with common coaching practice; adjust to your race calendar. Click any exercise to jump to its demo.</span><span class="vi">Giáo án này kết hợp các nghiên cứu ở trên với thực hành huấn luyện phổ biến; điều chỉnh theo lịch thi đấu của bạn. Bấm vào bài tập để xem hoạt ảnh.</span></p>
-    <div class="phases" aria-label="Season phases">
-      <div class="ph"><b><span class="en">Base</span><span class="vi">Nền tảng</span></b><small><span class="en">8–12 weeks · 2× per week</span><span class="vi">8–12 tuần · 2 buổi/tuần</span></small><p><span class="en">8–12 reps, learn technique, start Nordics and calf volume, low-level hops.</span><span class="vi">8–12 lần, học kỹ thuật, bắt đầu Nordic và tăng khối lượng bắp chân, bật nhẹ.</span></p></div>
-      <div class="ph"><b><span class="en">Build</span><span class="vi">Tăng tốc</span></b><small><span class="en">6–8 weeks · 2× per week</span><span class="vi">6–8 tuần · 2 buổi/tuần</span></small><p><span class="en">Heavier 3–6 reps, slow eccentric descents, plyometrics, downhill runs.</span><span class="vi">Nặng hơn 3–6 lần, ly tâm chậm, plyometric, chạy xuống dốc.</span></p></div>
-      <div class="ph"><b><span class="en">Race block</span><span class="vi">Mùa giải</span></b><small><span class="en">1× per week</span><span class="vi">1 buổi/tuần</span></small><p><span class="en">Keep the weight, cut the sets.</span><span class="vi">Giữ mức tạ, giảm số hiệp.</span></p></div>
-      <div class="ph"><b><span class="en">Taper</span><span class="vi">Giảm tải</span></b><small><span class="en">7–10 days</span><span class="vi">7–10 ngày</span></small><p><span class="en">Last heavy session; then light activation only.</span><span class="vi">Buổi nặng cuối; sau đó chỉ khởi động nhẹ.</span></p></div>
-    </div>
-    <div class="sessions" id="sessions"></div>
-    <div class="rules">
-      <div class="rule"><h3><span class="en">Keep hard days hard</span><span class="vi">Ngày nặng thì nặng hẳn</span></h3><p><span class="en">Lift on the same day as a quality run (after it, or 6+ hours apart) so easy days stay easy.</span><span class="vi">Tập tạ cùng ngày với buổi chạy chất lượng (sau buổi chạy, hoặc cách 6 tiếng trở lên) để ngày nhẹ vẫn nhẹ.</span></p></div>
-      <div class="rule"><h3><span class="en">Protect key runs</span><span class="vi">Bảo vệ buổi chạy chính</span></h3><p><span class="en">No heavy eccentric leg work in the 48 hours before a long run or big descent session.</span><span class="vi">Không tập ly tâm nặng cho chân trong 48 giờ trước buổi chạy dài hoặc buổi xuống dốc lớn.</span></p></div>
-      <div class="rule"><h3><span class="en">Leave 2–3 in the tank</span><span class="vi">Chừa lại 2–3 lần</span></h3><p><span class="en">End each set feeling you could do 2–3 more. When every set hits the top of the rep range, add weight.</span><span class="vi">Kết thúc mỗi hiệp khi cảm thấy còn làm được 2–3 lần nữa. Khi mọi hiệp đều đạt mức lặp cao nhất, hãy tăng tạ.</span></p></div>
-      <div class="rule"><h3><span class="en">Jumps first, fresh</span><span class="vi">Bật nhảy trước, khi còn sung</span></h3><p><span class="en">Plyometrics go at the start after a warm-up. Stop the set when contacts get slow or loud.</span><span class="vi">Plyometric tập ở đầu buổi sau khởi động. Dừng hiệp khi thời gian chạm đất chậm hoặc tiếp đất mạnh.</span></p></div>
-      <div class="rule"><h3><span class="en">Expect soreness, then less</span><span class="vi">Đau mỏi lúc đầu, rồi sẽ giảm</span></h3><p><span class="en">New eccentric work causes muscle soreness for 1–2 weeks. Start with low volume; it fades as your muscles adapt.</span><span class="vi">Bài ly tâm mới gây đau mỏi cơ trong 1–2 tuần. Bắt đầu với khối lượng thấp; cảm giác này giảm dần khi cơ thích nghi.</span></p></div>
-      <div class="rule"><h3><span class="en">Pain is a stop sign</span><span class="vi">Đau là tín hiệu dừng</span></h3><p><span class="en">Sharp or joint pain, or pain that is worse the next morning: stop that exercise and see a physiotherapist.</span><span class="vi">Đau nhói, đau khớp, hoặc đau tăng vào sáng hôm sau: dừng bài đó và gặp chuyên viên vật lý trị liệu.</span></p></div>
-    </div>
-    </div></div>
-  </div>
-</section>
-
-
 <style>
 .foot{background:var(--pine);color:#cfe0d4;padding:28px max(16px,4vw) calc(28px + env(safe-area-inset-bottom,0px));font-size:14px}
 .foot .wrap{padding:0;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;justify-content:space-between}
 .foot b{font:800 22px/1 "Barlow Condensed",sans-serif;color:#f3eedf}
 .foot p{margin:0;max-width:70ch}
 </style>
-<footer class="foot"><div class="wrap"><b>Train for Trail</b><p><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p></div></footer>
-
-<style>
-.drawer{position:fixed;inset:0;z-index:40;visibility:hidden;transition:visibility 0s .4s}
-.drawer.open{visibility:visible;transition:none}
-.dback{position:absolute;inset:0;background:#06140ecc;opacity:0;transition:opacity .35s}
-.drawer.open .dback{opacity:1}
-.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--pine);color:#ebe6d8;overflow-y:auto;overscroll-behavior:contain;padding:22px clamp(16px,3vw,28px) 40px;transform:translateX(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px -20px #000a}
-.drawer.open .dpanel{transform:none}
-@media(max-width:640px){.dpanel{top:6vh;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%);padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}}
-.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.dclose{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1a;color:#f3eedf;display:grid;place-items:center}
-.dclose svg{width:16px;height:16px}
-#combo .h2{color:#f3eedf;font-size:clamp(28px,4vw,38px)}
-#combo .kicker{color:#ff8a6c}
-.cgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:18px}
-.gen h3,.mine h3{font-size:24px;color:#f3eedf;margin-bottom:10px}
-.gen fieldset{border:0;padding:0;margin:0 0 16px}
-.gen legend{font-size:14px;color:#a9c3b3;margin-bottom:8px;padding:0}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:#0d2c21;color:#e6eee6;font-size:14.5px;font-weight:500}
-.opt[aria-pressed=true]{background:#ebe6d8;border-color:#ebe6d8;color:#123a2c}
-.goal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
-.goal .opt{border-radius:12px;text-align:left;padding:10px 12px;min-height:58px;line-height:1.3}
-.goal .opt small{display:block;font-size:13px;opacity:.75;font-weight:400;margin-top:2px}
-.gen .btn{width:100%;margin-top:4px}
-.mine{background:#0b2a1f;border-radius:18px;padding:18px}
-.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.mhead span{color:#a9c3b3;font-size:14px}
-#clist{list-style:none;margin:8px 0 0;padding:0}
-#clist li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1f4635}
-#clist .th{width:64px;height:53px;border-radius:8px;background:#efe8d8;overflow:hidden}
-#clist .th svg{width:100%;height:100%;display:block}
-#clist b{display:block;font-weight:600;font-size:15px;color:#f3eedf;line-height:1.3}
-#clist small{display:block;font-size:13px;color:#a9c3b3}
-.ibtn{display:flex;gap:2px}
-.ibtn button{width:36px;height:40px;border:0;border-radius:8px;background:#15392b;color:#e6eee6;display:grid;place-items:center}
-.ibtn button svg{width:14px;height:14px}
-.ibtn button:disabled{opacity:.3}
-.cempty{color:#a9c3b3;padding:18px 0;margin:0}
-.cfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.cfoot .btn{flex:1 1 180px}
-.cfoot .sm{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:none;color:#e6eee6;font-size:14.5px}
-.cnote{font-size:13.5px;color:#a9c3b3;margin:10px 0 0}
-.fmt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 4px;font-size:14px;color:#a9c3b3}
-.fmt .opt{min-height:38px;padding:0 12px;font-size:14px}
-.fmt .sep{width:100%;height:0}
-</style>
-<div class="drawer" id="combo" aria-hidden="true">
-  <div class="dback" data-close-combo></div>
-  <div class="dpanel" role="dialog" aria-modal="true" aria-labelledby="comboTitle">
-    <div class="dhead"><div><p class="kicker"><span class="en">Combo of the day</span><span class="vi">Combo hôm nay</span></p><h2 class="h2" id="comboTitle"><span class="en">Pick a goal, or hand-pick</span><span class="vi">Chọn mục tiêu, hoặc tự chọn</span></h2></div><button type="button" class="dclose" id="comboClose" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg></button></div>
-    <div class="cgrid">
-      <div class="mine">
-        <div class="mhead"><h3><span class="en">Your combo</span><span class="vi">Combo của bạn</span></h3><span id="cmeta"></span></div>
-        <div class="fmt" id="fmt"></div>
-        <ol id="clist"></ol>
-        <p class="cempty" id="cempty"><span class="en">Empty for now. Generate one below, or press “Add to combo” on any exercise.</span><span class="vi">Chưa có bài nào. Tạo combo ở bên dưới, hoặc bấm “Thêm vào combo” ở bất kỳ bài tập nào.</span></p>
-        <div class="cfoot">
-          <button type="button" class="btn" id="startBtn"><span class="en">Start workout</span><span class="vi">Bắt đầu tập</span></button>
-          <button type="button" class="sm" id="copyBtn"><span class="en">Copy list</span><span class="vi">Sao chép</span></button>
-          <button type="button" class="sm" id="addMore"><span class="en">Add exercises</span><span class="vi">Thêm bài</span></button>
-          <button type="button" class="sm" id="clearBtn"><span class="en">Clear</span><span class="vi">Xóa hết</span></button>
-        </div>
-        <p class="cnote" id="cnote"><span class="en">Warm up for 5–10 minutes first (easy jog, leg swings, a few light reps). Your combo is saved on this device.</span><span class="vi">Khởi động 5–10 phút trước (chạy nhẹ, đá chân, vài lần tập nhẹ). Combo được lưu trên thiết bị này.</span></p>
-      </div>
-      <div class="gen">
-        <h3><span class="en">Generate from a training need</span><span class="vi">Tạo theo nhu cầu tập</span></h3>
-        <fieldset><legend><span class="en">Goal</span><span class="vi">Mục tiêu</span></legend><div class="opts goal" id="gGoal"></div></fieldset>
-        <fieldset><legend><span class="en">Time available</span><span class="vi">Thời gian có</span></legend><div class="opts" id="gTime"></div></fieldset>
-        <fieldset><legend><span class="en">Equipment you have (bodyweight is always included)</span><span class="vi">Dụng cụ bạn có (luôn gồm trọng lượng cơ thể)</span></legend><div class="opts" id="gEq"></div></fieldset>
-        <button type="button" class="btn" id="genBtn"><span class="en">Generate combo</span><span class="vi">Tạo combo</span></button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <style>
 .fbar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;background:#0b2a1f;color:#f3eedf;border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 10px 30px -8px #000a;width:min(calc(100% - 24px),460px)}
 body.has-fbar{padding-bottom:84px}
@@ -490,6 +338,273 @@ body.has-fbar{padding-bottom:84px}
 .pv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}.pv small{color:var(--mute);font-size:13px}
 .pdone h2{font-size:clamp(36px,6vw,56px)}
 </style>
+<style>
+#combo .h2{color:#f3eedf;font-size:clamp(28px,4vw,38px)}
+#combo .kicker{color:#ff8a6c}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:18px}
+.gen h3,.mine h3{font-size:24px;color:#f3eedf;margin-bottom:10px}
+.gen fieldset{border:0;padding:0;margin:0 0 16px}
+.gen legend{font-size:14px;color:#a9c3b3;margin-bottom:8px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:#0d2c21;color:#e6eee6;font-size:14.5px;font-weight:500}
+.opt[aria-pressed=true]{background:#ebe6d8;border-color:#ebe6d8;color:#123a2c}
+.goal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px}
+.goal .opt{border-radius:12px;text-align:left;padding:10px 12px;min-height:58px;line-height:1.3}
+.goal .opt small{display:block;font-size:13px;opacity:.75;font-weight:400;margin-top:2px}
+.gen .btn{width:100%;margin-top:4px}
+.mine{background:#0b2a1f;border-radius:18px;padding:18px}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mhead span{color:#a9c3b3;font-size:14px}
+#clist{list-style:none;margin:8px 0 0;padding:0}
+#clist li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1f4635}
+#clist .th{width:64px;height:53px;border-radius:8px;background:#efe8d8;overflow:hidden}
+#clist .th svg{width:100%;height:100%;display:block}
+#clist b{display:block;font-weight:600;font-size:15px;color:#f3eedf;line-height:1.3}
+#clist small{display:block;font-size:13px;color:#a9c3b3}
+.ibtn{display:flex;gap:2px}
+.ibtn button{width:36px;height:40px;border:0;border-radius:8px;background:#15392b;color:#e6eee6;display:grid;place-items:center}
+.ibtn button svg{width:14px;height:14px}
+.ibtn button:disabled{opacity:.3}
+.cempty{color:#a9c3b3;padding:18px 0;margin:0}
+.cfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cfoot .btn{flex:1 1 180px}
+.cfoot .sm{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:none;color:#e6eee6;font-size:14.5px}
+.cnote{font-size:13.5px;color:#a9c3b3;margin:10px 0 0}
+.fmt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 4px;font-size:14px;color:#a9c3b3}
+.fmt .opt{min-height:38px;padding:0 12px;font-size:14px}
+.fmt .sep{width:100%;height:0}
+</style>
+<header class="appbar">
+  <div class="wrap">
+    <a class="brand" href="#combo"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
+    <nav class="links scroll" aria-label="Main">
+      <a href="#combo" data-go-main><span class="en">Combo</span><span class="vi">Combo</span><span class="navcount" data-navcount hidden></span></a>
+      <a href="#library" data-go-main><span class="en">Exercises</span><span class="vi">Bài tập</span></a>
+      <a href="#zones"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></a>
+      <a href="#plan"><span class="en">Plan</span><span class="vi">Giáo án</span></a>
+      <a href="#refs"><span class="en">Reference</span><span class="vi">Tham khảo</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" id="lang-vi" data-l="vi" aria-pressed="false">VI</button><button type="button" id="lang-en" data-l="en" aria-pressed="false">EN</button></div>
+    <button type="button" class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="navcount" data-navcount hidden></span></button>
+  </div>
+</header>
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="mback" data-close-menu></div>
+  <div class="msheet" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mtop"><a class="brand" href="#combo"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a><button type="button" class="mclose" data-close-menu aria-label="Close menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg></button></div>
+    <nav class="mnav" aria-label="Menu">
+      <a href="#combo" data-go-main><b><span class="en">Today’s combo</span><span class="vi">Combo hôm nay</span></b><small><span class="en">Build and start your workout</span><span class="vi">Tạo và bắt đầu buổi tập</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+      <a href="#library" data-go-main><b><span class="en">Exercises</span><span class="vi">Bài tập</span></b><small><span class="en">37 animated exercises and workouts</span><span class="vi">37 bài tập và buổi tập có hoạt ảnh</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+      <span class="sep"></span>
+      <a href="#zones"><b><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></b><small><span class="en">Work out your Zone 1–5</span><span class="vi">Tính Zone 1–5 của bạn</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+      <a href="#plan"><b><span class="en">Training plan</span><span class="vi">Giáo án</span></b><small><span class="en">Example week, season phases, rules</span><span class="vi">Tuần mẫu, giai đoạn mùa, nguyên tắc</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+      <a href="#refs"><b><span class="en">Reference</span><span class="vi">Tham khảo</span></b><small><span class="en">Research and sources</span><span class="vi">Nghiên cứu và nguồn</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+    </nav>
+    <div class="mlang"><span><span class="en">Language</span><span class="vi">Ngôn ngữ</span></span><div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-l="vi" aria-pressed="false">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+  </div>
+</div>
+<main class="app">
+<section class="combo" id="combo" aria-labelledby="comboTitle">
+  <div class="cart">
+  <svg class="cart-art" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c9b6"/><stop offset="1" stop-color="#9fb6a4"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9580"/><stop offset="1" stop-color="#557d68"/></linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36654d"/><stop offset="1" stop-color="#244c39"/></linearGradient>
+    </defs>
+    <circle cx="725" cy="262" r="64" fill="#ffe7b3"/>
+    <path d="M0 330 140 220 230 280 360 160 470 250 560 200 690 300 820 170 950 270 1060 210 1200 290V560H0Z" fill="url(#g1)"/>
+    <path d="M360 160 395 205 372 214 340 182Z M820 170 860 214 835 222 800 192Z" fill="#e9efe4" opacity=".8"/>
+    <path d="M0 400C90 350 160 310 250 330S400 270 480 300 610 360 700 320 860 250 960 300 1110 340 1200 310V560H0Z" fill="url(#g2)"/>
+    <g id="heroRunner" transform="translate(657 226) scale(.5)"></g>
+    <path d="M0 470C120 430 210 380 330 400S520 360 640 395 820 440 930 405 1110 360 1200 380V560H0Z" fill="url(#g3)"/>
+    <path d="M300 405C340 420 380 425 420 410" stroke="#ffffff22" stroke-width="3" fill="none"/>
+    <g fill="#1a4332">
+      <path d="M90 455c10-38 18-60 22-70 4 10 12 32 22 70Z"/><path d="M128 448c8-30 14-48 17-56 3 8 9 26 17 56Z"/>
+      <path d="M1010 420c9-34 16-54 20-63 4 9 11 29 20 63Z"/><path d="M1045 415c7-26 12-41 15-48 3 7 8 22 15 48Z"/><path d="M1080 410c9-34 16-54 20-63 4 9 11 29 20 63Z"/>
+    </g>
+    <path d="M0 520C160 500 300 470 450 478S700 520 860 500 1060 452 1200 460V560H0Z" fill="#123a2c"/>
+    <path d="M60 520C220 505 330 486 460 492S690 516 840 504" stroke="#e8dcc2" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" fill="none" opacity=".75"/>
+    
+  </svg>
+    <h1>Train for Trail</h1>
+    <p><span class="en">Strength, endurance and heart-rate training for trail runners.</span><span class="vi">Sức mạnh, sức bền và tập theo nhịp tim cho người chạy trail.</span></p>
+  </div>
+  <div class="cin">
+      <div class="mine">
+        <div class="mhead"><h2 id="comboTitle" style="font-size:26px;color:#f3eedf"><span class="en">Today’s combo</span><span class="vi">Combo hôm nay</span></h2><span id="cmeta"></span></div>
+        <div class="fmt" id="fmt"></div>
+        <ol id="clist"></ol>
+        <p class="cempty" id="cempty"><span class="en">Empty for now. Generate one below, or press “Add to combo” on any exercise.</span><span class="vi">Chưa có bài nào. Tạo combo ở bên dưới, hoặc bấm “Thêm vào combo” ở bất kỳ bài tập nào.</span></p>
+        <div class="cfoot">
+          <button type="button" class="btn" id="startBtn"><span class="en">Start workout</span><span class="vi">Bắt đầu tập</span></button>
+          <button type="button" class="sm" id="copyBtn"><span class="en">Copy list</span><span class="vi">Sao chép</span></button>
+          <button type="button" class="sm" id="addMore"><span class="en">Add exercises</span><span class="vi">Thêm bài</span></button>
+          <button type="button" class="sm" id="clearBtn"><span class="en">Clear</span><span class="vi">Xóa hết</span></button>
+        </div>
+        <p class="cnote" id="cnote"><span class="en">Warm up for 5–10 minutes first (easy jog, leg swings, a few light reps). Your combo is saved on this device.</span><span class="vi">Khởi động 5–10 phút trước (chạy nhẹ, đá chân, vài lần tập nhẹ). Combo được lưu trên thiết bị này.</span></p>
+      </div>
+        <button type="button" class="gtoggle" id="gToggle" aria-expanded="false" aria-controls="gWrap"><span><span class="en">Generate from a training goal</span><span class="vi">Tạo theo mục tiêu tập</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+        <div class="gwrap" id="gWrap" inert><div>
+      <div class="gen">
+        <h3><span class="en">Generate from a training need</span><span class="vi">Tạo theo nhu cầu tập</span></h3>
+        <fieldset><legend><span class="en">Goal</span><span class="vi">Mục tiêu</span></legend><div class="opts goal" id="gGoal"></div></fieldset>
+        <fieldset><legend><span class="en">Time available</span><span class="vi">Thời gian có</span></legend><div class="opts" id="gTime"></div></fieldset>
+        <fieldset><legend><span class="en">Equipment you have (bodyweight is always included)</span><span class="vi">Dụng cụ bạn có (luôn gồm trọng lượng cơ thể)</span></legend><div class="opts" id="gEq"></div></fieldset>
+        <button type="button" class="btn" id="genBtn"><span class="en">Generate combo</span><span class="vi">Tạo combo</span></button>
+      </div>
+        </div></div>
+  </div>
+</section>
+<section id="library" aria-labelledby="libTitle">
+  <div class="wrap">
+    <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2></div>
+    <div class="filters">
+      <div class="frow scroll" id="fm"><span><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span></div>
+      <div class="frow scroll" id="fe"><span><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span></div>
+      <nav class="secnav scroll" id="secnav" aria-label="Sections"></nav>
+      <div class="tools"><span id="count"></span>
+        <button type="button" class="chip ftoggle" id="fToggle" aria-expanded="false" aria-controls="fm fe"></button>
+        <button type="button" class="chip" id="slow" aria-pressed="false"><span class="en">Slow motion</span><span class="vi">Chậm lại</span></button>
+        <button type="button" class="chip" id="pauseAll" aria-pressed="false"><span class="en">Pause all</span><span class="vi">Dừng tất cả</span></button>
+      </div>
+    </div>
+
+    <div class="sec" data-sec="aero" id="sec-aero"><div class="sechead"><h2><span class="en">Aerobic &amp; heart-rate training</span><span class="vi">Tim mạch &amp; tập theo nhịp tim</span></h2><p><span class="en">Your aerobic engine decides how long you can keep moving. Keep <b>about 80% of your running easy</b> in Zones 1–2, add one or two hard sessions a week, and use the rest for strength. <a href="#zones">Set your heart-rate zones</a> and every workout shows its target in beats per minute.</span><span class="vi">Nền tảng hiếu khí quyết định bạn di chuyển được bao lâu. Giữ <b>khoảng 80% số buổi chạy ở mức nhẹ</b> (Zone 1–2), thêm một hai buổi nặng mỗi tuần, phần còn lại dành cho sức mạnh. <a href="#zones">Thiết lập vùng nhịp tim</a> để mỗi buổi tập hiển thị mục tiêu theo nhịp/phút.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="down" id="sec-down"><div class="sechead"><h2><span class="en">Downhill durability</span><span class="vi">Bền bỉ khi xuống dốc</span></h2><p><span class="en">Every descent step is a controlled landing on a lengthening quad. Training slow, heavy eccentrics builds the <b>repeated-bout protection</b> that keeps your legs working in the last third of a mountain race.</span><span class="vi">Mỗi bước xuống dốc là một cú tiếp đất có kiểm soát trên cơ tứ đầu đang bị kéo dài. Tập ly tâm chậm và nặng tạo nên <b>khả năng bảo vệ nhờ hiệu ứng lặp lại</b>, giúp chân còn sức ở phần ba cuối của cuộc đua núi.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="up" id="sec-up"><div class="sechead"><h2><span class="en">Climbing power</span><span class="vi">Sức mạnh leo dốc</span></h2><p><span class="en">Steep climbs are hundreds of single-leg step-ups carrying your body and pack. <b>Glutes and quads</b> do the lifting; heavier strength work also makes every stride cheaper in energy.</span><span class="vi">Leo dốc gắt là hàng trăm lần bước lên bằng một chân, mang theo cơ thể và balo. <b>Cơ mông và tứ đầu</b> làm việc nâng; tập sức mạnh nặng hơn còn giúp mỗi bước chạy tốn ít năng lượng hơn.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="ankle" id="sec-ankle"><div class="sechead"><h2><span class="en">Ankle and foot resilience</span><span class="vi">Cổ chân và bàn chân bền bỉ</span></h2><p><span class="en">Roots, rocks and cambered singletrack. Strong <b>calves and shins</b> absorb the landings, and balance training cuts sprains — especially if you have rolled an ankle before.</span><span class="vi">Rễ cây, đá và lối mòn nghiêng. <b>Bắp chân và ống chân</b> khỏe hấp thụ cú tiếp đất, còn tập thăng bằng giúp giảm lật cổ chân — nhất là khi bạn từng bị lật trước đây.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="hip" id="sec-hip"><div class="sechead"><h2><span class="en">Hip and knee control</span><span class="vi">Kiểm soát hông và gối</span></h2><p><span class="en">The <b>gluteus medius</b> holds your pelvis level on every single-leg landing. When it tires, the knee drifts inward — a pattern linked to runner’s knee and IT-band pain.</span><span class="vi"><b>Cơ mông nhỡ</b> giữ khung chậu cân bằng mỗi lần tiếp đất bằng một chân. Khi cơ này mỏi, gối trôi vào trong — kiểu chuyển động liên quan đến đau gối runner và đau dải chậu chày.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="post" id="sec-post"><div class="sechead"><h2><span class="en">Posterior chain</span><span class="vi">Chuỗi cơ sau</span></h2><p><span class="en"><b>Hamstrings and glutes</b> drive power-hiking and decelerate the swing leg. Nordic curls are the best-proven hamstring protection; after a build-up, about 48 reps a week maintains the gains.</span><span class="vi"><b>Cơ đùi sau và mông</b> tạo lực khi leo dốc kiểu đi bộ nhanh và giảm tốc chân lăng. Nordic là bài bảo vệ đùi sau được chứng minh tốt nhất; sau giai đoạn tăng dần, khoảng 48 lần mỗi tuần đủ để duy trì.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="core" id="sec-core"><div class="sechead"><h2><span class="en">Core and posture</span><span class="vi">Cơ lõi và tư thế</span></h2><p><span class="en">A stiff trunk keeps you upright late in a race, under a pack and on poles. Honest note: core work rests more on <b>coaching consensus</b> than on trials — keep it short and do it after the leg work.</span><span class="vi">Thân người vững giữ bạn thẳng lưng ở cuối cuộc đua, khi đeo balo và dùng gậy. Nói thật: bài cơ lõi dựa nhiều vào <b>kinh nghiệm huấn luyện</b> hơn là thử nghiệm — tập ngắn gọn và tập sau phần chân.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="endur" id="sec-endur"><div class="sechead"><h2><span class="en">Muscular endurance</span><span class="vi">Sức bền cơ bắp</span></h2><p><span class="en">Long races drain leg strength: after mountain ultras, runners lose <b>about a quarter of their maximal quad and calf force</b>. Longer sets, holds and circuits train muscles to keep working when tired. Use them alongside heavy lifting, not instead of it — heavy and explosive work has the stronger evidence for running economy.</span><span class="vi">Đường đua dài bào mòn sức mạnh của chân: sau các giải ultra địa hình núi, runner mất <b>khoảng một phần tư lực tối đa của cơ tứ đầu và bắp chân</b>. Hiệp dài, giữ tĩnh và circuit giúp cơ tiếp tục làm việc khi đã mỏi. Tập song song với tạ nặng, không thay thế — tạ nặng và bài bùng nổ có bằng chứng mạnh hơn về hiệu quả chạy.</span></p></div><div class="grid"></div></div>
+
+    <div class="sec" data-sec="plyo" id="sec-plyo"><div class="sechead"><h2><span class="en">Spring and reactivity</span><span class="vi">Độ bật và phản xạ</span></h2><p><span class="en">Plyometrics teach tendons to store and return energy. They improve <b>running economy at trail-like speeds</b> and prepare the legs for quick foot placement on technical ground. Do them fresh, early in a session.</span><span class="vi">Plyometric dạy gân tích trữ và trả lại năng lượng. Chúng cải thiện <b>hiệu quả chạy ở tốc độ kiểu trail</b> và chuẩn bị đôi chân cho việc đặt chân nhanh trên địa hình kỹ thuật. Tập khi còn sung sức, ở đầu buổi.</span></p></div><div class="grid"></div></div>
+
+    <p class="empty" id="empty" hidden><span class="en">No exercises match these filters.</span><span class="vi">Không có bài tập nào phù hợp bộ lọc.</span></p>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><b>Train for Trail</b><p><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p></div></footer>
+
+<section class="view" id="zones" aria-labelledby="zonesTitle" aria-hidden="true">
+  <div class="vbar"><button type="button" class="vback" data-close-view><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="en">Back</span><span class="vi">Quay lại</span></button><b id="zonesTitle"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></b></div>
+  <div class="vbody"><div class="wrap vin">
+    <p class="kicker"><span class="en">Train by heart rate</span><span class="vi">Tập theo nhịp tim</span></p>
+    <h2 class="h2"><span class="en">Your five training zones</span><span class="vi">Năm vùng nhịp tim của bạn</span></h2>
+    <div>
+    <form class="zform" id="zform" autocomplete="off">
+      <label for="hrAge"><span class="en">Age</span><span class="vi">Tuổi</span><input id="hrAge" name="hrAge" type="number" inputmode="numeric" min="12" max="90" placeholder="35"></label>
+      <label for="hrRest"><span class="en">Resting HR</span><span class="vi">Nhịp tim nghỉ</span><input id="hrRest" name="hrRest" type="number" inputmode="numeric" min="30" max="110" placeholder="60"><small><span class="en">optional, morning in bed</span><span class="vi">không bắt buộc, đo sáng sớm</span></small></label>
+      <label for="hrMax"><span class="en">Max HR</span><span class="vi">Nhịp tim tối đa</span><input id="hrMax" name="hrMax" type="number" inputmode="numeric" min="120" max="230" placeholder=""><small><span class="en">optional, if you know it</span><span class="vi">không bắt buộc, nếu đã biết</span></small></label>
+    </form>
+    <p class="znote" id="zmethod"></p>
+    <div class="zlist" id="zlist"></div>
+    <p class="znote"><span class="en">Age formulas are estimates: real max heart rate commonly differs by 10 bpm or more. A max measured in a hard hill effort or a race is better. If you take heart-rate medication or have a heart condition, ask your doctor which zones to use.</span><span class="vi">Công thức theo tuổi chỉ là ước tính: nhịp tim tối đa thật thường lệch 10 nhịp/phút trở lên. Giá trị đo được khi leo dốc hết sức hoặc trong cuộc đua sẽ chính xác hơn. Nếu bạn dùng thuốc ảnh hưởng nhịp tim hoặc có bệnh tim, hãy hỏi bác sĩ nên dùng vùng nào.</span></p>
+    </div>
+    <div style="margin-top:34px">
+      <h3 style="font-size:28px"><span class="en">Keep about 80% of training easy</span><span class="vi">Giữ khoảng 80% buổi tập ở mức nhẹ</span></h3>
+      <p class="znote"><span class="en">Well-trained endurance athletes do roughly 80% of their training at low intensity (Zones 1–2) and about 20% hard (Zones 4–5), with two hard sessions a week usually enough.</span><span class="vi">Vận động viên sức bền tập tốt dành khoảng 80% thời gian tập ở cường độ thấp (Zone 1–2) và khoảng 20% ở cường độ cao (Zone 4–5); thường hai buổi nặng mỗi tuần là đủ.</span></p>
+      <div class="split" aria-hidden="true"><span class="z2" style="flex:80">80% · Z1–2</span><span class="z5" style="flex:20">20%</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="plan" aria-labelledby="planTitle" aria-hidden="true">
+  <div class="vbar"><button type="button" class="vback" data-close-view><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="en">Back</span><span class="vi">Quay lại</span></button><b id="planTitle"><span class="en">Training plan</span><span class="vi">Giáo án</span></b></div>
+  <div class="vbody"><div class="wrap vin">
+    <p class="kicker"><span class="en">Putting it together</span><span class="vi">Ghép lại thành giáo án</span></p>
+    <h2 class="h2"><span class="en">A week, a season, three sample sessions</span><span class="vi">Một tuần, một mùa giải, ba buổi tập mẫu</span></h2>
+    <p class="lede"><span class="en">This plan combines the research above with common coaching practice; adjust to your race calendar. Click any exercise to jump to its demo.</span><span class="vi">Giáo án này kết hợp các nghiên cứu ở trên với thực hành huấn luyện phổ biến; điều chỉnh theo lịch thi đấu của bạn. Bấm vào bài tập để xem hoạt ảnh.</span></p>
+    <h3 style="font-size:28px;margin-top:8px"><span class="en">An example trail week</span><span class="vi">Một tuần tập trail mẫu</span></h3>
+    <p class="lede"><span class="en">Green = easy, red = hard, dark = strength. Move days around your life; keep hard days apart.</span><span class="vi">Xanh = nhẹ, đỏ = nặng, xanh đậm = sức mạnh. Sắp xếp theo lịch của bạn; không xếp hai ngày nặng liền nhau.</span></p>
+    <div class="week" id="week"></div>
+    <div class="phases" aria-label="Season phases">
+      <div class="ph"><b><span class="en">Base</span><span class="vi">Nền tảng</span></b><small><span class="en">8–12 weeks · 2× per week</span><span class="vi">8–12 tuần · 2 buổi/tuần</span></small><p><span class="en">8–12 reps, learn technique, start Nordics and calf volume, low-level hops.</span><span class="vi">8–12 lần, học kỹ thuật, bắt đầu Nordic và tăng khối lượng bắp chân, bật nhẹ.</span></p></div>
+      <div class="ph"><b><span class="en">Build</span><span class="vi">Tăng tốc</span></b><small><span class="en">6–8 weeks · 2× per week</span><span class="vi">6–8 tuần · 2 buổi/tuần</span></small><p><span class="en">Heavier 3–6 reps, slow eccentric descents, plyometrics, downhill runs.</span><span class="vi">Nặng hơn 3–6 lần, ly tâm chậm, plyometric, chạy xuống dốc.</span></p></div>
+      <div class="ph"><b><span class="en">Race block</span><span class="vi">Mùa giải</span></b><small><span class="en">1× per week</span><span class="vi">1 buổi/tuần</span></small><p><span class="en">Keep the weight, cut the sets.</span><span class="vi">Giữ mức tạ, giảm số hiệp.</span></p></div>
+      <div class="ph"><b><span class="en">Taper</span><span class="vi">Giảm tải</span></b><small><span class="en">7–10 days</span><span class="vi">7–10 ngày</span></small><p><span class="en">Last heavy session; then light activation only.</span><span class="vi">Buổi nặng cuối; sau đó chỉ khởi động nhẹ.</span></p></div>
+    </div>
+    <div class="sessions" id="sessions"></div>
+    <div class="rules">
+      <div class="rule"><h3><span class="en">Keep hard days hard</span><span class="vi">Ngày nặng thì nặng hẳn</span></h3><p><span class="en">Lift on the same day as a quality run (after it, or 6+ hours apart) so easy days stay easy.</span><span class="vi">Tập tạ cùng ngày với buổi chạy chất lượng (sau buổi chạy, hoặc cách 6 tiếng trở lên) để ngày nhẹ vẫn nhẹ.</span></p></div>
+      <div class="rule"><h3><span class="en">Protect key runs</span><span class="vi">Bảo vệ buổi chạy chính</span></h3><p><span class="en">No heavy eccentric leg work in the 48 hours before a long run or big descent session.</span><span class="vi">Không tập ly tâm nặng cho chân trong 48 giờ trước buổi chạy dài hoặc buổi xuống dốc lớn.</span></p></div>
+      <div class="rule"><h3><span class="en">Leave 2–3 in the tank</span><span class="vi">Chừa lại 2–3 lần</span></h3><p><span class="en">End each set feeling you could do 2–3 more. When every set hits the top of the rep range, add weight.</span><span class="vi">Kết thúc mỗi hiệp khi cảm thấy còn làm được 2–3 lần nữa. Khi mọi hiệp đều đạt mức lặp cao nhất, hãy tăng tạ.</span></p></div>
+      <div class="rule"><h3><span class="en">Jumps first, fresh</span><span class="vi">Bật nhảy trước, khi còn sung</span></h3><p><span class="en">Plyometrics go at the start after a warm-up. Stop the set when contacts get slow or loud.</span><span class="vi">Plyometric tập ở đầu buổi sau khởi động. Dừng hiệp khi thời gian chạm đất chậm hoặc tiếp đất mạnh.</span></p></div>
+      <div class="rule"><h3><span class="en">Expect soreness, then less</span><span class="vi">Đau mỏi lúc đầu, rồi sẽ giảm</span></h3><p><span class="en">New eccentric work causes muscle soreness for 1–2 weeks. Start with low volume; it fades as your muscles adapt.</span><span class="vi">Bài ly tâm mới gây đau mỏi cơ trong 1–2 tuần. Bắt đầu với khối lượng thấp; cảm giác này giảm dần khi cơ thích nghi.</span></p></div>
+      <div class="rule"><h3><span class="en">Pain is a stop sign</span><span class="vi">Đau là tín hiệu dừng</span></h3><p><span class="en">Sharp or joint pain, or pain that is worse the next morning: stop that exercise and see a physiotherapist.</span><span class="vi">Đau nhói, đau khớp, hoặc đau tăng vào sáng hôm sau: dừng bài đó và gặp chuyên viên vật lý trị liệu.</span></p></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="view" id="refs" aria-labelledby="refsTitle" aria-hidden="true">
+  <div class="vbar"><button type="button" class="vback" data-close-view><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="en">Back</span><span class="vi">Quay lại</span></button><b id="refsTitle"><span class="en">Reference</span><span class="vi">Tham khảo</span></b></div>
+  <div class="vbody"><div class="wrap vin">
+    <p class="kicker"><span class="en">The research</span><span class="vi">Nghiên cứu</span></p>
+    <h2 class="h2"><span class="en">Why these exercises</span><span class="vi">Vì sao là những bài tập này</span></h2>
+    <div class="stats ev">
+      <div class="stat"><b>−69%</b><span class="en">sports injuries in trials of strength training</span><span class="vi">chấn thương thể thao trong các thử nghiệm tập sức mạnh</span><small>Lauersen 2014 · 25 RCTs</small></div>
+      <div class="stat"><b>≈½</b><span class="en">hamstring injuries when programmes include Nordics</span><span class="vi">số ca chấn thương đùi sau khi chương trình có bài Nordic</span><small>van Dyk 2019 · 8,459 athletes</small></div>
+      <div class="stat"><b>−41%</b><span class="en">ankle sprains with balance / proprioceptive training</span><span class="vi">ca lật cổ chân nhờ tập thăng bằng / cảm thụ bản thể</span><small>Clin Rehabil 2023 · 17 studies</small></div>
+    </div>
+    <div class="why-grid">
+      <div class="chart">
+        <h3><span class="en">Injury risk compared with no programme</span><span class="vi">Nguy cơ chấn thương so với không tập</span></h3>
+        <p><span class="en">Relative risk across 25 randomised trials (26,610 people). Shorter bar = fewer injuries.</span><span class="vi">Nguy cơ tương đối qua 25 thử nghiệm ngẫu nhiên (26.610 người). Thanh càng ngắn = càng ít chấn thương.</span></p>
+        <div class="bar ref"><span><span class="en">No programme</span><span class="vi">Không tập</span></span><i style="width:100%"></i><em>1.00</em></div>
+        <div class="bar"><span><span class="en">Stretching</span><span class="vi">Giãn cơ</span></span><i style="width:96%"></i><em>0.96</em></div>
+        <div class="bar"><span><span class="en">Mixed programmes</span><span class="vi">Chương trình kết hợp</span></span><i style="width:66%"></i><em>0.66</em></div>
+        <div class="bar"><span><span class="en">Balance / proprioception</span><span class="vi">Thăng bằng / cảm thụ</span></span><i style="width:55%"></i><em>0.55</em></div>
+        <div class="bar best"><span><span class="en">Strength training</span><span class="vi">Tập sức mạnh</span></span><i style="width:31.5%"></i><em>0.32</em></div>
+        <p style="margin-top:14px"><span class="en">Source: Lauersen et al., Br J Sports Med 2014. A 2018 follow-up found the effect is dose-dependent: each 10% increase in strength-training volume lowered injury risk by more than 4 percentage points.</span><span class="vi">Nguồn: Lauersen và cộng sự, Br J Sports Med 2014. Nghiên cứu tiếp theo năm 2018 cho thấy hiệu quả phụ thuộc liều: mỗi khi tăng 10% khối lượng tập sức mạnh, nguy cơ chấn thương giảm hơn 4 điểm phần trăm.</span></p>
+      </div>
+      <div class="demands">
+        <div class="demand"><b>15–40%</b><div><h3><span class="en">Descents wreck unprepared legs</span><span class="vi">Xuống dốc tàn phá đôi chân chưa sẵn sàng</span></h3><p><span class="en">Braking downhill is eccentric work. After downhill running or ultras, maximal strength of the quads and calves typically drops 15–40%, and damage lingers for days. Prior eccentric exposure blunts this (the “repeated-bout effect”).</span><span class="vi">Phanh khi xuống dốc là co cơ ly tâm. Sau chạy xuống dốc hoặc ultra, sức mạnh tối đa của cơ tứ đầu và bắp chân thường giảm 15–40%, tổn thương kéo dài nhiều ngày. Đã từng tiếp xúc với tải ly tâm giúp giảm mức tổn thương này (“hiệu ứng lặp lại”).</span></p><cite>Bontemps et al., Sports Med 2020</cite></div></div>
+        <div class="demand"><b>31</b><div><h3><span class="en">Heavy + explosive work improves economy</span><span class="vi">Tạ nặng + bùng nổ giúp chạy tiết kiệm hơn</span></h3><p><span class="en">A 2024 meta-analysis of 31 studies (652 runners): heavy loads, plyometrics and especially their combination improved running economy. Plyometrics helped most at speeds ≤12 km/h — typical trail pace.</span><span class="vi">Phân tích gộp 2024 với 31 nghiên cứu (652 runner): tạ nặng, plyometric và đặc biệt là kết hợp cả hai đều cải thiện hiệu quả chạy. Plyometric hiệu quả nhất ở tốc độ ≤12 km/h — tốc độ chạy trail thường gặp.</span></p><cite>Llanos-Lagos et al., Sports Med 2024</cite></div></div>
+        <div class="demand"><b>≤7 m/s</b><div><h3><span class="en">Calves carry the load</span><span class="vi">Bắp chân gánh phần lớn tải</span></h3><p><span class="en">At all but sprint speeds, the soleus and gastrocnemius supply most of the vertical support force in running. Stronger plantar flexors and a stiffer Achilles tendon are linked to a lower energy cost of running.</span><span class="vi">Ở mọi tốc độ trừ chạy nước rút, cơ dép và cơ bụng chân cung cấp phần lớn lực chống đỡ thẳng đứng khi chạy. Cơ gập lòng bàn chân khỏe và gân Achilles cứng hơn gắn với chi phí năng lượng khi chạy thấp hơn.</span></p><cite>Dorn et al., J Exp Biol 2012 · Bohm et al., Proc R Soc B 2021</cite></div></div>
+        <div class="demand"><b>~10%</b><div><h3><span class="en">Weak hips show up at the knee</span><span class="vi">Hông yếu biểu hiện ở gối</span></h3><p><span class="en">Iliotibial band syndrome makes up about a tenth of running injuries. Runners with it have weaker hip abductors, and hip-abductor strengthening is a common part of successful rehab.</span><span class="vi">Hội chứng dải chậu chày chiếm khoảng một phần mười chấn thương khi chạy. Người bị hội chứng này có cơ dạng hông yếu hơn, và tập mạnh cơ dạng hông là phần thường gặp trong các phác đồ phục hồi hiệu quả.</span></p><cite>Fredericson 2000 · Sanchez-Alvarado 2024</cite></div></div>
+      </div>
+    </div>
+    <div class="reflist" id="sources">
+      <h3><span class="en">Sources</span><span class="vi">Nguồn</span></h3>
+      <ol>
+      <li>Lauersen JB et al. The effectiveness of exercise interventions to prevent sports injuries: a systematic review and meta-analysis of RCTs. <i>Br J Sports Med</i> 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/24100287/">PubMed</a></li>
+      <li>Lauersen JB et al. Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries. <i>Br J Sports Med</i> 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/30131332/">PubMed</a></li>
+      <li>Llanos-Lagos C et al. Effect of strength training programs in middle- and long-distance runners’ economy at different running speeds. <i>Sports Med</i> 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887/">PMC</a></li>
+      <li>Balsalobre-Fernández C et al. Effects of strength training on running economy in highly trained runners. <i>J Strength Cond Res</i> 2016. <a href="https://pubmed.ncbi.nlm.nih.gov/26694507/">PubMed</a></li>
+      <li>Denadai BS et al. Explosive training and heavy weight training are effective for improving running economy in endurance athletes. <i>Sports Med</i> 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/27497600/">PubMed</a></li>
+      <li>Bontemps B et al. Downhill running: what are the effects and how can we adapt? A narrative review. <i>Sports Med</i> 2020. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7674385/">PMC</a></li>
+      <li>Martinez-Navarro I et al. Downhill running-induced muscle damage in trail runners. <i>Sports</i> 2026. <a href="https://www.mdpi.com/2075-4663/14/1/12">MDPI</a></li>
+      <li>van Dyk N et al. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries. <i>Br J Sports Med</i> 2019. <a href="https://bjsm.bmj.com/content/early/2019/02/26/bjsports-2018-100045.long">BJSM</a></li>
+      <li>The effects of Nordic hamstring exercise on performance and injury in the lower extremities: an umbrella review. <i>Healthcare</i> 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11311354/">PMC</a></li>
+      <li>Preventive interventions for lateral ankle sprains: a systematic review and meta-analysis. <i>Clin Rehabil</i> 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/36630892/">PubMed</a></li>
+      <li>Hübscher M et al. Neuromuscular training for sports injury prevention: a systematic review. <i>Med Sci Sports Exerc</i> 2010. <a href="https://pubmed.ncbi.nlm.nih.gov/19952811/">PubMed</a></li>
+      <li>Dorn TW, Schache AG, Pandy MG. Muscular strategy shift in human running. <i>J Exp Biol</i> 2012. <a href="https://pubmed.ncbi.nlm.nih.gov/22573774/">PubMed</a></li>
+      <li>Bohm S et al. Enthalpy efficiency of the soleus muscle contributes to improvements in running economy. <i>Proc R Soc B</i> 2021. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7893283/">PMC</a></li>
+      <li>Fredericson M et al. Hip abductor weakness in distance runners with iliotibial band syndrome. <i>Clin J Sport Med</i> 2000. <a href="https://pubmed.ncbi.nlm.nih.gov/10959926/">PubMed</a></li>
+      <li>Ferber R et al. Changes in knee biomechanics after a hip-abductor strengthening protocol for runners with patellofemoral pain. <i>J Athl Train</i> 2011. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3070501/">PMC</a></li>
+      <li>Rønnestad BR, Mujika I. Optimizing strength training for running and cycling endurance performance: a review. <i>Scand J Med Sci Sports</i> 2014. <a href="https://pubmed.ncbi.nlm.nih.gov/23914932/">PubMed</a></li>
+      <li>Saugy J et al. Alterations of neuromuscular function after the world’s most challenging mountain ultra-marathon. <i>PLoS ONE</i> 2013. <a href="https://doi.org/10.1371/journal.pone.0065596">PLoS ONE</a></li>
+      <li>Effects of mountain ultramarathon fatigue on foot–ground impact and soft-tissue vibration in 52 trail runners (40–171 km). 2022. <a href="https://pubmed.ncbi.nlm.nih.gov/35730761/">PubMed</a></li>
+      <li>Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? <i>Int J Sports Physiol Perform</i> 2010. <a href="https://pubmed.ncbi.nlm.nih.gov/20861519/">PubMed</a></li>
+      <li>Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. <i>Front Physiol</i> 2015. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4621419/">PMC</a></li>
+      <li>Oliveira PS et al. Polarized versus other types of endurance training intensity distribution: systematic review and meta-analysis. <i>Sports Med</i> 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11329428/">PMC</a></li>
+      <li>Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. <i>J Am Coll Cardiol</i> 2001. <a href="https://pubmed.ncbi.nlm.nih.gov/11153730/">PubMed</a></li>
+      <li>Helgerud J et al. Aerobic high-intensity intervals improve VO2max more than moderate training. <i>Med Sci Sports Exerc</i> 2007. <a href="https://pubmed.ncbi.nlm.nih.gov/17414804/">PubMed</a></li>
+      <li>Giovanelli N et al. The metabolic costs of walking and running up a 30-degree incline: implications for vertical kilometer foot races. <i>Eur J Appl Physiol</i> 2017. <a href="https://pubmed.ncbi.nlm.nih.gov/28695271/">PubMed</a></li>
+      <li>Sanchez-Alvarado A et al. Effects of conservative treatment strategies for iliotibial band syndrome in runners: a systematic review. <i>Front Sports Act Living</i> 2024. <a href="https://pubmed.ncbi.nlm.nih.gov/39247485/">PubMed</a></li>
+      </ol>
+    </div>
+  </div></div>
+</section>
+
 <div class="fbar" id="fbar" hidden><span id="fbarTxt"></span><button type="button" class="fedit" data-open-combo><span class="en">Edit</span><span class="vi">Sửa</span></button><button type="button" class="btn" id="fbarStart"><span class="en">Start</span><span class="vi">Tập</span></button></div>
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Workout" hidden>
   <div class="ptop"><b id="pcount"></b><button type="button" id="pvoiceBtn" class="vbtn" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.2a4 4 0 0 1 0 5.6M12.8 3.4a6.5 6.5 0 0 1 0 9.2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span class="en">Voice</span><span class="vi">Giọng đọc</span></button><button type="button" id="pclose"><span class="en">Close</span><span class="vi">Đóng</span></button></div>
@@ -549,8 +664,8 @@ function solve(p, view) {
   let P, N;
   if (p.N) { N = p.N; P = add(N, td, -SEG.torso); } else { P = p.P; N = add(P, td, SEG.torso); }
   const hd = p.ha != null ? p.ha : ta + (p.nk || 0);
-  const J = { P, N, head: add(N, dir(hd), SEG.neck + SEG.head), _td: td };
   const perp = dir(ta + 90);
+  const J = { P, N, head: add(N, dir(hd), SEG.neck + SEG.head), _td: td, _pp: perp };
   const hw = front ? 9 : 0, sw = front ? 14 : 0;
   for (const s of ['L', 'R']) {
     const sg = s === 'L' ? 1 : -1;
@@ -615,7 +730,7 @@ const MUS = {
   back: () => [['P', 'N', -1, .05, .75]],
 };
 
-function shapes(J, ex) {
+function shapes(J, ex, pose) {
   const leg = s => `M${pt(J['hip' + s])}L${pt(J['knee' + s])}L${pt(J['ankle' + s])}M${pt(J['heel' + s])}L${pt(J['toe' + s])}`;
   const arm = s => `M${pt(J['sho' + s])}L${pt(J['elb' + s])}L${pt(J['hand' + s])}`;
   const torso = ex.view === 'front'
@@ -635,6 +750,16 @@ function shapes(J, ex) {
     if (d.kb) { const a = J.handL, b = J.handR; dyn.push(['kb', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 7]]); }
     if (d.band) dyn.push(['band', `M${pt(J[d.band[0]])}L${pt(J[d.band[1]])}`]);
     if (d.disc) dyn.push(['disc', J[d.disc]]);
+    if (d.pole) { const h = J[d.pole]; dyn.push(['pole', `M${pt(h)}L${pt([h[0] + (d.ahead || 16), G])}`]); }
+    if (d.pack) { const a = add(add(J.P, J._td, 24), J._pp, 7), b = add(add(J.P, J._td, 44), J._pp, 7); dyn.push(['pack', `M${pt(a)}L${pt(b)}`]); }
+    if (d.rope) {
+      // rope swings round the body: control point below the feet at rp=0, over the head at rp=180
+      const h = J.handR, r = rad((pose && pose.rp) || 0);
+      const tip = [h[0] + Math.sin(r) * 50, h[1] + Math.cos(r) * 70 - (1 - Math.cos(r)) / 2 * 52];
+      const m = [(h[0] + tip[0]) / 2, (h[1] + tip[1]) / 2], dx = tip[0] - h[0], dy = tip[1] - h[1], L = Math.hypot(dx, dy) || 1;
+      const n = [-dy / L * 16, dx / L * 16];
+      dyn.push(['rope', `M${pt(h)}Q${pt([m[0] + n[0], m[1] + n[1]])} ${pt(tip)}Q${pt([m[0] - n[0], m[1] - n[1]])} ${pt(h)}`]);
+    }
   }
   return { farArm: arm('L'), farLeg: leg('L'), torso, nearLeg: leg('R'), nearArm: arm('R'), head: J.head, mus, dyn };
 }
@@ -926,24 +1051,87 @@ const POSES = {
   },
 };
 
+// ---- Aerobic workouts: running and walking cycles built from one template
+function runCycle({ d = 170, t = 12, stride = 1, lift = 1, tilt = 0, extra = {} }) {
+  const X = x => 130 + (x - 130) * stride, Y = y => G - (G - y) * lift;
+  const A = (u, e) => ({ u, e });
+  const f = (legBack, legFront, up) => [
+    { P: [130, 101], t, [legBack ? 'LR' : 'LL']: [X(134), G, 92], [legBack ? 'LL' : 'LR']: [X(98), Y(148), 35], [legBack ? 'AR' : 'AL']: A(-38 * stride, 90), [legBack ? 'AL' : 'AR']: A(38 * stride, 90), d, h: 0 },
+    { P: [130, 93], t, [legBack ? 'LR' : 'LL']: [X(94), Y(170), 28], [legBack ? 'LL' : 'LR']: [X(152), Y(156), 95], [legBack ? 'AR' : 'AL']: A(45 * stride, 85), [legBack ? 'AL' : 'AR']: A(-45 * stride, 85), d, h: 0 },
+  ];
+  return Object.assign({ lin: 1, tilt, frames: [...f(true), ...f(false)] }, extra);
+}
+function walkCycle({ d = 320, t = 2, tilt = 0, arms, extra = {} }) {
+  const F = (a, b) => [
+    { P: [130, 100], t, [a]: [152, G, 100], [b]: [108, 182, 62], AR: arms ? arms[0] : { u: 0, e: 4 }, AL: arms ? arms[1] : { u: 0, e: 4 }, d, h: 0 },
+    { P: [130, 97], t, [a]: [131, G, 90], [b]: [139, 166, 92], d, h: 0 },
+  ];
+  const fr = [...F('LR', 'LL'), ...F('LL', 'LR')];
+  if (arms) { fr[2].AR = arms[1]; fr[2].AL = arms[0]; }
+  return Object.assign({ lin: 1, tilt, frames: fr }, extra);
+}
+Object.assign(POSES, {
+  zone2: runCycle({ d: 230, t: 8, stride: 0.8, lift: 0.8, extra: { hl: [] } }),
+  longrun: runCycle({ d: 220, t: 9, stride: 0.85, lift: 0.85, extra: { hl: [], dyn: [{ pack: 1 }] } }),
+  tempo: runCycle({ d: 165, t: 12, stride: 1, extra: { hl: [] } }),
+  vo2: runCycle({ d: 135, t: 15, stride: 1.18, lift: 1.15, extra: { hl: [] } }),
+  hillrepeats: runCycle({ d: 150, t: 26, stride: 0.9, tilt: -12, extra: { hl: ['glute:R', 'gas:R'] } }),
+  powerhike: walkCycle({ d: 360, t: 36, tilt: -14, arms: [{ u: 34, e: 28 }, { u: -14, e: 40 }], extra: { hl: ['glute:R', 'quad:R'], dyn: [{ pole: 'handR', ahead: 20 }, { pole: 'handL', ahead: 4 }] } }),
+  stairs: {
+    hl: ['glute:R', 'quad:R'], props: [{ rect: [120, 157, 110, 28] }],
+    frames: [
+      { P: [100, 100], t: 6, LR: [104, G, 90], LL: [100, G, 90], AR: { u: -20, e: 60 }, AL: { u: 25, e: 60 }, d: 320, h: 40 },
+      { P: [118, 92], t: 14, LR: [142, 157, 90], LL: [104, G, 70], d: 320, h: 40 },
+      { P: [142, 71], t: 4, LR: [142, 157, 90], LL: [146, 157, 90], AR: { u: 25, e: 60 }, AL: { u: -20, e: 60 }, d: 380, h: 60 },
+      { P: [122, 92], t: 8, LR: [142, 157, 90], LL: [104, G, 90], d: 320, h: 40 },
+      { P: [100, 100], t: 6, LR: [104, G, 90], LL: [100, G, 90], AR: { u: 25, e: 60 }, AL: { u: -20, e: 60 }, d: 320, h: 40 },
+      { P: [118, 92], t: 14, LL: [142, 157, 90], LR: [104, G, 70], d: 320, h: 40 },
+      { P: [142, 71], t: 4, LL: [142, 157, 90], LR: [146, 157, 90], AR: { u: -20, e: 60 }, AL: { u: 25, e: 60 }, d: 380, h: 60 },
+      { P: [122, 92], t: 8, LL: [142, 157, 90], LR: [104, G, 90], d: 320, h: 40 },
+    ],
+  },
+  jumprope: {
+    lin: 1, hl: ['gas'], dyn: [{ rope: 1 }],
+    frames: [
+      { P: [130, 100], t: 3, LR: [131, G, 90], LL: [128, G, 90], AR: { u: 12, e: 38 }, AL: { u: 9, e: 40 }, rp: 0, d: 1, h: 0 },
+      { P: [130, 88], LR: [131, 176, 55], LL: [128, 176, 55], rp: 180, d: 260, h: 0 },
+      { P: [130, 100], LR: [131, G, 90], LL: [128, G, 90], rp: 360, d: 260, h: 0 },
+    ],
+  },
+  bike: (() => {
+    const C = [142, 163], r = 15, fr = [];
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45, b = a + 180, pr = [C[0] + Math.sin(rad(a)) * r, C[1] + Math.cos(rad(a)) * r], pl = [C[0] + Math.sin(rad(b)) * r, C[1] + Math.cos(rad(b)) * r];
+      fr.push({ P: [112, 104], t: 52, nk: -25, LR: [pr[0], pr[1], 88 - Math.sin(rad(a)) * 12], LL: [pl[0], pl[1], 88 - Math.sin(rad(b)) * 12], AR: [186, 101], AL: [184, 101], d: 110, h: 0 });
+    }
+    return { lin: 1, hl: [], frames: fr, props: [{ circ: [70, 163, 22] }, { circ: [206, 163, 22] }, { path: 'M70 163L112 108L142 163L70 163M112 108L188 106L206 163M142 163L188 106M104 104h18M186 100l6 -8', cls: 'frame' }] };
+  })(),
+});
+
 // SVG string for one frame (used by the page for the first paint and by tests)
 function svgFrame(ex, pose, cls) {
-  const W = ex.W || 260, J = solve(pose, ex.view), s = shapes(J, ex);
+  const W = ex.W || 260, J = solve(pose, ex.view), s = shapes(J, ex, pose);
   const props = (ex.props || []).map(p => p.rect ? `<rect class="prop" x="${p.rect[0]}" y="${p.rect[1]}" width="${p.rect[2]}" height="${p.rect[3]}" rx="3"/>`
     : p.pad ? `<rect class="pad" x="${p.pad[0]}" y="${p.pad[1]}" width="${p.pad[2]}" height="${p.pad[3]}" rx="2"/>`
+    : p.circ ? `<circle class="wheel" cx="${p.circ[0]}" cy="${p.circ[1]}" r="${p.circ[2]}"/>`
+    : p.path ? `<path class="${p.cls || 'frame'}" d="${p.path}"/>`
     : `<line class="wall" x1="${p.line[0]}" y1="${p.line[1]}" x2="${p.line[2]}" y2="${p.line[3]}"/>`).join('');
   const m = a => a.map(d => `<path class="mus" d="${d}"/>`).join('');
   const dyn = s.dyn.map(([k, v]) => k === 'band' ? `<path class="rband" d="${v}"/>`
     : k === 'db' ? `<g class="db"><circle cx="${f1(v[0])}" cy="${f1(v[1])}" r="6"/><circle cx="${f1(v[0])}" cy="${f1(v[1])}" r="2.2" class="dbh"/></g>`
     : k === 'kb' ? `<path class="kb" d="M${f1(v[0] - 7)} ${f1(v[1])}a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"/>`
+    : k === 'pole' ? `<path class="pole" d="${v}"/>`
+    : k === 'pack' ? `<path class="pack" d="${v}"/>`
+    : k === 'rope' ? `<path class="rope" d="${v}"/>`
     : `<ellipse class="sdisc" cx="${f1(v[0])}" cy="${f1(G - 1.5)}" rx="9" ry="2.5"/>`).join('');
   return `<svg viewBox="0 -16 ${W} 216" class="${cls || ''}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
-    + `<line class="ground" x1="0" y1="${G}" x2="${W}" y2="${G}"/>${props}`
+    + (ex.tilt ? `<g transform="rotate(${ex.tilt} 130 ${G})"><rect class="slope" x="-260" y="${G}" width="800" height="260"/>` : '')
+    + `<line class="ground" x1="${ex.tilt ? -260 : 0}" y1="${G}" x2="${ex.tilt ? 540 : W}" y2="${G}"/>${props}`
     + `<path class="far" d="${s.farArm}${s.farLeg}"/>${m(s.mus.L)}`
     + `<path class="body" d="${s.torso}"/>${m(s.mus.C)}`
     + `<path class="body" d="${s.nearLeg}"/>${m(s.mus.R)}`
     + `<circle class="head" cx="${f1(s.head[0])}" cy="${f1(s.head[1])}" r="${SEG.head}"/>`
-    + `<path class="body" d="${s.nearArm}"/>${dyn}</svg>`;
+    + `<path class="body" d="${s.nearArm}"/>${dyn}${ex.tilt ? '</g>' : ''}</svg>`;
 }
 
 // ---------- Exercise content (EN / VI) ----------
@@ -1042,6 +1230,37 @@ const EX = [
     vi: { n: 'Bật nhảy squat, tiếp đất êm', w: 'Tập bùng nổ cải thiện hiệu quả chạy và tốc độ tạo lực. Luyện tiếp đất êm còn tăng khả năng chịu va đập khi xuống dốc gắt.', s: ['Khuỵu một phần tư, tay đưa ra sau.', 'Vung tay và bật lên cao nhất có thể.', 'Tiếp đất êm bằng cả bàn chân, hạ người vào cú squat tiếp theo.'], d: '3–4 × 5 · nghỉ 60–90 giây', c: 'Chất lượng hơn số lượng: dừng khi độ cao hoặc kiểm soát tiếp đất giảm.', p: 'Dễ hơn: bật lên bục thấp (ít va đập). Khó hơn: bật liên tục, hoặc depth jump.' } },
 ];
 
+// ---- Aerobic & heart-rate training (z = target zones, sets/work/rest in seconds, mins = session estimate)
+EX.push(
+  { id: 'zone2', sec: 'aero', mus: ['heart'], eq: ['bw'], lv: 1, z: [2], sets: 1, mins: 45,
+    en: { n: 'Zone 2 easy run', w: 'Most of a trail runner’s training should be easy. Easy running builds the aerobic engine with little fatigue, so you arrive fresh for the hard days.', s: ['Run at a pace where you can talk in full sentences: Zone 2 on your heart-rate zones.', 'On climbs, slow down or walk to stay in the zone.', 'Finish feeling you could keep going for a long time.'], d: '30–90 min · 2–4 times per week', c: 'If your heart rate climbs above Zone 2, slow down or walk. Easy days are what make hard days work.', p: 'Easier: run-walk for 20–30 min. Harder: add time, not speed.' },
+    vi: { n: 'Chạy nhẹ Zone 2', w: 'Phần lớn thời gian tập của runner trail nên ở cường độ nhẹ. Chạy nhẹ xây dựng nền tảng hiếu khí mà ít gây mệt, nhờ đó bạn còn sung sức cho những ngày tập nặng.', s: ['Chạy ở tốc độ vẫn nói được trọn câu: Zone 2 theo vùng nhịp tim của bạn.', 'Khi lên dốc, chạy chậm lại hoặc đi bộ để giữ trong vùng.', 'Kết thúc với cảm giác vẫn có thể chạy tiếp rất lâu.'], d: '30–90 phút · 2–4 buổi mỗi tuần', c: 'Nếu nhịp tim vượt Zone 2, hãy chậm lại hoặc đi bộ. Ngày nhẹ đúng nghĩa là điều giúp ngày nặng hiệu quả.', p: 'Dễ hơn: chạy xen đi bộ 20–30 phút. Khó hơn: tăng thời gian, không tăng tốc độ.' } },
+  { id: 'longrun', sec: 'aero', mus: ['heart'], eq: ['bw'], lv: 2, z: [1, 2], sets: 1, mins: 150,
+    en: { n: 'Long trail run (time on feet)', w: 'Builds the durability, fuelling and pacing your race needs. Think in hours on terrain like your race, not in kilometres.', s: ['Pick a route with climbs and descents like your race, and carry your pack, water and food.', 'Stay in Zone 1 to 2 on the flats, hike the steep climbs, and use quick, relaxed steps downhill.', 'Eat and drink on a schedule, starting early in the run.'], d: '1.5–4 h · once a week', c: 'Lengthen the longest run gradually, about 10–15 min at a time, and cut back every 3–4 weeks.', p: 'Easier: a shorter loop near home. Harder: back-to-back long runs on a weekend.' },
+    vi: { n: 'Chạy dài trên trail (thời gian trên chân)', w: 'Xây dựng độ bền, thói quen ăn uống và chiến thuật phân phối sức cho cuộc đua. Hãy tính bằng giờ trên địa hình giống đường đua, không phải bằng ki-lô-mét.', s: ['Chọn cung đường có lên dốc và xuống dốc giống đường đua, mang theo balo, nước và đồ ăn.', 'Giữ Zone 1 đến 2 ở đoạn bằng, đi bộ nhanh ở dốc gắt, và bước nhanh, thả lỏng khi xuống dốc.', 'Ăn uống theo lịch, bắt đầu sớm ngay từ đầu buổi chạy.'], d: '1,5–4 giờ · mỗi tuần một lần', c: 'Tăng dần buổi chạy dài nhất, khoảng 10–15 phút mỗi lần, và giảm tải sau mỗi 3–4 tuần.', p: 'Dễ hơn: vòng chạy ngắn gần nhà. Khó hơn: hai buổi chạy dài liên tiếp vào cuối tuần.' } },
+  { id: 'powerhike', sec: 'aero', mus: ['heart', 'glute', 'quad'], eq: ['hill'], lv: 1, z: [2, 3], sets: 5, work: 300, rest: 180, mins: 45,
+    en: { n: 'Uphill power hike with poles', w: 'On steep ground, fast walking can cost less energy than running, so hiking strongly is a race skill worth training in its own right.', s: ['Find a steep hill, long stairs, or a treadmill at 15% or more.', 'Lean slightly from the ankles, take short quick steps, and push on the poles or your thighs.', 'Hike hard enough to breathe heavily, about Zone 3, then walk down easy.'], d: '4–6 × 5 min uphill · walk down to recover', c: 'Keep the chest up and push through the whole foot; don’t fold at the waist.', p: 'Easier: a gentler grade and shorter reps. Harder: longer climbs, or a weighted pack.' },
+    vi: { n: 'Leo dốc đi bộ nhanh với gậy', w: 'Trên dốc gắt, đi bộ nhanh có thể tốn ít năng lượng hơn chạy, vì vậy leo dốc mạnh là một kỹ năng thi đấu đáng tập riêng.', s: ['Tìm một con dốc gắt, cầu thang dài, hoặc máy chạy bộ ở độ dốc từ 15% trở lên.', 'Đổ người nhẹ từ cổ chân, bước ngắn và nhanh, chống gậy hoặc đẩy tay lên đùi.', 'Leo đủ mạnh để thở dốc, khoảng Zone 3, rồi đi bộ nhẹ xuống.'], d: '4–6 × 5 phút lên dốc · đi bộ xuống để hồi phục', c: 'Giữ ngực thẳng và đẩy qua cả bàn chân; không gập người ở eo.', p: 'Dễ hơn: dốc thoải hơn, hiệp ngắn hơn. Khó hơn: leo dài hơn, hoặc đeo balo có tải.' } },
+  { id: 'hillrepeats', sec: 'aero', mus: ['heart', 'glute', 'calf'], eq: ['hill'], lv: 2, z: [4, 5], sets: 8, work: 75, rest: 120, mins: 40,
+    en: { n: 'Hill repeats', w: 'Short, hard climbs raise your top-end aerobic power and build climbing-specific leg strength, with less impact than fast running on the flat.', s: ['Warm up for 15 minutes easy, then find a hill of 6 to 10%.', 'Run up hard for 60 to 90 seconds with quick steps and a strong arm drive.', 'Jog or walk down slowly to recover, then go again.'], d: '6–10 × 60–90 s uphill · jog down', c: 'Run every rep at the same effort: the last should be as good as the first.', p: 'Easier: 4–6 reps of 45 s. Harder: 2–3 min reps on a longer hill.' },
+    vi: { n: 'Chạy lặp lên dốc', w: 'Những đoạn leo ngắn và mạnh nâng công suất hiếu khí tối đa và xây sức mạnh chân riêng cho leo dốc, với ít va đập hơn chạy nhanh trên đường bằng.', s: ['Khởi động nhẹ 15 phút, rồi tìm con dốc 6 đến 10%.', 'Chạy mạnh lên dốc trong 60 đến 90 giây, bước nhanh và đánh tay dứt khoát.', 'Chạy chậm hoặc đi bộ xuống để hồi phục, rồi lặp lại.'], d: '6–10 × 60–90 giây lên dốc · chạy chậm xuống', c: 'Mọi hiệp cùng một mức gắng sức: hiệp cuối phải tốt như hiệp đầu.', p: 'Dễ hơn: 4–6 hiệp 45 giây. Khó hơn: hiệp 2–3 phút trên dốc dài hơn.' } },
+  { id: 'tempo', sec: 'aero', mus: ['heart'], eq: ['bw'], lv: 2, z: [3, 4], sets: 3, work: 600, rest: 180, mins: 55,
+    en: { n: 'Tempo run (threshold)', w: 'Comfortably hard running near your lactate threshold raises the pace you can hold for hours: useful on runnable trail and long, gentle climbs.', s: ['Warm up for 15 minutes easy.', 'Run 3 blocks of 10 minutes at a comfortably hard effort, where you can say only a few words.', 'Jog easy for 3 minutes between blocks, then cool down for 10 minutes.'], d: '3 × 8–12 min · 3 min easy jog', c: 'Controlled, not all-out: if your breathing turns ragged, ease off.', p: 'Easier: 2 × 8 min. Harder: 2 × 20 min, or tempo on a long gentle climb.' },
+    vi: { n: 'Chạy tempo (ngưỡng)', w: 'Chạy ở mức hơi nặng gần ngưỡng lactate nâng tốc độ bạn có thể duy trì hàng giờ: hữu ích ở những đoạn trail chạy được và dốc dài thoải.', s: ['Khởi động nhẹ 15 phút.', 'Chạy 3 đoạn 10 phút ở mức hơi nặng, chỉ nói được vài từ.', 'Chạy nhẹ 3 phút giữa các đoạn, rồi thả lỏng 10 phút.'], d: '3 × 8–12 phút · chạy nhẹ 3 phút', c: 'Có kiểm soát, không dốc hết sức: nếu hơi thở bắt đầu gấp gáp, hãy giảm lại.', p: 'Dễ hơn: 2 × 8 phút. Khó hơn: 2 × 20 phút, hoặc tempo trên dốc dài thoải.' } },
+  { id: 'vo2', sec: 'aero', mus: ['heart'], eq: ['bw'], lv: 3, z: [5], sets: 4, work: 240, rest: 180, mins: 45,
+    en: { n: 'VO2max intervals (4 × 4)', w: 'In a classic trial, 4 × 4 min at 90–95% of max heart rate raised VO2max more than long slow running or threshold running with the same total work. One session a week is enough.', s: ['Warm up for 15 minutes easy, with a few short pick-ups.', 'Run 4 minutes hard, at 90 to 95% of max heart rate.', 'Jog easy for 3 minutes, repeat 4 times, then cool down.'], d: '4 × 4 min hard · 3 min easy jog', c: 'Heart rate lags: it takes 1–2 min to reach Zone 5, so judge the first minute by effort.', p: 'Easier: 4 × 3 min, or start with 2 reps. Harder: 5–6 reps, or run them uphill.' },
+    vi: { n: 'Interval VO2max (4 × 4)', w: 'Trong một nghiên cứu kinh điển, 4 × 4 phút ở 90–95% nhịp tim tối đa nâng VO2max nhiều hơn chạy chậm dài hoặc chạy ngưỡng với cùng tổng khối lượng. Mỗi tuần một buổi là đủ.', s: ['Khởi động nhẹ 15 phút, kèm vài lần tăng tốc ngắn.', 'Chạy mạnh 4 phút, ở 90 đến 95% nhịp tim tối đa.', 'Chạy nhẹ 3 phút, lặp lại 4 lần, rồi thả lỏng.'], d: '4 × 4 phút mạnh · chạy nhẹ 3 phút', c: 'Nhịp tim tăng chậm: cần 1–2 phút để vào Zone 5, nên phút đầu hãy chạy theo cảm giác gắng sức.', p: 'Dễ hơn: 4 × 3 phút, hoặc bắt đầu với 2 hiệp. Khó hơn: 5–6 hiệp, hoặc chạy lên dốc.' } },
+  { id: 'stairs', sec: 'aero', mus: ['heart', 'glute', 'quad'], eq: ['box'], lv: 1, z: [3, 4], sets: 6, work: 180, rest: 90, mins: 30,
+    en: { n: 'Stair or step intervals', w: 'A rainy-day or city option for climbing fitness: continuous stepping raises heart rate quickly while loading the same glutes and quads as hiking uphill.', s: ['Use a staircase, or a sturdy step 20 to 30 centimetres high.', 'Climb at a fast, steady rhythm for 3 minutes, driving through the whole foot.', 'Walk down or rest for 90 seconds, then go again, switching the leading leg on a single step.'], d: '5–8 × 3 min · 90 s easy', c: 'Stay upright with quiet feet, and don’t pull on the rail.', p: 'Easier: 1–2 min reps. Harder: two steps at a time, or a 5 kg pack.' },
+    vi: { n: 'Leo cầu thang / bục theo hiệp', w: 'Lựa chọn cho ngày mưa hoặc ở thành phố để giữ thể lực leo dốc: bước liên tục làm nhịp tim tăng nhanh mà vẫn đặt tải lên cơ mông và tứ đầu như khi leo dốc.', s: ['Dùng cầu thang, hoặc một bục chắc chắn cao 20 đến 30 xăng-ti-mét.', 'Leo đều và nhanh trong 3 phút, đẩy qua cả bàn chân.', 'Đi xuống hoặc nghỉ 90 giây rồi lặp lại; nếu dùng một bục, đổi chân bước lên trước mỗi hiệp.'], d: '5–8 × 3 phút · nghỉ nhẹ 90 giây', c: 'Giữ người thẳng, bước êm, không kéo tay vịn.', p: 'Dễ hơn: hiệp 1–2 phút. Khó hơn: bước hai bậc một lần, hoặc đeo balo 5 kg.' } },
+  { id: 'jumprope', sec: 'aero', mus: ['heart', 'calf'], eq: ['rope'], lv: 1, z: [3, 4], sets: 10, work: 60, rest: 60, mins: 25,
+    en: { n: 'Jump rope intervals', w: 'Compact cardio that also trains springy, quick calves and ankles: the same qualities as pogo hops, at an aerobic dose.', s: ['Hold the handles at hip height with your elbows close to your sides.', 'Turn the rope with your wrists and hop just a few centimetres off the ground.', 'Land softly on the balls of your feet and keep a steady rhythm.'], d: '8–12 × 60 s · 60 s rest', c: 'Small, quiet hops. If your calves burn or form breaks down, rest longer.', p: 'Easier: 30 s on, 30 s off. Harder: 2–3 min rounds, or alternate feet like running.' },
+    vi: { n: 'Nhảy dây theo hiệp', w: 'Bài tim mạch gọn nhẹ, đồng thời luyện bắp chân và cổ chân nhanh, đàn hồi: cùng phẩm chất như bật pogo, nhưng ở liều lượng hiếu khí.', s: ['Cầm tay dây ngang hông, khuỷu tay sát người.', 'Quay dây bằng cổ tay và bật lên khỏi mặt đất chỉ vài phân.', 'Tiếp đất nhẹ bằng phần mũi bàn chân và giữ nhịp đều.'], d: '8–12 × 60 giây · nghỉ 60 giây', c: 'Bật nhỏ và êm. Nếu bắp chân rát hoặc tư thế xấu đi, hãy nghỉ lâu hơn.', p: 'Dễ hơn: 30 giây nhảy, 30 giây nghỉ. Khó hơn: hiệp 2–3 phút, hoặc đổi chân như chạy.' } },
+  { id: 'bike', sec: 'aero', mus: ['heart'], eq: ['cardio'], lv: 1, z: [1, 2], sets: 1, mins: 45,
+    en: { n: 'Easy cycling (cross-training)', w: 'Adds aerobic volume without running impact: useful in heavy training blocks, when coming back from a running injury, or on recovery days.', s: ['Set the saddle so your knee stays slightly bent at the bottom of each pedal stroke.', 'Pedal smoothly at 80 to 90 revolutions per minute in Zone 1 to 2.', 'Keep your upper body relaxed and your breathing calm.'], d: '30–90 min easy · or replace one easy run', c: 'Easy means easy: you should be able to chat for the whole ride.', p: 'Easier: 20–30 min. Harder: longer rides, or seated climbing efforts in Zone 3.' },
+    vi: { n: 'Đạp xe nhẹ (tập bổ trợ)', w: 'Tăng khối lượng hiếu khí mà không có va đập của chạy: hữu ích trong giai đoạn tập nặng, khi trở lại sau chấn thương do chạy, hoặc vào ngày hồi phục.', s: ['Chỉnh yên sao cho gối vẫn hơi gập ở điểm thấp nhất của vòng đạp.', 'Đạp đều ở 80 đến 90 vòng mỗi phút, trong Zone 1 đến 2.', 'Thả lỏng phần thân trên và thở đều, nhẹ nhàng.'], d: '30–90 phút nhẹ · hoặc thay một buổi chạy nhẹ', c: 'Nhẹ là nhẹ: bạn phải trò chuyện được suốt buổi đạp.', p: 'Dễ hơn: 20–30 phút. Khó hơn: đạp lâu hơn, hoặc leo dốc ngồi yên ở Zone 3.' } },
+);
+
 // ---------- Spoken instruction scripts (used for VieNeu audio files and the browser-voice fallback)
 function sayDose(d, l) {
   const to = l === 'vi' ? ' đến ' : ' to ';
@@ -1092,11 +1311,12 @@ const L2 = o => `<span class="en">${o.en}</span><span class="vi">${o.vi}</span>`
 const MUSN = {
   quad: { en: 'Quads', vi: 'Cơ tứ đầu' }, glute: { en: 'Glutes', vi: 'Cơ mông' }, ham: { en: 'Hamstrings', vi: 'Đùi sau' },
   calf: { en: 'Calves', vi: 'Bắp chân' }, abd: { en: 'Hip abductors', vi: 'Cơ dạng hông' }, core: { en: 'Core', vi: 'Cơ lõi' },
-  foot: { en: 'Ankle & shin', vi: 'Cổ chân & ống chân' },
+  foot: { en: 'Ankle & shin', vi: 'Cổ chân & ống chân' }, heart: { en: 'Heart & lungs', vi: 'Tim phổi' },
 };
 const EQN = {
   bw: { en: 'Bodyweight', vi: 'Không dụng cụ' }, db: { en: 'Dumbbell / kettlebell', vi: 'Tạ đơn / tạ ấm' }, band: { en: 'Mini band', vi: 'Dây mini band' },
   box: { en: 'Box / bench / step', vi: 'Bục / ghế / bậc' }, slide: { en: 'Slider / towel', vi: 'Đĩa trượt / khăn' }, anchor: { en: 'Partner / anchor', vi: 'Bạn tập / điểm neo' },
+  hill: { en: 'Hill or treadmill', vi: 'Đồi dốc / máy chạy' }, rope: { en: 'Jump rope', vi: 'Dây nhảy' }, cardio: { en: 'Bike / cardio machine', vi: 'Xe đạp / máy tập' },
 };
 const LVN = { 1: { en: 'Beginner', vi: 'Cơ bản' }, 2: { en: 'Intermediate', vi: 'Trung bình' }, 3: { en: 'Advanced', vi: 'Nâng cao' } };
 const LBL = {
@@ -1106,6 +1326,27 @@ const LBL = {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const both = (o, k) => ({ en: esc(o.en[k]), vi: esc(o.vi[k]) });
+
+// ----- heart-rate zones: %HRmax, or Karvonen (% of heart-rate reserve) when resting HR is known
+const ZN = [
+  { en: 'Recovery', vi: 'Hồi phục', tk: { en: 'Very easy, full conversation', vi: 'Rất nhẹ, nói chuyện thoải mái' }, use: { en: 'Warm-ups, recovery days, easy cycling', vi: 'Khởi động, ngày hồi phục, đạp xe nhẹ' } },
+  { en: 'Aerobic base', vi: 'Nền tảng hiếu khí', tk: { en: 'Easy, you can talk in sentences', vi: 'Nhẹ, vẫn nói được trọn câu' }, use: { en: 'Most running, long runs, hiking', vi: 'Phần lớn buổi chạy, chạy dài, leo dốc' } },
+  { en: 'Tempo', vi: 'Tempo', tk: { en: 'Moderate, short sentences', vi: 'Vừa, chỉ nói được câu ngắn' }, use: { en: 'Steady climbs, stair intervals', vi: 'Leo dốc đều, leo cầu thang theo hiệp' } },
+  { en: 'Threshold', vi: 'Ngưỡng', tk: { en: 'Hard, a few words at a time', vi: 'Nặng, chỉ nói vài từ' }, use: { en: 'Tempo blocks, hill repeats', vi: 'Đoạn tempo, chạy lặp lên dốc' } },
+  { en: 'VO2max', vi: 'VO2max', tk: { en: 'Very hard, no talking', vi: 'Rất nặng, không nói được' }, use: { en: '4 × 4 min intervals, short hills', vi: 'Interval 4 × 4 phút, dốc ngắn' } },
+];
+const ZB = [50, 60, 70, 80, 90, 100];
+let HR = (() => { try { return JSON.parse(localStorage.getItem('tsl-hr')) || {}; } catch (e) { return {}; } })();
+function zoneTable(h) {
+  const age = +h.age || 35, max = +h.max || Math.round(208 - 0.7 * age), rest = +h.rest || 0;
+  const at = pc => Math.round(rest ? rest + (max - rest) * pc / 100 : max * pc / 100);
+  return { max, rest, karvonen: !!rest, z: ZN.map((_, i) => [at(ZB[i]), at(ZB[i + 1]) - (i < 4 ? 1 : 0)]) };
+}
+const hasHR = () => !!(+HR.age || +HR.max);
+const zLabel = zs => {
+  const t = zoneTable(HR), a = zs[0], b = zs[zs.length - 1];
+  return `Z${a}${b !== a ? '–' + b : ''}` + (hasHR() ? ` · ${t.z[a - 1][0]}–${t.z[b - 1][1]} bpm` : '');
+};
 
 // ----- language
 const setLang = l => {
@@ -1125,12 +1366,12 @@ const card = x => {
   return `<article class="card" id="ex-${x.id}" data-id="${x.id}">
     <button type="button" class="stage" aria-pressed="false" aria-label="Play or pause animation: ${esc(x.en.n)}">
       ${svgFrame(ex, prep(ex)._f[1] || ex._f[0])}
-      ${ex.view === 'front' ? `<span class="view">${L2(LBL.front)}</span>` : ''}
+      ${ex.view === 'front' ? `<span class="vlabel">${L2(LBL.front)}</span>` : ''}
       <span class="pp">${pauseIco}</span>
     </button>
     <div class="cbody">
       <div class="ctitle"><h3>${L2(both(x, 'n'))}</h3><button type="button" class="listen" id="say-${x.id}" data-say="${x.id}" aria-pressed="false" aria-label="Listen to instructions">${SPK}<span>${L2({ en: 'Listen', vi: 'Nghe' })}</span></button></div>
-      <div class="tags">${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></div>
+      <div class="tags">${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}" data-z="${x.z.join(',')}">${zLabel(x.z)}</span>` : ''}${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></div>
       <div><span class="lbl">${L2(LBL.how)}</span><ol>${steps}</ol></div>
       <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}</p>
       <button type="button" class="mbtn" id="more-${x.id}" aria-expanded="false" aria-controls="moreb-${x.id}">${L2({ en: 'Why it helps, cues, easier or harder', vi: 'Vì sao cần, lưu ý, dễ hơn / khó hơn' })}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
@@ -1162,6 +1403,8 @@ const chips = (id, key, map) => {
 chips('fm', 'm', MUSN);
 chips('fe', 'e', EQN);
 const countEl = document.getElementById('count');
+const fBtn = document.getElementById('fToggle'), fBox = document.querySelector('.filters');
+fBtn.addEventListener('click', () => { const o = !fBox.classList.contains('open'); fBox.classList.toggle('open', o); fBtn.setAttribute('aria-expanded', String(o)); });
 function apply() {
   let n = 0;
   for (const x of EX) {
@@ -1172,6 +1415,8 @@ function apply() {
   for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.card:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
+  const act = (F.m !== 'all') + (F.e !== 'all');
+  fBtn.innerHTML = L2({ en: 'Filters', vi: 'Bộ lọc' }) + (act ? ` <span class="navcount">${act}</span>` : '');
 }
 apply();
 document.getElementById('library').addEventListener('click', ev => {
@@ -1187,21 +1432,58 @@ for (const p of document.querySelectorAll('.sechead p')) {
   p.addEventListener('click', t); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
 }
 
-// ----- collapsible panels (evidence, plan, sources)
-function setPanel(sec, open) {
-  const t = sec.querySelector('.ptoggle'), body = sec.querySelector('.pbody');
-  sec.classList.toggle('open', open); t.setAttribute('aria-expanded', String(open)); body.inert = !open;
+// ----- views (heart-rate zones, plan, reference) open only when chosen; the main screen is combo + exercises
+const VIEWS = ['zones', 'plan', 'refs'];
+let viewFocus = null;
+function showView(id) {
+  for (const v of VIEWS) {
+    const el = document.getElementById(v), on = v === id;
+    el.classList.toggle('open', on); el.setAttribute('aria-hidden', String(!on)); el.inert = !on;
+  }
+  for (const a of document.querySelectorAll('.links a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id);
+  if (id) { viewFocus = viewFocus || document.activeElement; document.body.style.overflow = 'hidden'; setTimeout(() => { const b = document.querySelector(`#${id} .vback`); b && b.focus(); }, 60); }
+  else if (document.getElementById('player').hidden) { document.body.style.overflow = ''; if (viewFocus && viewFocus.focus) viewFocus.focus(); viewFocus = null; }
 }
-for (const sec of document.querySelectorAll('.panel')) sec.querySelector('.ptoggle').addEventListener('click', () => setPanel(sec, !sec.classList.contains('open')));
-const openPanelFor = hash => {
-  if (!hash || hash.length < 2) return false;
-  const target = document.getElementById(hash.slice(1)), sec = target && target.closest('.panel');
-  if (!sec) return false;
-  setPanel(sec, true); setTimeout(() => target.scrollIntoView({ block: 'start' }), target === sec ? 0 : 450); return true;
-};
-for (const a of document.querySelectorAll('.links a[href^="#"]:not([data-open-combo])')) a.addEventListener('click', ev => { if (openPanelFor(a.getAttribute('href'))) ev.preventDefault(); });
-openPanelFor(location.hash);
-addEventListener('hashchange', () => openPanelFor(location.hash));
+function route() {
+  const h = location.hash.slice(1);
+  const v = h === 'why' || h === 'sources' ? 'refs' : h;
+  closeMenu(true);
+  showView(VIEWS.includes(v) ? v : null);
+  if (h === 'sources') setTimeout(() => document.getElementById('sources').scrollIntoView({ block: 'start' }), 450);
+}
+function closeView() {
+  if (VIEWS.includes(location.hash.slice(1)) || location.hash === '#why' || location.hash === '#sources') history.replaceState(null, '', location.pathname + location.search);
+  showView(null);
+}
+for (const v of VIEWS) document.getElementById(v).inert = true;
+document.addEventListener('click', ev => { if (ev.target.closest('[data-close-view]')) closeView(); });
+addEventListener('hashchange', route);
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.view.open') && document.getElementById('player').hidden) closeView(); });
+
+// ----- mobile menu
+const menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
+menu.inert = true;
+function openMenu() { menu.classList.add('open'); menu.setAttribute('aria-hidden', 'false'); menu.inert = false; menuBtn.setAttribute('aria-expanded', 'true'); setTimeout(() => menu.querySelector('.mclose').focus(), 60); }
+function closeMenu(silent) {
+  if (!menu.classList.contains('open')) return;
+  menu.classList.remove('open'); menu.setAttribute('aria-hidden', 'true'); menu.inert = true; menuBtn.setAttribute('aria-expanded', 'false');
+  if (!silent) menuBtn.focus();
+}
+menuBtn.addEventListener('click', openMenu);
+menu.addEventListener('click', ev => {
+  if (ev.target.closest('[data-close-menu]')) return closeMenu();
+  const a = ev.target.closest('a'); if (a) closeMenu(true);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) closeMenu(); });
+// links to the main screen close any open view first
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-go-main]'); if (!a) return;
+  ev.preventDefault(); closeMenu(true); closeView();
+  const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ block: 'start' });
+});
+
+// ----- section shortcuts
+document.getElementById('secnav').innerHTML = [...document.querySelectorAll('.sec')].map(sec => `<a href="#${sec.id}" data-go-main>${sec.querySelector('h2').innerHTML}</a>`).join('');
 
 // ----- sample sessions
 const SESS = [
@@ -1215,10 +1497,12 @@ const SESS = [
 const byId = Object.fromEntries(EX.map(x => [x.id, x]));
 document.getElementById('sessions').innerHTML = SESS.map(s => `<div class="sess"><h3>${L2({ en: s.en.n, vi: s.vi.n })}</h3><p>${L2({ en: s.en.d, vi: s.vi.d })}</p><ol>${
   s.items.map(([id, r]) => `<li><a href="#ex-${id}" data-go="${id}">${L2(both(byId[id], 'n'))}</a> <span class="r">${typeof r === 'string' ? r : L2(r)}</span></li>`).join('')}</ol><button type="button" class="load" data-load="${SESS.indexOf(s)}">${L2({ en: 'Load as today’s combo', vi: 'Dùng làm combo hôm nay' })}</button></div>`).join('');
-document.getElementById('sessions').addEventListener('click', ev => {
+document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go]'); if (!a) return;
+  ev.preventDefault(); closeView();
   const el = document.getElementById('ex-' + a.dataset.go);
   if (el.hidden) { F.m = F.e = 'all'; for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all')); apply(); }
+  requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
 });
 
@@ -1313,9 +1597,9 @@ document.getElementById('library').addEventListener('click', ev => {
 
 const OPT_DB = new Set(['bulgarian', 'lungedrive', 'hipthrust', 'stepup', 'soleus', 'calfraise', 'rdl', 'altlunge']);
 const needs = x => x.eq.filter(e => e !== 'bw' && !(e === 'db' && OPT_DB.has(x.id)));
-const setsOf = x => { const m = x.en.d.match(/(\d)(?:–\d)?\s*×/); return m ? +m[1] : 3; };
-const restOf = x => x.sec === 'plyo' ? 60 : x.sec === 'core' || x.sec === 'endur' ? 45 : 90;
-const minsOf = x => Math.round((setsOf(x) * (45 + restOf(x))) / 60);
+const setsOf = x => { if (x.sets) return x.sets; const m = x.en.d.match(/(\d)(?:–\d)?\s*×/); return m ? +m[1] : 3; };
+const restOf = x => x.rest || (x.sec === 'plyo' ? 60 : x.sec === 'core' || x.sec === 'endur' ? 45 : 90);
+const minsOf = x => x.mins || Math.round((setsOf(x) * (45 + restOf(x))) / 60);
 const GOALS = {
   downhill: { en: ['Downhill race prep', 'Eccentric quads, ankles, landings'], vi: ['Chuẩn bị xuống dốc', 'Ly tâm tứ đầu, cổ chân, tiếp đất'], list: ['jumpsquat', 'stepdown', 'bulgarian', 'goblet', 'nordic', 'calfraise', 'tibraise', 'balance', 'sideplank'] },
   climb: { en: ['Climbing & vertical', 'Glutes, quads, calves, hiking power'], vi: ['Leo dốc & vertical', 'Mông, tứ đầu, bắp chân, sức đi dốc'], list: ['skater', 'stepup', 'lungedrive', 'hipthrust', 'bulgarian', 'soleus', 'calfraise', 'rdl', 'plank'] },
@@ -1323,12 +1607,13 @@ const GOALS = {
   speed: { en: ['Running economy & speed', 'Plyometrics plus heavy strength'], vi: ['Hiệu quả chạy & tốc độ', 'Plyometric kết hợp tạ nặng'], list: ['pogo', 'skater', 'jumpsquat', 'goblet', 'rdl', 'stepup', 'calfraise', 'soleus'] },
   hams: { en: ['Hamstrings & posterior chain', 'Nordics, hinges, bridges'], vi: ['Đùi sau & chuỗi cơ sau', 'Nordic, gập hông, nâng hông'], list: ['nordic', 'rdl', 'slidercurl', 'hipthrust', 'lungedrive', 'birddog', 'deadbug'] },
   endurance: { en: ['Muscular endurance circuit', 'Long-race legs: lunges, holds, carries'], vi: ['Circuit sức bền cơ', 'Chân cho đường dài: lunge, giữ tĩnh, mang tạ'], keep: 1, fmt: 'circuit', list: ['altlunge', 'wallsit', 'stepup', 'climber', 'bridgemarch', 'calfraise', 'carry', 'sideplank', 'plank'] },
+  aerobic: { en: ['Aerobic & heart rate', 'Intervals, hills, Zone 2'], vi: ['Tim mạch & nhịp tim', 'Interval, leo dốc, Zone 2'], keep: 1, byTime: 1, list: ['vo2', 'hillrepeats', 'tempo', 'powerhike', 'stairs', 'jumprope', 'zone2', 'bike'] },
   full: { en: ['Full trail strength', 'A bit of everything'], vi: ['Sức mạnh trail toàn diện', 'Mỗi thứ một ít'], list: ['pogo', 'goblet', 'stepup', 'rdl', 'nordic', 'calfraise', 'bandwalk', 'sideplank', 'deadbug'] },
 };
-const TIMES = [[15, 4], [30, 6], [45, 8]];
-const GEN = Object.assign({ goal: 'full', time: 30, eq: ['box', 'slide'] }, store.get('tsl-gen', {}));
+const TIMES = [[15, 4], [30, 6], [45, 8], [60, 10]];
+const GEN = Object.assign({ goal: 'full', time: 30, eq: ['box', 'slide', 'hill'] }, store.get('tsl-gen', {}));
 let combo = store.get('tsl-combo', []).filter(id => byId[id]);
-const SECORDER = ['plyo', 'down', 'up', 'post', 'hip', 'ankle', 'endur', 'core'];
+const SECORDER = ['plyo', 'aero', 'down', 'up', 'post', 'hip', 'ankle', 'endur', 'core'];
 const FMT = Object.assign({ mode: 'sets', rounds: 3 }, store.get('tsl-fmt', {}));
 const roundDose = (x, l) => {
   const parts = x[l].d.split('·').map(t => t.trim()).filter(t => !/rest|nghỉ/i.test(t));
@@ -1352,15 +1637,29 @@ function generate() {
   const n = TIMES.find(t => t[0] === GEN.time)[1];
   const ok = x => needs(x).every(e => GEN.eq.includes(e));
   const g = GOALS[GEN.goal];
+  if (g.byTime) {
+    // aerobic sessions are long: fill the time you have, hardest available session first
+    const avail = g.list.filter(id => ok(byId[id]));
+    let left = GEN.time + 5; const pk = [];
+    for (const id of avail) { const m = minsOf(byId[id]); if (m <= left) { pk.push(id); left -= m; } if (pk.length >= 2) break; }
+    if (!pk.length && avail.length) pk.push(avail.reduce((a, b) => minsOf(byId[a]) <= minsOf(byId[b]) ? a : b));
+    combo = pk; FMT.mode = 'sets'; store.set('tsl-fmt', FMT); saveCombo(); return;
+  }
   let pick = g.list.filter(id => ok(byId[id])).slice(0, n);
   // top up from the same sections, then anything that fits
   const secs = new Set(g.list.map(id => byId[id].sec));
-  for (const x of [...EX.filter(x => secs.has(x.sec)), ...EX]) { if (pick.length >= n) break; if (ok(x) && !pick.includes(x.id)) pick.push(x.id); }
+  for (const x of [...EX.filter(x => secs.has(x.sec)), ...EX.filter(x => x.sec !== 'aero')]) { if (pick.length >= n) break; if (ok(x) && !pick.includes(x.id)) pick.push(x.id); }
   combo = g.keep ? pick : pick.sort((a, b) => SECORDER.indexOf(byId[a].sec) - SECORDER.indexOf(byId[b].sec));
   FMT.mode = g.fmt || 'sets'; store.set('tsl-fmt', FMT);
   saveCombo();
 }
-document.getElementById('genBtn').addEventListener('click', () => { generate(); document.querySelector('.dpanel').scrollTo({ top: 0, behavior: 'smooth' }); });
+const gToggle = document.getElementById('gToggle'), gWrap = document.getElementById('gWrap');
+function setGen(open) { gToggle.setAttribute('aria-expanded', String(open)); gWrap.classList.toggle('open', open); gWrap.inert = !open; }
+gToggle.addEventListener('click', () => setGen(gToggle.getAttribute('aria-expanded') !== 'true'));
+document.getElementById('genBtn').addEventListener('click', () => {
+  generate(); setGen(false);
+  const c = document.getElementById('combo'); c.scrollTo({ top: 0, behavior: 'smooth' }); c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
 const ico = { up: '<svg viewBox="0 0 14 14"><path d="M7 3 2 8.5h10z" fill="currentColor"/></svg>', down: '<svg viewBox="0 0 14 14"><path d="M7 11 2 5.5h10z" fill="currentColor"/></svg>', x: '<svg viewBox="0 0 14 14"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg>' };
 const thumbs = {};
 const thumb = id => thumbs[id] || (thumbs[id] = svgFrame(POSES[id], prep(POSES[id])._f[1] || POSES[id]._f[0]));
@@ -1382,17 +1681,17 @@ document.getElementById('fmt').addEventListener('click', ev => {
 function saveCombo() { store.set('tsl-combo', combo); renderCombo(); }
 function renderCombo() {
   const list = document.getElementById('clist');
-  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${L2(doseNow(x))}</small></div>
+  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : ''}${L2(doseNow(x))}</small></div>
     <div class="ibtn"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>${ico.up}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i < combo.length - 1 ? '' : 'disabled'}>${ico.down}</button><button type="button" data-rm="${i}" aria-label="Remove">${ico.x}</button></div></li>`; }).join('');
   const has = combo.length > 0;
   renderFmt(); document.getElementById('fmt').hidden = !has;
   document.getElementById('cempty').hidden = has;
-  for (const id of ['startBtn', 'copyBtn', 'clearBtn']) document.getElementById(id).hidden = !has;
+  for (const id of ['startBtn', 'copyBtn', 'clearBtn', 'addMore', 'cnote']) document.getElementById(id).hidden = !has;
   const circ = FMT.mode === 'circuit';
   const meta = has ? { en: `${combo.length} exercises${circ ? ` × ${FMT.rounds} rounds` : ''} · about ${totalMin()} min`, vi: `${combo.length} bài${circ ? ` × ${FMT.rounds} vòng` : ''} · khoảng ${totalMin()} phút` } : { en: '', vi: '' };
   document.getElementById('cmeta').innerHTML = L2(meta);
   document.getElementById('fbarTxt').innerHTML = L2({ en: `Combo · ${meta.en}`, vi: `Combo · ${meta.vi}` });
-  const nc = document.getElementById('navCount'); nc.hidden = !has; nc.textContent = combo.length;
+  for (const nc of document.querySelectorAll('[data-navcount]')) { nc.hidden = !has; nc.textContent = combo.length; }
   for (const b of document.querySelectorAll('[data-add]')) b.setAttribute('aria-pressed', String(combo.includes(b.dataset.add)));
   fbarUpdate();
 }
@@ -1409,7 +1708,7 @@ document.getElementById('library').addEventListener('click', ev => {
   saveCombo();
 });
 document.getElementById('clearBtn').addEventListener('click', () => { combo = []; saveCombo(); });
-document.getElementById('addMore').addEventListener('click', () => { closeCombo(); document.getElementById('library').scrollIntoView(); });
+document.getElementById('addMore').addEventListener('click', () => document.getElementById('library').scrollIntoView());
 document.getElementById('copyBtn').addEventListener('click', async ev => {
   const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
   const head = (l === 'vi' ? 'Combo hôm nay' : 'Today’s combo') + (FMT.mode === 'circuit' ? (l === 'vi' ? ` — circuit ${FMT.rounds} vòng` : ` — circuit, ${FMT.rounds} rounds`) : '');
@@ -1420,26 +1719,12 @@ document.getElementById('copyBtn').addEventListener('click', async ev => {
   setTimeout(() => { b.innerHTML = old; }, 1600);
 });
 // floating bar: visible when there is a combo and the combo panel is off screen
-const fbar = document.getElementById('fbar'), drawer = document.getElementById('combo');
-let lastFocus = null;
-function openCombo() {
-  lastFocus = document.activeElement; drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden'; fbarUpdate(); setTimeout(() => document.getElementById('comboClose').focus(), 60);
-}
-function closeCombo() {
-  if (!drawer.classList.contains('open')) return;
-  drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
-  if (document.getElementById('player').hidden) document.body.style.overflow = '';
-  fbarUpdate(); if (lastFocus && lastFocus.focus) lastFocus.focus();
-}
-document.addEventListener('click', ev => {
-  if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); }
-  else if (ev.target.closest('[data-close-combo]')) closeCombo();
-});
-document.getElementById('comboClose').addEventListener('click', closeCombo);
-addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open') && document.getElementById('player').hidden) closeCombo(); });
-if (location.hash === '#combo') openCombo();
-function fbarUpdate() { fbar.hidden = !combo.length || drawer.classList.contains('open') || !document.getElementById('player').hidden; document.body.classList.toggle('has-fbar', !fbar.hidden); }
+const fbar = document.getElementById('fbar'), comboEl = document.getElementById('combo');
+let comboSeen = true;
+new IntersectionObserver(es => { comboSeen = es[0].isIntersecting; fbarUpdate(); }).observe(document.getElementById('clist'));
+function openCombo() { closeMenu(true); closeView(); comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
+document.addEventListener('click', ev => { if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); } });
+function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
 
 // ----- workout player: a plan of steps (straight sets, or rounds of a circuit)
 const P = { j: 0, plan: [], rest: 0, timer: null, t: 0, restLen: store.get('tsl-rest', 0), heard: new Set() };
@@ -1467,7 +1752,6 @@ function restAfter(j) {
 function sayIfNew() { const st = cur(); if (VO.on && st && !P.heard.has(st.id)) { P.heard.add(st.id); say([st.id]); } }
 function openPlayer() {
   if (!combo.length) return;
-  drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
   P.plan = buildPlan(); P.j = 0; P.heard = new Set(); stopRest();
   pl.hidden = false; document.body.style.overflow = 'hidden'; fbarUpdate();
   $id('pmain').hidden = false; $id('pdone').hidden = true; $id('pfoot').hidden = false;
@@ -1481,13 +1765,15 @@ function showEx() {
     : L2({ en: `Exercise ${st.i + 1} of ${combo.length}`, vi: `Bài ${st.i + 1} / ${combo.length}` });
   $id('pprog').style.width = (100 * P.j / P.plan.length) + '%';
   $id('pname').innerHTML = L2(both(x, 'n'));
-  $id('pdose').innerHTML = L2(doseNow(x));
+  $id('pdose').innerHTML = (x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : '') + L2(doseNow(x));
   $id('pcue').innerHTML = L2(both(x, 'c'));
   $id('psteps').innerHTML = x.en.s.map((t, k) => `<li>${L2({ en: esc(t), vi: esc(x.vi.s[k]) })}</li>`).join('');
   $id('psets').setAttribute('aria-label', circ ? 'Rounds' : 'Sets');
   $id('psets').innerHTML = Array.from({ length: st.n }, (_, k) => `<i class="${k < st.k - 1 ? 'done' : ''}">${k + 1}</i>`).join('');
   $id('pset').innerHTML = circ
     ? L2({ en: P.j < P.plan.length - 1 ? 'Done, next' : 'Finish', vi: P.j < P.plan.length - 1 ? 'Xong, bài tiếp' : 'Hoàn thành' })
+    : x.work ? L2({ en: `Start rep ${st.k} · ${mmss(x.work)}`, vi: `Bắt đầu hiệp ${st.k} · ${mmss(x.work)}` })
+    : st.n === 1 ? L2({ en: 'Done', vi: 'Hoàn thành' })
     : L2({ en: `Set ${st.k} done`, vi: `Xong hiệp ${st.k}` });
   $id('pprev').disabled = P.j === 0;
   const ex = POSES[x.id];
@@ -1500,16 +1786,32 @@ function jumpTo(j) { stopRest(); if (j >= P.plan.length) return finish(); if (j 
 // prev/next move by exercise block (all sets of one exercise), or by step in a circuit
 function blockStart(j) { if (FMT.mode !== 'sets') return Math.max(0, j); while (j > 0 && P.plan[j - 1].id === P.plan[j].id) j--; return j; }
 function nextBlock() { let j = P.j; const id = cur().id; if (FMT.mode === 'sets') while (j < P.plan.length && P.plan[j].id === id) j++; else j++; return j; }
-function stopRest() { clearInterval(P.timer); P.timer = null; $id('ptimer').hidden = true; }
+const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+function stopRest() { clearInterval(P.timer); P.timer = null; P.working = false; $id('ptimer').hidden = true; $id('ptimer').classList.remove('work'); $id('ptimer').querySelector('span').innerHTML = L2({ en: 'Rest', vi: 'Nghỉ' }); }
+function startWork(sec) {
+  stopRest(); P.rest = sec; P.working = true;
+  const tm = $id('ptimer'); tm.classList.add('work'); tm.querySelector('span').innerHTML = L2({ en: 'Go', vi: 'Tập' });
+  $id('ptime').textContent = mmss(sec); $id('pnext').innerHTML = L2({ en: 'Tap to finish early', vi: 'Chạm để kết thúc sớm' }); tm.hidden = false;
+  $id('pset').innerHTML = L2({ en: 'Finish rep early', vi: 'Kết thúc hiệp sớm' });
+  P.timer = setInterval(() => {
+    P.rest--; $id('ptime').textContent = mmss(Math.max(0, P.rest));
+    if (P.rest <= 0) { stopRest(); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {} doneSet(); }
+  }, 1000);
+}
 function startRest(sec, nextLabel) {
   stopRest(); P.rest = sec;
-  $id('ptime').textContent = sec; $id('pnext').innerHTML = nextLabel; $id('ptimer').hidden = false;
+  $id('ptime').textContent = sec >= 100 ? mmss(sec) : sec; $id('pnext').innerHTML = nextLabel; $id('ptimer').hidden = false;
   P.timer = setInterval(() => {
-    P.rest--; $id('ptime').textContent = Math.max(0, P.rest);
+    P.rest--; $id('ptime').textContent = sec >= 100 ? mmss(Math.max(0, P.rest)) : Math.max(0, P.rest);
     if (P.rest <= 0) { stopRest(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
   }, 1000);
 }
 $id('pset').addEventListener('click', () => {
+  const x = byId[cur().id];
+  if (x.work && !P.working && FMT.mode === 'sets') return startWork(x.work);
+  doneSet();
+});
+function doneSet() {
   const j = P.j, a = P.plan[j], b = P.plan[j + 1];
   if (!b) return finish();
   const sec = restAfter(j);
@@ -1521,8 +1823,8 @@ $id('pset').addEventListener('click', () => {
       ? L2({ en: `Round ${b.k} next: ${esc(nx.en.n)}`, vi: `Tiếp vòng ${b.k}: ${esc(nx.vi.n)}` })
       : L2({ en: 'Next: ' + esc(nx.en.n), vi: 'Tiếp theo: ' + esc(nx.vi.n) });
   startRest(sec, label); sayIfNew();
-});
-$id('ptimer').addEventListener('click', stopRest);
+}
+$id('ptimer').addEventListener('click', () => { if (P.working) { stopRest(); doneSet(); } else stopRest(); });
 $id('pprev').addEventListener('click', () => { if (P.j === 0) return; const s0 = blockStart(P.j); jumpTo(s0 < P.j ? s0 : blockStart(P.j - 1)); if (VO.on) say([cur().id]); });
 $id('pnextBtn').addEventListener('click', () => jumpTo(nextBlock()));
 const vbtn = $id('pvoiceBtn');
@@ -1541,8 +1843,40 @@ document.getElementById('sessions').addEventListener('click', ev => {
   const b = ev.target.closest('[data-load]'); if (!b) return;
   const ss = SESS[+b.dataset.load];
   combo = ss.items.map(([id]) => id); FMT.mode = ss.fmt || 'sets'; if (ss.fmt) FMT.rounds = 3; store.set('tsl-fmt', FMT);
-  saveCombo(); openCombo();
+  saveCombo(); closeView(); openCombo();
 });
+
+// ----- heart-rate zones view
+const zIn = { age: document.getElementById('hrAge'), rest: document.getElementById('hrRest'), max: document.getElementById('hrMax') };
+for (const k in zIn) if (HR[k]) zIn[k].value = HR[k];
+function renderZones() {
+  const t = zoneTable(HR), own = hasHR();
+  document.getElementById('zmethod').innerHTML = own
+    ? L2(t.karvonen
+      ? { en: `Using max ${t.max} bpm and resting ${t.rest} bpm (heart-rate reserve method).`, vi: `Dùng nhịp tối đa ${t.max} và nhịp nghỉ ${t.rest} (phương pháp nhịp tim dự trữ).` }
+      : { en: `Using max ${t.max} bpm${HR.max ? '' : ' estimated as 208 − 0.7 × age'}. Add your resting heart rate for more personal zones.`, vi: `Dùng nhịp tối đa ${t.max}${HR.max ? '' : ' ước tính bằng 208 − 0,7 × tuổi'}. Thêm nhịp tim nghỉ để vùng sát với bạn hơn.` })
+    : L2({ en: 'Example for a 35-year-old. Enter your age to see your own zones.', vi: 'Ví dụ cho người 35 tuổi. Nhập tuổi của bạn để xem vùng của riêng bạn.' });
+  document.getElementById('zlist').innerHTML = ZN.map((z, i) => `<div class="zrow"><span class="zn z${i + 1}">Z${i + 1}</span><b>${L2({ en: z.en, vi: z.vi })}</b><span class="bpm">${t.z[i][0]}–${t.z[i][1]}<small>bpm · ${ZB[i]}–${ZB[i + 1]}%</small></span><p>${L2(z.tk)} · ${L2(z.use)}</p><span class="zbar z${i + 1}" style="width:${40 + i * 15}%"></span></div>`).join('');
+  for (const tg of document.querySelectorAll('.ztag[data-z]')) tg.textContent = zLabel(tg.dataset.z.split(',').map(Number));
+}
+document.getElementById('zform').addEventListener('input', () => {
+  for (const k in zIn) { const v = +zIn[k].value; HR[k] = v > 0 ? v : ''; }
+  try { localStorage.setItem('tsl-hr', JSON.stringify(HR)); } catch (e) {}
+  renderZones(); renderCombo();
+});
+document.getElementById('zform').addEventListener('submit', e => e.preventDefault());
+renderZones();
+const WEEK = [
+  { k: 'low', en: ['Mon', 'Rest or mobility'], vi: ['Thứ 2', 'Nghỉ hoặc giãn cơ'] },
+  { k: 'high', en: ['Tue', 'Hill repeats or 4 × 4'], vi: ['Thứ 3', 'Chạy lặp lên dốc hoặc 4 × 4'], go: 'hillrepeats', also: ['Strength B', 'Sức mạnh B'] },
+  { k: 'low', en: ['Wed', 'Zone 2 run, 45–60 min'], vi: ['Thứ 4', 'Chạy Zone 2, 45–60 phút'], go: 'zone2' },
+  { k: 'str', en: ['Thu', 'Zone 2 run + Strength A'], vi: ['Thứ 5', 'Chạy Zone 2 + Sức mạnh A'], go: 'zone2' },
+  { k: 'low', en: ['Fri', 'Rest or easy bike'], vi: ['Thứ 6', 'Nghỉ hoặc đạp xe nhẹ'], go: 'bike' },
+  { k: 'low', en: ['Sat', 'Long trail run'], vi: ['Thứ 7', 'Chạy dài trên trail'], go: 'longrun' },
+  { k: 'low', en: ['Sun', 'Recovery run, Zone 1–2'], vi: ['Chủ nhật', 'Chạy hồi phục, Zone 1–2'], go: 'zone2' },
+];
+document.getElementById('week').innerHTML = WEEK.map(d => `<div class="day ${d.k}"><b>${L2({ en: d.en[0], vi: d.vi[0] })}</b><p>${d.go ? `<a href="#ex-${d.go}" data-go="${d.go}">${L2({ en: d.en[1], vi: d.vi[1] })}</a>` : L2({ en: d.en[1], vi: d.vi[1] })}${d.also ? `<br>+ ${L2({ en: d.also[0], vi: d.also[1] })}` : ''}</p></div>`).join('');
+route();
 
 // ----- Markdown export: every exercise, in the current language
 addEventListener('claude:export', e => {

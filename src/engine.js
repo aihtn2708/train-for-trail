@@ -28,8 +28,8 @@ function solve(p, view) {
   let P, N;
   if (p.N) { N = p.N; P = add(N, td, -SEG.torso); } else { P = p.P; N = add(P, td, SEG.torso); }
   const hd = p.ha != null ? p.ha : ta + (p.nk || 0);
-  const J = { P, N, head: add(N, dir(hd), SEG.neck + SEG.head), _td: td };
   const perp = dir(ta + 90);
+  const J = { P, N, head: add(N, dir(hd), SEG.neck + SEG.head), _td: td, _pp: perp };
   const hw = front ? 9 : 0, sw = front ? 14 : 0;
   for (const s of ['L', 'R']) {
     const sg = s === 'L' ? 1 : -1;
@@ -94,7 +94,7 @@ const MUS = {
   back: () => [['P', 'N', -1, .05, .75]],
 };
 
-function shapes(J, ex) {
+function shapes(J, ex, pose) {
   const leg = s => `M${pt(J['hip' + s])}L${pt(J['knee' + s])}L${pt(J['ankle' + s])}M${pt(J['heel' + s])}L${pt(J['toe' + s])}`;
   const arm = s => `M${pt(J['sho' + s])}L${pt(J['elb' + s])}L${pt(J['hand' + s])}`;
   const torso = ex.view === 'front'
@@ -114,6 +114,16 @@ function shapes(J, ex) {
     if (d.kb) { const a = J.handL, b = J.handR; dyn.push(['kb', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 7]]); }
     if (d.band) dyn.push(['band', `M${pt(J[d.band[0]])}L${pt(J[d.band[1]])}`]);
     if (d.disc) dyn.push(['disc', J[d.disc]]);
+    if (d.pole) { const h = J[d.pole]; dyn.push(['pole', `M${pt(h)}L${pt([h[0] + (d.ahead || 16), G])}`]); }
+    if (d.pack) { const a = add(add(J.P, J._td, 24), J._pp, 7), b = add(add(J.P, J._td, 44), J._pp, 7); dyn.push(['pack', `M${pt(a)}L${pt(b)}`]); }
+    if (d.rope) {
+      // rope swings round the body: control point below the feet at rp=0, over the head at rp=180
+      const h = J.handR, r = rad((pose && pose.rp) || 0);
+      const tip = [h[0] + Math.sin(r) * 50, h[1] + Math.cos(r) * 70 - (1 - Math.cos(r)) / 2 * 52];
+      const m = [(h[0] + tip[0]) / 2, (h[1] + tip[1]) / 2], dx = tip[0] - h[0], dy = tip[1] - h[1], L = Math.hypot(dx, dy) || 1;
+      const n = [-dy / L * 16, dx / L * 16];
+      dyn.push(['rope', `M${pt(h)}Q${pt([m[0] + n[0], m[1] + n[1]])} ${pt(tip)}Q${pt([m[0] - n[0], m[1] - n[1]])} ${pt(h)}`]);
+    }
   }
   return { farArm: arm('L'), farLeg: leg('L'), torso, nearLeg: leg('R'), nearArm: arm('R'), head: J.head, mus, dyn };
 }
