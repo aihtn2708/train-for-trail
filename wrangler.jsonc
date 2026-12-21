@@ -1,0 +1,9 @@
+{
+	// Cloudflare Worker that serves the static site in ./public
+	// The name must match the Worker in the Cloudflare dashboard.
+	"name": "train-for-trail",
+	"compatibility_date": "2026-12-17",
+	"assets": {
+		"directory": "./public"
+	}
+}

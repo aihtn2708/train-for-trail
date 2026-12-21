@@ -41,3 +41,10 @@ Defaults: Vietnamese voice Mỹ Duyên, English voice Adam (slowed to 0.88× wit
 ---
 
 Nội dung mang tính giáo dục, không phải lời khuyên y tế.
+
+## Deploy (Cloudflare Workers, from GitHub)
+
+`wrangler.jsonc` points the `train-for-trail` Worker at `./public`.
+In the Cloudflare dashboard: Workers & Pages → train-for-trail → Settings → Build → Connect → GitHub → `aihtn2708/train-for-trail`, branch `main`, build command empty, deploy command `npx wrangler deploy`. Every push to `main` then redeploys.
+
+After editing `src/`, run `python3 build.py`, then commit and push.
