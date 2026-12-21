@@ -2,11 +2,17 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Train for Trail</title>
-<meta name="claude:search" content="Train for Trail is a bilingual Vietnamese and English website of supplementary strength exercises for trail runners. It opens straight onto a library of animated stick-figure demos with voice guidance, grouped by purpose with muscle and equipment filters. A slide-in combo builder makes goal-based or hand-picked workouts with a set and circuit timer; research, a season plan and sources open on demand. Like an illustrated exercise library or training app on a mountain-themed page.">
+<meta name="claude:search" content="Train for Trail is a bilingual Vietnamese and English training app for trail runners: strength, endurance, plyometric and heart-rate workouts with animated stick-figure demos and voice guidance. Phones get a bottom tab bar, a compact exercise list and a slide-up detail sheet; desktops show combo, list and the selected exercise side by side. It includes a combo builder with set, circuit and interval timers, a heart-rate zone calculator and a training plan, like a fitness or workout-planner app.">
 <script>try{var l=localStorage.getItem('tsl-lang')||((navigator.language||'').slice(0,2)==='vi'?'vi':'en');document.documentElement.dataset.lang=l;document.documentElement.lang=l}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 22%22%3E%3Cpath d=%22M1 21 11 5l5 8 4-5 9 13Z%22 fill=%22%23ff5a36%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#123a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Train for Trail">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -231,6 +237,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage[aria-pressed=true] .pp .play{display:block}
 .vlabel{position:absolute;left:10px;top:10px;font-size:13px;background:var(--card);border-radius:999px;padding:2px 10px;color:var(--mute)}
 .ground{stroke:var(--line);stroke-width:2}
+.slope{fill:light-dark(#ddd0b3,#22322a)}
 .prop{fill:light-dark(#cdb892,#3b4c41)}.pad{fill:var(--mute)}.wall{stroke:var(--mute);stroke-width:4;stroke-linecap:round}
 .far{fill:none;stroke:var(--fig2);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .body{fill:none;stroke:var(--fig);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
@@ -313,7 +320,13 @@ body.has-fbar{padding-bottom:84px}
 .pfoot{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:10px max(16px,4vw) max(10px,env(safe-area-inset-bottom,0px))}
 .pfoot .pctl{max-width:1100px;margin:0 auto}
 @media(max-width:760px){.pstage{width:min(100%,calc(34vh * 260 / 216));margin:0 auto}.pinfo h2{font-size:28px}}
-@media(max-height:500px) and (orientation:landscape){.pmain{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:start}.pstage{width:100%;max-height:none}.pfoot{padding-block:6px}}
+@media(max-height:500px) and (orientation:landscape){
+  .ptop{padding-block:4px;padding-top:max(4px,env(safe-area-inset-top,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+  .pmain{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:10px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));gap:20px;max-width:none}
+  .pstage{position:sticky;top:0;height:calc(100dvh - 140px);width:auto;max-width:48vw;margin:0}
+  .pinfo h2{font-size:26px}
+  .pfoot{padding-block:6px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+}
 .pstage svg{width:100%;height:100%;display:block}
 .ptimer{position:absolute;inset:0;display:grid;place-items:center;background:#123a2ce6;color:#f3eedf;text-align:center}
 .ptimer[hidden]{display:none}
@@ -374,35 +387,175 @@ body.has-fbar{padding-bottom:84px}
 .fmt .opt{min-height:38px;padding:0 12px;font-size:14px}
 .fmt .sep{width:100%;height:0}
 </style>
+<style>
+/* compact exercise rows */
+.libhead{align-items:center}
+.search{display:flex;align-items:center;gap:8px;flex:1 1 220px;max-width:380px;min-height:46px;padding:0 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);color:var(--mute)}
+.search:focus-within{border-color:var(--moss)}
+.search svg{width:16px;height:16px;flex:none}
+.search input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);min-height:42px;outline:none;min-width:0}
+.search kbd{font:600 13px/1 "Be Vietnam Pro",sans-serif;padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+@media(max-width:899px){.search kbd{display:none}.libhead .search{max-width:none;flex-basis:100%}}
+.rows{display:grid;gap:8px}
+.row{display:flex;align-items:stretch;background:var(--card);border-radius:14px;box-shadow:0 1px 0 var(--line);overflow:hidden;scroll-margin:90px 0 90px}
+.row.sel{box-shadow:inset 0 0 0 2.5px var(--blaze)}
+.row.flash{box-shadow:inset 0 0 0 3px var(--blaze)}
+.rmain{flex:1;display:flex;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:8px 8px 8px 8px;min-height:78px;color:inherit;min-width:0;cursor:pointer}
+.rth{flex:none;width:80px;height:66px;border-radius:10px;background:var(--stage);overflow:hidden}
+.rth svg{display:block;width:100%;height:100%}
+.rtx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rtx b{font-size:16px;line-height:1.25;font-weight:600}
+.rmeta{display:flex;flex-wrap:wrap;gap:4px}
+.rmeta .tag,.rmeta .ztag{font-size:13px;padding:1px 8px}
+.rtx small{color:var(--mute);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radd{flex:none;width:54px;border:0;border-left:1px solid var(--line);background:none;color:var(--moss);display:grid;place-items:center}
+.radd svg{width:19px;height:19px}
+.radd .on,.radd[aria-pressed=true] .off{display:none}
+.radd[aria-pressed=true]{background:var(--moss);color:var(--card)}
+.radd[aria-pressed=true] .on{display:block}
+@media(min-width:900px) and (max-width:1199px){.rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}
+/* exercise detail: right column on wide screens, side sheet on tablets, bottom sheet on phones */
+.detail{position:fixed;inset:0;z-index:45;visibility:hidden;pointer-events:none;overflow:hidden}
+.detail.open{visibility:visible;pointer-events:auto}
+.dback{position:absolute;inset:0;background:#06140ecc;opacity:0;transition:opacity .3s}
+.detail.open .dback{opacity:1}
+.dsheet{position:absolute;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 -20px 50px -20px #000a;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:899px){.dsheet{left:0;right:0;bottom:0;top:max(4vh,env(safe-area-inset-top,0px));border-radius:22px 22px 0 0;transform:translateY(102%)}}
+@media(min-width:900px) and (max-width:1199px){.dsheet{top:0;right:0;bottom:0;width:min(560px,94vw);transform:translateX(102%)}}
+.detail.open .dsheet{transform:none}
+.dsheet.drag{transition:none}
+.dbar{flex:none;display:flex;align-items:center;gap:6px;padding:10px 12px 6px;position:relative;touch-action:none}
+.dhandle{position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}
+.dclose,.dnav{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
+.dclose svg,.dnav svg{width:18px;height:18px}
+.dnav:disabled{opacity:.35}
+.dpos{flex:1;text-align:center;font-size:14px;color:var(--mute);font-weight:600}
+@media(min-width:900px) and (max-width:1199px){.dclose svg{transform:rotate(-90deg)}}
+.dscroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 20px}
+.dstage{position:relative;display:block;width:100%;border:0;padding:0;background:var(--stage);border-radius:18px;aspect-ratio:260/216;max-height:44vh;margin:0 auto;cursor:pointer;touch-action:pan-y}
+@media(max-width:899px){.dstage{width:min(100%,calc(36vh * 260 / 216))}}
+.dstage svg{display:block;width:100%;height:100%}
+.dstage .pp{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 4px #0003}
+.dstage .pp svg{width:16px;height:16px}
+.dstage .pp .play,.dstage[aria-pressed=true] .pp .pause{display:none}
+.dstage[aria-pressed=true] .pp .play{display:block}
+.dinfo{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.dinfo h2{font-size:clamp(28px,3vw,36px)}
+.dinfo .dtitle{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dinfo p,.dinfo ol{margin:0;font-size:15.5px}
+.dinfo ol{padding-left:1.25em}.dinfo ol li+li{margin-top:4px}
+.dinfo .lbl{font-weight:700;font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.dhint{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
+.dfoot{flex:none;padding:10px 18px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.dfoot .add{width:100%;margin:0;min-height:50px;font-size:16px}
+/* wide screens: combo | list | detail side by side, each column scrolls on its own */
+@media(min-width:1200px){
+  .app{grid-template-columns:minmax(300px,350px) minmax(340px,1fr) minmax(420px,1.12fr);grid-template-rows:minmax(0,1fr);height:calc(100vh - 58px);height:calc(100dvh - 58px);padding-top:16px;padding-bottom:16px;overflow:hidden}
+  .combo{position:static;top:auto;height:100%;max-height:none}
+  #library{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+  #library .filters{position:sticky;top:0;background:var(--bg);z-index:5}
+  .detail{position:static;visibility:visible;pointer-events:auto;height:100%;overflow:visible;z-index:auto}
+  .dsheet{position:static;height:100%;transform:none;border-radius:22px;background:var(--card);box-shadow:0 1px 0 var(--line),0 10px 30px -24px #0008}
+  .dback,.dhandle,.dclose{display:none}
+  .dfoot{background:var(--card);border-radius:0 0 22px 22px}
+  body{overflow:hidden}
+}
+.lfoot{margin-top:28px;border-radius:16px}
+@media(min-width:900px){#library .filters{background:var(--bg)}}
+/* list column: quiet background, compact section heads */
+#library{background:none}
+.filters{background:var(--bg)}
+.sec{padding-top:26px}
+.sechead{grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:12px}
+.sechead h2{font-size:clamp(24px,2.2vw,30px)}
+.sechead p{font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.sechead p.open{display:block}
+.rmeta{flex-wrap:nowrap;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.rmeta>*{flex:none}
+@media(max-width:899px){
+  .libhead .h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .appbar .lang{margin-left:auto}
+  .detail{z-index:60}
+  .rth{width:72px;height:60px}
+  .rmain{min-height:76px;gap:10px}
+}
+@media(min-width:900px) and (max-width:1199px){.dhandle{display:none}}
+@media(max-width:899px){
+  .libhead{flex-wrap:nowrap;gap:8px}
+  .libhead .search{flex:1 1 auto}
+  .libhead .ftoggle{flex:none;min-height:46px}
+  .filters{margin-top:0!important;padding-block:2px 8px}
+  #library{padding-top:10px!important}
+  .filters:not(.open) .tools{display:none}
+  .sec{padding-top:18px}
+  .sechead{margin-bottom:10px}
+}
+.lang button{min-height:44px}
+.navcount{font-size:13px!important}
+button.switch{width:62px;height:44px;background:none!important}
+.switch::before{content:"";position:absolute;left:4px;top:6px;width:54px;height:32px;border-radius:16px;background:var(--line);transition:background .2s}
+.switch[aria-checked=true]::before{background:var(--moss)}
+.switch i{top:9px;left:7px}
+@media(max-width:899px) and (max-height:500px) and (orientation:landscape){
+  .dsheet{top:6px;left:max(0px,env(safe-area-inset-left,0px));right:max(0px,env(safe-area-inset-right,0px))}
+  .dbar{padding-block:4px}.dhandle{display:none}
+  .dscroll{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-items:start}
+  .dstage{grid-row:1;grid-column:1;position:sticky;top:0;height:calc(100dvh - 150px);width:auto;max-height:none;margin:0}
+  .dhint{grid-row:2;grid-column:1;align-self:start}
+  .dinfo{grid-row:1/span 2;grid-column:2;margin-top:0}
+  .dinfo h2{font-size:26px}
+  .dfoot{padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}
+  .dfoot .add{min-height:46px}
+}
+/* phone: bottom tab bar, one screen at a time */
+.tabbar{display:none}
+@media(max-width:899px){
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:48;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--pine);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 24px -14px #000a}
+  .tabbar button{border:0;background:none;color:#a9c3b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;min-height:60px;font-size:13px;font-weight:600;position:relative}
+  .tabbar svg{width:23px;height:23px}
+  .tabbar [aria-current=page]{color:#fff}
+  .tabbar [aria-current=page] svg{color:var(--blaze)}
+  .tabbar .navcount{position:absolute;top:5px;left:calc(50% + 6px);margin:0}
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  body[data-tab=combo] #library,body[data-tab=library] #combo{display:none}
+  .view{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+  #zones .vback,#plan .vback,#more .vback{display:none}
+  .fbar{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  body.has-fbar{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+  .appbar .links,.installbtn{display:none!important}
+  .appbar .lang{display:flex}
+  .appbar .lang button{min-width:44px;min-height:44px}
+  .lfoot{display:none}
+}
+.installbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:none;color:#f3eedf;font-weight:600;font-size:14px}
+.installbtn svg{width:15px;height:15px}
+/* "More" screen */
+.mlist{display:grid;gap:8px;max-width:640px}
+.mitem{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--card);border-radius:14px;padding:12px 14px;min-height:62px;color:inherit;text-decoration:none;box-shadow:0 1px 0 var(--line)}
+.mitem>span{display:flex;flex-direction:column;gap:2px}
+.mitem b{font-weight:600;font-size:16px}
+.mitem small{color:var(--mute);font-size:13.5px}
+.mitem>svg{width:16px;height:16px;flex:none;color:var(--mute)}
+.mitem .lang{background:var(--pine)}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px}
+.switch{flex:none;width:54px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative;padding:0}
+.switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.switch[aria-checked=true]{background:var(--moss)}
+.switch[aria-checked=true] i{transform:translateX(22px)}
+@media(display-mode:standalone){.installbtn,#installRow{display:none!important}}
+</style>
 <header class="appbar">
   <div class="wrap">
-    <a class="brand" href="#combo"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
+    <a class="brand" href="#library"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
     <nav class="links scroll" aria-label="Main">
-      <a href="#combo" data-go-main><span class="en">Combo</span><span class="vi">Combo</span><span class="navcount" data-navcount hidden></span></a>
-      <a href="#library" data-go-main><span class="en">Exercises</span><span class="vi">Bài tập</span></a>
       <a href="#zones"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></a>
       <a href="#plan"><span class="en">Plan</span><span class="vi">Giáo án</span></a>
       <a href="#refs"><span class="en">Reference</span><span class="vi">Tham khảo</span></a>
     </nav>
+    <button type="button" class="installbtn" data-install hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span class="en">Install app</span><span class="vi">Cài ứng dụng</span></button>
     <div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" id="lang-vi" data-l="vi" aria-pressed="false">VI</button><button type="button" id="lang-en" data-l="en" aria-pressed="false">EN</button></div>
-    <button type="button" class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="navcount" data-navcount hidden></span></button>
   </div>
 </header>
-<div class="menu" id="menu" aria-hidden="true">
-  <div class="mback" data-close-menu></div>
-  <div class="msheet" role="dialog" aria-modal="true" aria-label="Menu">
-    <div class="mtop"><a class="brand" href="#combo"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a><button type="button" class="mclose" data-close-menu aria-label="Close menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg></button></div>
-    <nav class="mnav" aria-label="Menu">
-      <a href="#combo" data-go-main><b><span class="en">Today’s combo</span><span class="vi">Combo hôm nay</span></b><small><span class="en">Build and start your workout</span><span class="vi">Tạo và bắt đầu buổi tập</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <a href="#library" data-go-main><b><span class="en">Exercises</span><span class="vi">Bài tập</span></b><small><span class="en">37 animated exercises and workouts</span><span class="vi">37 bài tập và buổi tập có hoạt ảnh</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <span class="sep"></span>
-      <a href="#zones"><b><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></b><small><span class="en">Work out your Zone 1–5</span><span class="vi">Tính Zone 1–5 của bạn</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <a href="#plan"><b><span class="en">Training plan</span><span class="vi">Giáo án</span></b><small><span class="en">Example week, season phases, rules</span><span class="vi">Tuần mẫu, giai đoạn mùa, nguyên tắc</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <a href="#refs"><b><span class="en">Reference</span><span class="vi">Tham khảo</span></b><small><span class="en">Research and sources</span><span class="vi">Nghiên cứu và nguồn</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-    </nav>
-    <div class="mlang"><span><span class="en">Language</span><span class="vi">Ngôn ngữ</span></span><div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-l="vi" aria-pressed="false">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
-  </div>
-</div>
 <main class="app">
 <section class="combo" id="combo" aria-labelledby="comboTitle">
   <div class="cart">
@@ -458,15 +611,12 @@ body.has-fbar{padding-bottom:84px}
 </section>
 <section id="library" aria-labelledby="libTitle">
   <div class="wrap">
-    <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2></div>
+    <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2><label class="search" for="q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"><kbd>/</kbd></label><button type="button" class="chip ftoggle" id="fToggle" aria-expanded="false" aria-controls="fm fe"></button></div>
     <div class="filters">
       <div class="frow scroll" id="fm"><span><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span></div>
       <div class="frow scroll" id="fe"><span><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span></div>
       <nav class="secnav scroll" id="secnav" aria-label="Sections"></nav>
       <div class="tools"><span id="count"></span>
-        <button type="button" class="chip ftoggle" id="fToggle" aria-expanded="false" aria-controls="fm fe"></button>
-        <button type="button" class="chip" id="slow" aria-pressed="false"><span class="en">Slow motion</span><span class="vi">Chậm lại</span></button>
-        <button type="button" class="chip" id="pauseAll" aria-pressed="false"><span class="en">Pause all</span><span class="vi">Dừng tất cả</span></button>
       </div>
     </div>
 
@@ -490,9 +640,23 @@ body.has-fbar{padding-bottom:84px}
 
     <p class="empty" id="empty" hidden><span class="en">No exercises match these filters.</span><span class="vi">Không có bài tập nào phù hợp bộ lọc.</span></p>
   </div>
+  <footer class="foot lfoot"><div class="wrap"><b>Train for Trail</b><p><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p></div></footer>
 </section>
+<aside class="detail" id="detail" aria-label="Exercise">
+  <div class="dback" data-close-detail></div>
+  <div class="dsheet" role="dialog" aria-labelledby="dname">
+    <div class="dbar" id="dbar"><span class="dhandle" aria-hidden="true"></span>
+      <button type="button" class="dclose" data-close-detail aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <span class="dpos" id="dpos"></span>
+      <button type="button" class="dnav" id="dprev" aria-label="Previous exercise"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <button type="button" class="dnav" id="dnext" aria-label="Next exercise"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="dscroll" id="dbody"></div>
+    <div class="dfoot" id="dfoot"></div>
+  </div>
+</aside>
 </main>
-<footer class="foot"><div class="wrap"><b>Train for Trail</b><p><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p></div></footer>
+<nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-nav="combo" id="tab-combo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m15 17 2 2 4-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="en">Combo</span><span class="vi">Combo</span></span><span class="navcount" data-navcount hidden></span></button><button type="button" data-nav="library" id="tab-library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span><span class="en">Exercises</span><span class="vi">Bài tập</span></span></button><button type="button" data-nav="zones" id="tab-zones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M5 12h3l1.5-2.5L12 14l1.5-2H19" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="en">Zones</span><span class="vi">Nhịp tim</span></span></button><button type="button" data-nav="plan" id="tab-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="en">Plan</span><span class="vi">Giáo án</span></span></button><button type="button" data-nav="more" id="tab-more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg><span><span class="en">More</span><span class="vi">Thêm</span></span></button></nav>
 
 <section class="view" id="zones" aria-labelledby="zonesTitle" aria-hidden="true">
   <div class="vbar"><button type="button" class="vback" data-close-view><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="en">Back</span><span class="vi">Quay lại</span></button><b id="zonesTitle"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></b></div>
@@ -514,6 +678,19 @@ body.has-fbar{padding-bottom:84px}
       <p class="znote"><span class="en">Well-trained endurance athletes do roughly 80% of their training at low intensity (Zones 1–2) and about 20% hard (Zones 4–5), with two hard sessions a week usually enough.</span><span class="vi">Vận động viên sức bền tập tốt dành khoảng 80% thời gian tập ở cường độ thấp (Zone 1–2) và khoảng 20% ở cường độ cao (Zone 4–5); thường hai buổi nặng mỗi tuần là đủ.</span></p>
       <div class="split" aria-hidden="true"><span class="z2" style="flex:80">80% · Z1–2</span><span class="z5" style="flex:20">20%</span></div>
     </div>
+  </div></div>
+</section>
+
+<section class="view" id="more" aria-labelledby="moreTitle" aria-hidden="true">
+  <div class="vbar"><b id="moreTitle"><span class="en">More</span><span class="vi">Thêm</span></b></div>
+  <div class="vbody"><div class="wrap vin">
+    <div class="mlist">
+      <div class="mitem"><span><b><span class="en">Language</span><span class="vi">Ngôn ngữ</span></b></span><div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-l="vi" aria-pressed="false">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+      <div class="mitem"><span><b><span class="en">Voice guide in workouts</span><span class="vi">Giọng hướng dẫn khi tập</span></b><small><span class="en">Reads the steps of each exercise</span><span class="vi">Đọc các bước của từng bài tập</span></small></span><button type="button" class="switch" id="voiceDefault" role="switch" aria-checked="true" aria-label="Voice guide"><i></i></button></div>
+      <div class="mitem" id="installRow"><span><b><span class="en">Install as an app</span><span class="vi">Cài như ứng dụng</span></b><small id="installHint"><span class="en">Opens full screen from your home screen and works offline.</span><span class="vi">Mở toàn màn hình từ màn hình chính và dùng được khi không có mạng.</span></small></span><button type="button" class="btn small" data-install hidden><span class="en">Install</span><span class="vi">Cài đặt</span></button></div>
+      <a class="mitem" href="#refs"><span><b><span class="en">Reference</span><span class="vi">Tham khảo</span></b><small><span class="en">Research and sources</span><span class="vi">Nghiên cứu và nguồn</span></small></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+    </div>
+    <p class="znote" style="margin-top:22px"><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p>
   </div></div>
 </section>
 
@@ -1325,6 +1502,7 @@ const LBL = {
   front: { en: 'Front view', vi: 'Nhìn chính diện' },
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D = { id: null, sheet: false, entry: false, item: null };
 const both = (o, k) => ({ en: esc(o.en[k]), vi: esc(o.vi[k]) });
 
 // ----- heart-rate zones: %HRmax, or Karvonen (% of heart-rate reserve) when resting HR is known
@@ -1353,50 +1531,57 @@ const setLang = l => {
   root.dataset.lang = l; root.lang = l;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   try { localStorage.setItem('tsl-lang', l); } catch (e) {}
+  const q = document.getElementById('q'); if (q) q.placeholder = l === 'vi' ? 'Tìm bài tập…' : 'Search exercises…';
 };
 setLang(root.dataset.lang === 'vi' ? 'vi' : 'en');
 for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => setLang(b.dataset.l));
 
-// ----- cards
+// ----- exercise list (compact rows) and one detail view: a column on wide screens, a sheet on smaller ones
 const SPK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.2a4 4 0 0 1 0 5.6M12.8 3.4a6.5 6.5 0 0 1 0 9.2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
 const pauseIco = '<svg class="pause" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg><svg class="play" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>';
-const card = x => {
+const PLUS = '<svg viewBox="0 0 16 16" class="off" aria-hidden="true"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z" fill="currentColor"/></svg><svg viewBox="0 0 16 16" class="on" aria-hidden="true"><path d="M6 11.2 2.8 8 1.4 9.4 6 14l9-9-1.4-1.4z" fill="currentColor"/></svg>';
+const thumbs = {};
+const thumb = id => thumbs[id] || (thumbs[id] = svgFrame(POSES[id], prep(POSES[id])._f[1] || POSES[id]._f[0]));
+const ztagOf = x => x.z ? `<span class="ztag z${x.z[x.z.length - 1]}" data-z="${x.z.join(',')}">${zLabel(x.z)}</span>` : '';
+const row = x => `<article class="row" id="ex-${x.id}" data-id="${x.id}">
+  <button type="button" class="rmain" data-open="${x.id}"><span class="rth">${thumb(x.id)}</span><span class="rtx"><b>${L2(both(x, 'n'))}</b><span class="rmeta">${ztagOf(x)}${x.mus.slice(0, 2).map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></span><small>${L2(both(x, 'd'))}</small></span></button>
+  <button type="button" class="radd" data-add="${x.id}" aria-pressed="false" aria-label="Add to combo: ${esc(x.en.n)}">${PLUS}</button>
+</article>`;
+for (const sec of document.querySelectorAll('.sec')) {
+  const g = sec.querySelector('.grid'); g.className = 'rows';
+  g.innerHTML = EX.filter(x => x.sec === sec.dataset.sec).map(row).join('');
+}
+const detailHTML = x => {
   const ex = POSES[x.id];
   const steps = x.en.s.map((s, i) => `<li>${L2({ en: esc(s), vi: esc(x.vi.s[i]) })}</li>`).join('');
-  return `<article class="card" id="ex-${x.id}" data-id="${x.id}">
-    <button type="button" class="stage" aria-pressed="false" aria-label="Play or pause animation: ${esc(x.en.n)}">
-      ${svgFrame(ex, prep(ex)._f[1] || ex._f[0])}
-      ${ex.view === 'front' ? `<span class="vlabel">${L2(LBL.front)}</span>` : ''}
-      <span class="pp">${pauseIco}</span>
-    </button>
-    <div class="cbody">
-      <div class="ctitle"><h3>${L2(both(x, 'n'))}</h3><button type="button" class="listen" id="say-${x.id}" data-say="${x.id}" aria-pressed="false" aria-label="Listen to instructions">${SPK}<span>${L2({ en: 'Listen', vi: 'Nghe' })}</span></button></div>
-      <div class="tags">${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}" data-z="${x.z.join(',')}">${zLabel(x.z)}</span>` : ''}${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></div>
-      <div><span class="lbl">${L2(LBL.how)}</span><ol>${steps}</ol></div>
-      <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}</p>
-      <button type="button" class="mbtn" id="more-${x.id}" aria-expanded="false" aria-controls="moreb-${x.id}">${L2({ en: 'Why it helps, cues, easier or harder', vi: 'Vì sao cần, lưu ý, dễ hơn / khó hơn' })}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-      <div class="more" id="moreb-${x.id}" inert><div>
-      <p><span class="lbl">${L2(LBL.why)}</span>${L2(both(x, 'w'))}</p>
-      <p class="cue"><span class="lbl">${L2(LBL.cue)}</span>${L2(both(x, 'c'))}</p>
-      <p class="prog"><span class="lbl">${L2(LBL.prog)}</span>${L2(both(x, 'p'))}</p>
-      </div></div>
-      <button type="button" class="add" id="add-${x.id}" data-add="${x.id}" aria-pressed="false"><svg viewBox="0 0 16 16" class="off"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z" fill="currentColor"/></svg><svg viewBox="0 0 16 16" class="on"><path d="M6 11.2 2.8 8 1.4 9.4 6 14l9-9-1.4-1.4z" fill="currentColor"/></svg>${L2({ en: '<span class="off">Add to combo</span><span class="on">In your combo</span>', vi: '<span class="off">Thêm vào combo</span><span class="on">Đã có trong combo</span>' })}</button>
-    </div></article>`;
+  return `<button type="button" class="dstage" id="dstage" aria-pressed="false" aria-label="Play or pause animation: ${esc(x.en.n)}">${svgFrame(ex, prep(ex)._f[1] || ex._f[0])}${ex.view === 'front' ? `<span class="vlabel">${L2(LBL.front)}</span>` : ''}<span class="pp">${pauseIco}</span></button>
+  <p class="dhint">${L2({ en: 'Tap to pause · swipe for the next exercise', vi: 'Chạm để dừng · vuốt để sang bài khác' })}</p>
+  <div class="dinfo">
+    <div class="dtitle"><h2 id="dname">${L2(both(x, 'n'))}</h2><button type="button" class="listen" data-say="${x.id}" aria-pressed="false" aria-label="Listen to instructions">${SPK}<span>${L2({ en: 'Listen', vi: 'Nghe' })}</span></button></div>
+    <div class="tags">${ztagOf(x)}${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span><button type="button" class="chip" id="slow" aria-pressed="${speed !== 1}">${L2({ en: 'Slow motion', vi: 'Chậm lại' })}</button></div>
+    <div><span class="lbl">${L2(LBL.how)}</span><ol>${steps}</ol></div>
+    <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}</p>
+    <p><span class="lbl">${L2(LBL.why)}</span>${L2(both(x, 'w'))}</p>
+    <p class="cue"><span class="lbl">${L2(LBL.cue)}</span>${L2(both(x, 'c'))}</p>
+    <p class="prog"><span class="lbl">${L2(LBL.prog)}</span>${L2(both(x, 'p'))}</p>
+  </div>`;
 };
-for (const sec of document.querySelectorAll('.sec')) {
-  sec.querySelector('.grid').innerHTML = EX.filter(x => x.sec === sec.dataset.sec).map(card).join('');
-}
+const detailFoot = x => `<button type="button" class="add" data-add="${x.id}" aria-pressed="false">${PLUS}${L2({ en: '<span class="off">Add to combo</span><span class="on">In your combo · tap to remove</span>', vi: '<span class="off">Thêm vào combo</span><span class="on">Đã có trong combo · chạm để bỏ</span>' })}</button>`;
 
-// ----- filters
-const F = { m: 'all', e: 'all' };
+// ----- filters and search (muscle and equipment filters are remembered on this device)
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const F = Object.assign({ m: 'all', e: 'all' }, store.get('tsl-filt', {}), { q: '' });
+if (F.m !== 'all' && !MUSN[F.m]) F.m = 'all';
+if (F.e !== 'all' && !EQN[F.e]) F.e = 'all';
 const chips = (id, key, map) => {
   const row = document.getElementById(id);
   row.insertAdjacentHTML('beforeend', [['all', { en: 'All', vi: 'Tất cả' }], ...Object.entries(map)]
-    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === 'all'}">${L2(v)}</button>`).join(''));
+    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === F[key]}">${L2(v)}</button>`).join(''));
   row.addEventListener('click', ev => {
     const b = ev.target.closest('.chip'); if (!b) return;
     F[key] = b.dataset.k;
     for (const c of row.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === b));
+    store.set('tsl-filt', { m: F.m, e: F.e });
     apply();
   });
 };
@@ -1405,25 +1590,34 @@ chips('fe', 'e', EQN);
 const countEl = document.getElementById('count');
 const fBtn = document.getElementById('fToggle'), fBox = document.querySelector('.filters');
 fBtn.addEventListener('click', () => { const o = !fBox.classList.contains('open'); fBox.classList.toggle('open', o); fBtn.setAttribute('aria-expanded', String(o)); });
+// search ignores Vietnamese accents, so "cau thang" finds "cầu thang"
+const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const hay = Object.fromEntries(EX.map(x => [x.id, fold([x.en.n, x.vi.n, ...x.mus.flatMap(m => [MUSN[m].en, MUSN[m].vi]), ...x.eq.flatMap(e => [EQN[e].en, EQN[e].vi])].join(' '))]));
+const qEl = document.getElementById('q');
+setLang(root.dataset.lang === 'vi' ? 'vi' : 'en');
+qEl.addEventListener('input', () => { F.q = qEl.value; apply(); });
+const visibleIds = () => EX.filter(x => !document.getElementById('ex-' + x.id).hidden).map(x => x.id);
 function apply() {
-  let n = 0;
+  let n = 0; const words = fold(F.q).split(/\s+/).filter(Boolean);
   for (const x of EX) {
-    const ok = (F.m === 'all' || x.mus.includes(F.m)) && (F.e === 'all' || x.eq.includes(F.e));
+    const ok = (F.m === 'all' || x.mus.includes(F.m)) && (F.e === 'all' || x.eq.includes(F.e)) && words.every(w => hay[x.id].includes(w));
     document.getElementById('ex-' + x.id).hidden = !ok;
     if (ok) n++;
   }
-  for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.card:not([hidden])');
+  for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.row:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
   const act = (F.m !== 'all') + (F.e !== 'all');
   fBtn.innerHTML = L2({ en: 'Filters', vi: 'Bộ lọc' }) + (act ? ` <span class="navcount">${act}</span>` : '');
+  updateDetailNav();
+}
+function clearFilters() {
+  F.m = F.e = 'all'; F.q = ''; qEl.value = '';
+  for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all'));
+  store.set('tsl-filt', { m: 'all', e: 'all' }); apply();
 }
 apply();
-document.getElementById('library').addEventListener('click', ev => {
-  const b = ev.target.closest('.mbtn'); if (!b) return;
-  const open = b.getAttribute('aria-expanded') !== 'true', box = document.getElementById(b.getAttribute('aria-controls'));
-  b.setAttribute('aria-expanded', String(open)); box.classList.toggle('open', open); box.inert = !open;
-});
+if (F.m !== 'all' || F.e !== 'all') { fBox.classList.add('open'); fBtn.setAttribute('aria-expanded', 'true'); }
 
 // section intros are clamped to two lines on phones; tap to read the rest
 for (const p of document.querySelectorAll('.sechead p')) {
@@ -1432,27 +1626,36 @@ for (const p of document.querySelectorAll('.sechead p')) {
   p.addEventListener('click', t); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
 }
 
-// ----- views (heart-rate zones, plan, reference) open only when chosen; the main screen is combo + exercises
-const VIEWS = ['zones', 'plan', 'refs'];
+// ----- views (heart-rate zones, plan, reference, more) open only when chosen; the main screen is combo + exercises
+const VIEWS = ['zones', 'plan', 'refs', 'more'];
+const wide = matchMedia('(min-width:1200px)'), phone = matchMedia('(max-width:899px)');
 let viewFocus = null;
+const lockScroll = () => { document.body.style.overflow = (document.querySelector('.view.open') || D.sheet || !document.getElementById('player').hidden) ? 'hidden' : ''; };
 function showView(id) {
   for (const v of VIEWS) {
     const el = document.getElementById(v), on = v === id;
     el.classList.toggle('open', on); el.setAttribute('aria-hidden', String(!on)); el.inert = !on;
   }
   for (const a of document.querySelectorAll('.links a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id);
-  if (id) { viewFocus = viewFocus || document.activeElement; document.body.style.overflow = 'hidden'; setTimeout(() => { const b = document.querySelector(`#${id} .vback`); b && b.focus(); }, 60); }
-  else if (document.getElementById('player').hidden) { document.body.style.overflow = ''; if (viewFocus && viewFocus.focus) viewFocus.focus(); viewFocus = null; }
+  if (id) { viewFocus = viewFocus || document.activeElement; setTimeout(() => { const b = document.querySelector(`#${id} .vback`); if (b && b.offsetParent) b.focus(); }, 60); }
+  else if (viewFocus) { if (viewFocus.focus && !phone.matches) viewFocus.focus(); viewFocus = null; }
+  lockScroll(); syncTabs(); if (typeof fbarUpdate === 'function') fbarUpdate();
 }
-function route() {
+function route(ev) {
   const h = location.hash.slice(1);
+  if (h.startsWith('ex-') && byId[h.slice(3)]) {
+    showView(null);
+    if (ev) D.entry = true; // reached by navigation, so Back closes the sheet
+    return openDetail(h.slice(3), { route: true, keep: !ev });
+  }
+  if (D.sheet) closeDetail({ route: true });
   const v = h === 'why' || h === 'sources' ? 'refs' : h;
-  closeMenu(true);
   showView(VIEWS.includes(v) ? v : null);
   if (h === 'sources') setTimeout(() => document.getElementById('sources').scrollIntoView({ block: 'start' }), 450);
 }
 function closeView() {
-  if (VIEWS.includes(location.hash.slice(1)) || location.hash === '#why' || location.hash === '#sources') history.replaceState(null, '', location.pathname + location.search);
+  const h = location.hash.slice(1);
+  if (VIEWS.includes(h) || h === 'why' || h === 'sources') history.replaceState(null, '', location.pathname + location.search);
   showView(null);
 }
 for (const v of VIEWS) document.getElementById(v).inert = true;
@@ -1460,26 +1663,151 @@ document.addEventListener('click', ev => { if (ev.target.closest('[data-close-vi
 addEventListener('hashchange', route);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.view.open') && document.getElementById('player').hidden) closeView(); });
 
-// ----- mobile menu
-const menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
-menu.inert = true;
-function openMenu() { menu.classList.add('open'); menu.setAttribute('aria-hidden', 'false'); menu.inert = false; menuBtn.setAttribute('aria-expanded', 'true'); setTimeout(() => menu.querySelector('.mclose').focus(), 60); }
-function closeMenu(silent) {
-  if (!menu.classList.contains('open')) return;
-  menu.classList.remove('open'); menu.setAttribute('aria-hidden', 'true'); menu.inert = true; menuBtn.setAttribute('aria-expanded', 'false');
-  if (!silent) menuBtn.focus();
+// ----- phone tabs: Combo and Exercises are screens of the main page; Zones, Plan and More are views
+const TABS = ['combo', 'library'];
+const tabScroll = {};
+function setTab(t, opts = {}) {
+  const prev = document.body.dataset.tab;
+  if (prev && prev !== t) tabScroll[prev] = scrollY;
+  document.body.dataset.tab = t; store.set('tsl-tab', t);
+  if (phone.matches && prev !== t && !opts.keepScroll) scrollTo({ top: tabScroll[t] || 0, behavior: 'instant' });
+  syncTabs(); if (typeof fbarUpdate === 'function') fbarUpdate();
 }
-menuBtn.addEventListener('click', openMenu);
-menu.addEventListener('click', ev => {
-  if (ev.target.closest('[data-close-menu]')) return closeMenu();
-  const a = ev.target.closest('a'); if (a) closeMenu(true);
+function syncTabs() {
+  const v = document.querySelector('.view.open');
+  const cur = v ? (v.id === 'refs' ? 'more' : v.id) : document.body.dataset.tab;
+  for (const b of document.querySelectorAll('[data-nav]')) { if (b.dataset.nav === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+}
+document.body.dataset.tab = TABS.includes(store.get('tsl-tab', 'library')) ? store.get('tsl-tab', 'library') : 'library';
+document.getElementById('tabbar').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-nav]'); if (!b) return;
+  const t = b.dataset.nav;
+  if (TABS.includes(t)) {
+    const again = !document.querySelector('.view.open') && document.body.dataset.tab === t;
+    closeView(); if (D.sheet) closeDetail();
+    if (again) scrollTo({ top: 0, behavior: 'smooth' }); else setTab(t);
+  } else {
+    if (D.sheet) closeDetail();
+    if (location.hash === '#' + t) return;
+    if (document.querySelector('.view.open')) history.replaceState(null, '', '#' + t), route(); else location.hash = t;
+  }
 });
-addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) closeMenu(); });
 // links to the main screen close any open view first
 document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go-main]'); if (!a) return;
-  ev.preventDefault(); closeMenu(true); closeView();
+  ev.preventDefault(); closeView();
+  if (phone.matches) setTab('library', { keepScroll: true });
   const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ block: 'start' });
+});
+
+// ----- exercise detail
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dEl = document.getElementById('detail'), dBody = document.getElementById('dbody'), dFoot = document.getElementById('dfoot'), dSheet = dEl.querySelector('.dsheet');
+function renderDetail(id) {
+  const x = byId[id]; D.id = id;
+  dBody.innerHTML = detailHTML(x); dFoot.innerHTML = detailFoot(x); dBody.scrollTop = 0;
+  const st = document.getElementById('dstage');
+  D.item = { id, ex: POSES[id], svg: st.querySelector('svg'), st, paused: reduce, t: 0 };
+  st.setAttribute('aria-pressed', String(D.item.paused));
+  st.addEventListener('click', () => { if (swipe.moved) return; D.item.paused = !D.item.paused; st.setAttribute('aria-pressed', String(D.item.paused)); });
+  for (const r of document.querySelectorAll('.row.sel')) r.classList.remove('sel');
+  const r = document.getElementById('ex-' + id); r.classList.add('sel');
+  for (const b of dFoot.querySelectorAll('[data-add]')) b.setAttribute('aria-pressed', String(combo.includes(id)));
+  if (VO.busy) stopVoice();
+  store.set('tsl-sel', id); updateDetailNav();
+}
+function updateDetailNav() {
+  if (!D.id) return;
+  const ids = visibleIds(), k = ids.indexOf(D.id);
+  document.getElementById('dprev').disabled = k <= 0;
+  document.getElementById('dnext').disabled = k < 0 || k >= ids.length - 1;
+  document.getElementById('dpos').textContent = k < 0 ? '' : `${k + 1} / ${ids.length}`;
+}
+function openDetail(id, opts = {}) {
+  if (!byId[id]) return;
+  if (document.getElementById('ex-' + id).hidden && !opts.keep) clearFilters();
+  renderDetail(id);
+  if (wide.matches) {
+    if (location.hash !== '#ex-' + id) history.replaceState(null, '', '#ex-' + id);
+    const r = document.getElementById('ex-' + id), lib = document.getElementById('library');
+    const rb = r.getBoundingClientRect(), lb = lib.getBoundingClientRect();
+    if (rb.top < lb.top + 150 || rb.bottom > lb.bottom - 10) r.scrollIntoView({ block: 'nearest' });
+    if (opts.focus) document.getElementById('dname').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  if (!opts.route) {
+    if (D.sheet) history.replaceState(null, '', '#ex-' + id);
+    else { history.pushState(null, '', '#ex-' + id); D.entry = true; }
+  }
+  if (!D.sheet) {
+    D.sheet = true; D.back = document.activeElement;
+    dEl.classList.add('open'); dEl.inert = false; dEl.setAttribute('aria-hidden', 'false');
+    lockScroll(); fbarUpdate();
+    setTimeout(() => { const c = dEl.querySelector('.dclose'); c && c.focus({ preventScroll: true }); }, 80);
+  }
+}
+function closeDetail(opts = {}) {
+  if (!D.sheet) return;
+  if (!opts.route && location.hash.startsWith('#ex-')) {
+    if (D.entry) { D.entry = false; history.back(); return; } // the hashchange closes the sheet
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  D.sheet = false; D.entry = false;
+  dEl.classList.remove('open'); dEl.inert = true; dEl.setAttribute('aria-hidden', 'true'); dSheet.style.transform = '';
+  if (VO.busy) stopVoice();
+  lockScroll(); fbarUpdate();
+  const r = document.querySelector(`#ex-${D.id} .rmain`); if (r) r.focus({ preventScroll: true });
+}
+function stepDetail(d) {
+  const ids = visibleIds(), k = ids.indexOf(D.id) + d;
+  if (k >= 0 && k < ids.length) openDetail(ids[k]);
+}
+function layoutDetail() {
+  if (wide.matches) {
+    D.sheet = false; dEl.classList.remove('open'); dEl.inert = false; dEl.removeAttribute('aria-hidden');
+    if (!D.id) { const h = location.hash.slice(4); const s = store.get('tsl-sel', ''); renderDetail(byId[h] ? h : byId[s] ? s : visibleIds()[0] || EX[0].id); }
+  } else if (!D.sheet) { dEl.inert = true; dEl.setAttribute('aria-hidden', 'true'); }
+  lockScroll();
+}
+wide.addEventListener('change', layoutDetail);
+document.getElementById('dprev').addEventListener('click', () => stepDetail(-1));
+document.getElementById('dnext').addEventListener('click', () => stepDetail(1));
+dEl.addEventListener('click', ev => { if (ev.target.closest('[data-close-detail]')) closeDetail(); });
+document.getElementById('library').addEventListener('click', ev => { const b = ev.target.closest('[data-open]'); if (b) openDetail(b.dataset.open, { focus: true }); });
+// swipe down on the sheet's top bar to close; swipe sideways on the animation for the next exercise
+const swipe = { moved: false };
+const dBar = document.getElementById('dbar');
+dBar.addEventListener('pointerdown', e => {
+  if (!D.sheet || !phone.matches || e.target.closest('button')) return;
+  const y0 = e.clientY, t0 = performance.now(); let dy = 0;
+  dSheet.classList.add('drag'); dBar.setPointerCapture(e.pointerId);
+  const mv = ev => { dy = Math.max(0, ev.clientY - y0); dSheet.style.transform = `translateY(${dy}px)`; };
+  const up = () => {
+    dBar.removeEventListener('pointermove', mv); dBar.removeEventListener('pointerup', up); dBar.removeEventListener('pointercancel', up);
+    dSheet.classList.remove('drag');
+    const fast = dy > 40 && dy / (performance.now() - t0) > 0.5;
+    if (dy > 110 || fast) closeDetail(); else dSheet.style.transform = '';
+  };
+  dBar.addEventListener('pointermove', mv); dBar.addEventListener('pointerup', up); dBar.addEventListener('pointercancel', up);
+});
+dBody.addEventListener('touchstart', e => {
+  const st = e.target.closest('.dstage'); if (!st) return;
+  const t = e.touches[0]; swipe.x = t.clientX; swipe.y = t.clientY; swipe.moved = false; swipe.on = true;
+}, { passive: true });
+dBody.addEventListener('touchend', e => {
+  if (!swipe.on) return; swipe.on = false;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swipe.moved = true; stepDetail(dx < 0 ? 1 : -1); setTimeout(() => { swipe.moved = false; }, 400); }
+});
+// keyboard: "/" to search, arrow keys to move through the list, Esc to close
+addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (!document.getElementById('player').hidden || document.querySelector('.view.open')) return;
+  if (e.key === '/' && !typing) { e.preventDefault(); if (phone.matches) setTab('library', { keepScroll: true }); qEl.focus(); qEl.select(); return; }
+  if (e.key === 'Escape' && typing && document.activeElement === qEl) { if (qEl.value) { qEl.value = ''; F.q = ''; apply(); } else qEl.blur(); return; }
+  if (e.key === 'Escape' && D.sheet) return closeDetail();
+  if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'j' || e.key === 'k') && (wide.matches || D.sheet)) { e.preventDefault(); stepDetail(e.key === 'ArrowDown' || e.key === 'j' ? 1 : -1); }
 });
 
 // ----- section shortcuts
@@ -1499,57 +1827,38 @@ document.getElementById('sessions').innerHTML = SESS.map(s => `<div class="sess"
   s.items.map(([id, r]) => `<li><a href="#ex-${id}" data-go="${id}">${L2(both(byId[id], 'n'))}</a> <span class="r">${typeof r === 'string' ? r : L2(r)}</span></li>`).join('')}</ol><button type="button" class="load" data-load="${SESS.indexOf(s)}">${L2({ en: 'Load as today’s combo', vi: 'Dùng làm combo hôm nay' })}</button></div>`).join('');
 document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go]'); if (!a) return;
-  ev.preventDefault(); closeView();
-  const el = document.getElementById('ex-' + a.dataset.go);
-  if (el.hidden) { F.m = F.e = 'all'; for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all')); apply(); }
-  requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
-  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
+  ev.preventDefault();
+  closeView();
+  if (phone.matches) setTab('library', { keepScroll: true });
+  openDetail(a.dataset.go, { focus: true });
 });
 
-// ----- animation
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let speed = 1, allPaused = reduce;
-const live = new Map();
-const vis = new Set();
-for (const el of document.querySelectorAll('.card')) {
-  const id = el.dataset.id, st = el.querySelector('.stage');
-  const item = { id, ex: POSES[id], svg: st.querySelector('svg'), st, paused: reduce, t: 0 };
-  live.set(el, item);
-  st.setAttribute('aria-pressed', String(item.paused));
-  st.addEventListener('click', () => { item.paused = !item.paused; st.setAttribute('aria-pressed', String(item.paused)); });
-}
-const io = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? vis.add(live.get(e.target)) : vis.delete(live.get(e.target)); }, { rootMargin: '100px' });
-for (const el of live.keys()) io.observe(el);
+// ----- animation: the list shows still thumbnails; only the open exercise, the player and the banner move
+let speed = 1;
 const hero = document.getElementById('heroRunner');
 const heroEx = POSES.run;
 const inner = (ex, pose) => { const s = svgFrame(ex, pose); return s.slice(s.indexOf('>') + 1, -6); };
 hero.innerHTML = inner(heroEx, prep(heroEx)._f[0]).replace(/<line class="ground"[^>]*\/>/, '');
-let last = performance.now(), acc = 0, heroT = 0;
-const pa = document.getElementById('pauseAll'), sl = document.getElementById('slow');
-pa.setAttribute('aria-pressed', String(allPaused));
-pa.addEventListener('click', () => {
-  allPaused = !allPaused; pa.setAttribute('aria-pressed', String(allPaused));
-  for (const it of live.values()) { it.paused = allPaused; it.st.setAttribute('aria-pressed', String(allPaused)); }
+let last = performance.now(), acc = 0, heroT = 0, heroSeen = true;
+new IntersectionObserver(es => { heroSeen = es[0].isIntersecting; }).observe(hero);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('#slow'); if (!b) return;
+  speed = speed === 1 ? 0.5 : 1; b.setAttribute('aria-pressed', String(speed !== 1));
 });
-sl.addEventListener('click', () => { speed = speed === 1 ? 0.5 : 1; sl.setAttribute('aria-pressed', String(speed !== 1)); });
 function tick(now) {
   const dt = Math.min(100, now - last); last = now; acc += dt;
-  if (acc >= 33) {
-    for (const it of vis) {
-      if (it.paused || it.st.closest('[hidden]')) continue;
-      it.t += acc * speed;
-      it.svg.innerHTML = inner(it.ex, poseAt(it.ex, it.t));
-    }
+  if (acc >= 33 && !document.hidden) {
+    const it = D.item;
+    if (it && !it.paused && !reduce && (wide.matches || D.sheet) && pl.hidden) { it.t += acc * speed; it.svg.innerHTML = inner(it.ex, poseAt(it.ex, it.t)); }
     if (!reduce && !pl.hidden && cur() && $id('pdone').hidden) { P.t += acc * speed; pSvg.innerHTML = inner(POSES[cur().id], poseAt(POSES[cur().id], P.t)); }
-    if (!reduce) { heroT += acc; hero.innerHTML = inner(heroEx, poseAt(heroEx, heroT)).replace(/<line class="ground"[^>]*\/>/, ''); }
+    if (!reduce && heroSeen && pl.hidden) { heroT += acc; hero.innerHTML = inner(heroEx, poseAt(heroEx, heroT)).replace(/<line class="ground"[^>]*\/>/, ''); }
     acc = 0;
-  }
+  } else if (acc >= 33) acc = 0;
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
 // ----- combo
-const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 // ----- voice: VieNeu clips in audio/<lang>/<id>.mp3, browser speech as a fallback
 const VO = { on: store.get('tsl-voice', true), el: new Audio(), q: [], busy: false, src: '', ext: ['mp3', 'wav'] };
 VO.el.preload = 'auto';
@@ -1589,7 +1898,7 @@ function browserSay(item) {
   speechSynthesis.speak(u);
 }
 function markSaying(id) { for (const b of document.querySelectorAll('[data-say]')) b.setAttribute('aria-pressed', String(b.dataset.say === id)); }
-document.getElementById('library').addEventListener('click', ev => {
+document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-say]'); if (!b) return;
   if (b.getAttribute('aria-pressed') === 'true') return stopVoice();
   say([b.dataset.say]); markSaying(b.dataset.say);
@@ -1661,8 +1970,6 @@ document.getElementById('genBtn').addEventListener('click', () => {
   const c = document.getElementById('combo'); c.scrollTo({ top: 0, behavior: 'smooth' }); c.scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
 const ico = { up: '<svg viewBox="0 0 14 14"><path d="M7 3 2 8.5h10z" fill="currentColor"/></svg>', down: '<svg viewBox="0 0 14 14"><path d="M7 11 2 5.5h10z" fill="currentColor"/></svg>', x: '<svg viewBox="0 0 14 14"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg>' };
-const thumbs = {};
-const thumb = id => thumbs[id] || (thumbs[id] = svgFrame(POSES[id], prep(POSES[id])._f[1] || POSES[id]._f[0]));
 const totalMin = () => FMT.mode === 'circuit'
   ? 5 + Math.round((FMT.rounds * combo.length * 80 + (FMT.rounds - 1) * 90) / 60)
   : 5 + combo.reduce((a, id) => a + minsOf(byId[id]), 0);
@@ -1681,14 +1988,14 @@ document.getElementById('fmt').addEventListener('click', ev => {
 function saveCombo() { store.set('tsl-combo', combo); renderCombo(); }
 function renderCombo() {
   const list = document.getElementById('clist');
-  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : ''}${L2(doseNow(x))}</small></div>
+  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" data-go="${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : ''}${L2(doseNow(x))}</small></div>
     <div class="ibtn"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>${ico.up}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i < combo.length - 1 ? '' : 'disabled'}>${ico.down}</button><button type="button" data-rm="${i}" aria-label="Remove">${ico.x}</button></div></li>`; }).join('');
   const has = combo.length > 0;
   renderFmt(); document.getElementById('fmt').hidden = !has;
   document.getElementById('cempty').hidden = has;
   for (const id of ['startBtn', 'copyBtn', 'clearBtn', 'addMore', 'cnote']) document.getElementById(id).hidden = !has;
   const circ = FMT.mode === 'circuit';
-  const meta = has ? { en: `${combo.length} exercises${circ ? ` × ${FMT.rounds} rounds` : ''} · about ${totalMin()} min`, vi: `${combo.length} bài${circ ? ` × ${FMT.rounds} vòng` : ''} · khoảng ${totalMin()} phút` } : { en: '', vi: '' };
+  const meta = has ? { en: `${combo.length} exercise${combo.length > 1 ? 's' : ''}${circ ? ` × ${FMT.rounds} rounds` : ''} · about ${totalMin()} min`, vi: `${combo.length} bài${circ ? ` × ${FMT.rounds} vòng` : ''} · khoảng ${totalMin()} phút` } : { en: '', vi: '' };
   document.getElementById('cmeta').innerHTML = L2(meta);
   document.getElementById('fbarTxt').innerHTML = L2({ en: `Combo · ${meta.en}`, vi: `Combo · ${meta.vi}` });
   for (const nc of document.querySelectorAll('[data-navcount]')) { nc.hidden = !has; nc.textContent = combo.length; }
@@ -1701,14 +2008,14 @@ document.getElementById('clist').addEventListener('click', ev => {
   else { const i = +b.dataset.i, j = i + +b.dataset.mv; [combo[i], combo[j]] = [combo[j], combo[i]]; }
   saveCombo();
 });
-document.getElementById('library').addEventListener('click', ev => {
+document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-add]'); if (!b) return;
   const id = b.dataset.add;
   combo = combo.includes(id) ? combo.filter(c => c !== id) : [...combo, id];
   saveCombo();
 });
 document.getElementById('clearBtn').addEventListener('click', () => { combo = []; saveCombo(); });
-document.getElementById('addMore').addEventListener('click', () => document.getElementById('library').scrollIntoView());
+document.getElementById('addMore').addEventListener('click', () => { if (phone.matches) setTab('library'); else if (wide.matches) qEl.focus(); else document.getElementById('library').scrollIntoView(); });
 document.getElementById('copyBtn').addEventListener('click', async ev => {
   const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
   const head = (l === 'vi' ? 'Combo hôm nay' : 'Today’s combo') + (FMT.mode === 'circuit' ? (l === 'vi' ? ` — circuit ${FMT.rounds} vòng` : ` — circuit, ${FMT.rounds} rounds`) : '');
@@ -1722,9 +2029,9 @@ document.getElementById('copyBtn').addEventListener('click', async ev => {
 const fbar = document.getElementById('fbar'), comboEl = document.getElementById('combo');
 let comboSeen = true;
 new IntersectionObserver(es => { comboSeen = es[0].isIntersecting; fbarUpdate(); }).observe(document.getElementById('clist'));
-function openCombo() { closeMenu(true); closeView(); comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
+function openCombo() { closeView(); if (D.sheet) closeDetail(); if (phone.matches) { setTab('combo'); scrollTo({ top: 0, behavior: 'instant' }); } else comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
 document.addEventListener('click', ev => { if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); } });
-function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
+function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || wide.matches || D.sheet || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
 
 // ----- workout player: a plan of steps (straight sets, or rounds of a circuit)
 const P = { j: 0, plan: [], rest: 0, timer: null, t: 0, restLen: store.get('tsl-rest', 0), heard: new Set() };
@@ -1757,7 +2064,7 @@ function openPlayer() {
   $id('pmain').hidden = false; $id('pdone').hidden = true; $id('pfoot').hidden = false;
   showEx(); $id('pclose').focus(); sayIfNew();
 }
-function closePlayer() { stopVoice(); stopRest(); pl.hidden = true; document.body.style.overflow = ''; fbarUpdate(); }
+function closePlayer() { stopVoice(); stopRest(); pl.hidden = true; lockScroll(); fbarUpdate(); }
 function showEx() {
   const st = cur(), x = byId[st.id], circ = FMT.mode === 'circuit';
   $id('pcount').innerHTML = circ
@@ -1829,7 +2136,11 @@ $id('pprev').addEventListener('click', () => { if (P.j === 0) return; const s0 =
 $id('pnextBtn').addEventListener('click', () => jumpTo(nextBlock()));
 const vbtn = $id('pvoiceBtn');
 vbtn.setAttribute('aria-pressed', String(VO.on));
-vbtn.addEventListener('click', () => { VO.on = !VO.on; store.set('tsl-voice', VO.on); vbtn.setAttribute('aria-pressed', String(VO.on)); if (VO.on) say([cur().id]); else stopVoice(); });
+vbtn.addEventListener('click', () => { setVoice(!VO.on); if (VO.on) say([cur().id]); else stopVoice(); });
+const vdef = $id('voiceDefault');
+function setVoice(on) { VO.on = on; store.set('tsl-voice', on); vbtn.setAttribute('aria-pressed', String(on)); vdef.setAttribute('aria-checked', String(on)); }
+vdef.addEventListener('click', () => setVoice(!VO.on));
+setVoice(VO.on);
 $id('preplay').addEventListener('click', () => say([cur().id]));
 try { speechSynthesis.getVoices(); } catch (e) {}
 $id('pclose').addEventListener('click', closePlayer);
@@ -1876,7 +2187,23 @@ const WEEK = [
   { k: 'low', en: ['Sun', 'Recovery run, Zone 1–2'], vi: ['Chủ nhật', 'Chạy hồi phục, Zone 1–2'], go: 'zone2' },
 ];
 document.getElementById('week').innerHTML = WEEK.map(d => `<div class="day ${d.k}"><b>${L2({ en: d.en[0], vi: d.vi[0] })}</b><p>${d.go ? `<a href="#ex-${d.go}" data-go="${d.go}">${L2({ en: d.en[1], vi: d.vi[1] })}</a>` : L2({ en: d.en[1], vi: d.vi[1] })}${d.also ? `<br>+ ${L2({ en: d.also[0], vi: d.also[1] })}` : ''}</p></div>`).join('');
+layoutDetail();
 route();
+if (!wide.matches && !D.id) { const s0 = store.get('tsl-sel', ''); if (byId[s0]) document.getElementById('ex-' + s0).classList.add('sel'); }
+
+// ----- install as an app: the browser's own prompt where offered, otherwise a short how-to
+let installEv = null;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (isIOS && !standalone) $id('installHint').innerHTML = L2({ en: 'In Safari, tap Share, then “Add to Home Screen”. It opens full screen and works offline.', vi: 'Trong Safari, chạm Chia sẻ rồi chọn “Thêm vào MH chính”. Ứng dụng mở toàn màn hình và dùng được khi không có mạng.' });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; for (const b of document.querySelectorAll('[data-install]')) b.hidden = false; });
+addEventListener('appinstalled', () => { installEv = null; for (const b of document.querySelectorAll('[data-install]')) b.hidden = true; });
+document.addEventListener('click', async ev => {
+  if (!ev.target.closest('[data-install]') || !installEv) return;
+  installEv.prompt(); try { await installEv.userChoice; } catch (e) {}
+  installEv = null; for (const b of document.querySelectorAll('[data-install]')) b.hidden = true;
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 // ----- Markdown export: every exercise, in the current language
 addEventListener('claude:export', e => {

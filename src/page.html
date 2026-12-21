@@ -2,11 +2,17 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Train for Trail</title>
-<meta name="claude:search" content="Train for Trail is a bilingual Vietnamese and English website of supplementary strength exercises for trail runners. It opens straight onto a library of animated stick-figure demos with voice guidance, grouped by purpose with muscle and equipment filters. A slide-in combo builder makes goal-based or hand-picked workouts with a set and circuit timer; research, a season plan and sources open on demand. Like an illustrated exercise library or training app on a mountain-themed page.">
+<meta name="claude:search" content="Train for Trail is a bilingual Vietnamese and English training app for trail runners: strength, endurance, plyometric and heart-rate workouts with animated stick-figure demos and voice guidance. Phones get a bottom tab bar, a compact exercise list and a slide-up detail sheet; desktops show combo, list and the selected exercise side by side. It includes a combo builder with set, circuit and interval timers, a heart-rate zone calculator and a training plan, like a fitness or workout-planner app.">
 <script>try{var l=localStorage.getItem('tsl-lang')||((navigator.language||'').slice(0,2)==='vi'?'vi':'en');document.documentElement.dataset.lang=l;document.documentElement.lang=l}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 22%22%3E%3Cpath d=%22M1 21 11 5l5 8 4-5 9 13Z%22 fill=%22%23ff5a36%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#123a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Train for Trail">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -231,6 +237,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage[aria-pressed=true] .pp .play{display:block}
 .vlabel{position:absolute;left:10px;top:10px;font-size:13px;background:var(--card);border-radius:999px;padding:2px 10px;color:var(--mute)}
 .ground{stroke:var(--line);stroke-width:2}
+.slope{fill:light-dark(#ddd0b3,#22322a)}
 .prop{fill:light-dark(#cdb892,#3b4c41)}.pad{fill:var(--mute)}.wall{stroke:var(--mute);stroke-width:4;stroke-linecap:round}
 .far{fill:none;stroke:var(--fig2);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .body{fill:none;stroke:var(--fig);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
@@ -313,7 +320,13 @@ body.has-fbar{padding-bottom:84px}
 .pfoot{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:10px max(16px,4vw) max(10px,env(safe-area-inset-bottom,0px))}
 .pfoot .pctl{max-width:1100px;margin:0 auto}
 @media(max-width:760px){.pstage{width:min(100%,calc(34vh * 260 / 216));margin:0 auto}.pinfo h2{font-size:28px}}
-@media(max-height:500px) and (orientation:landscape){.pmain{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:start}.pstage{width:100%;max-height:none}.pfoot{padding-block:6px}}
+@media(max-height:500px) and (orientation:landscape){
+  .ptop{padding-block:4px;padding-top:max(4px,env(safe-area-inset-top,0px));padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+  .pmain{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:10px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));gap:20px;max-width:none}
+  .pstage{position:sticky;top:0;height:calc(100dvh - 140px);width:auto;max-width:48vw;margin:0}
+  .pinfo h2{font-size:26px}
+  .pfoot{padding-block:6px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+}
 .pstage svg{width:100%;height:100%;display:block}
 .ptimer{position:absolute;inset:0;display:grid;place-items:center;background:#123a2ce6;color:#f3eedf;text-align:center}
 .ptimer[hidden]{display:none}
@@ -374,35 +387,175 @@ body.has-fbar{padding-bottom:84px}
 .fmt .opt{min-height:38px;padding:0 12px;font-size:14px}
 .fmt .sep{width:100%;height:0}
 </style>
+<style>
+/* compact exercise rows */
+.libhead{align-items:center}
+.search{display:flex;align-items:center;gap:8px;flex:1 1 220px;max-width:380px;min-height:46px;padding:0 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);color:var(--mute)}
+.search:focus-within{border-color:var(--moss)}
+.search svg{width:16px;height:16px;flex:none}
+.search input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);min-height:42px;outline:none;min-width:0}
+.search kbd{font:600 13px/1 "Be Vietnam Pro",sans-serif;padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+@media(max-width:899px){.search kbd{display:none}.libhead .search{max-width:none;flex-basis:100%}}
+.rows{display:grid;gap:8px}
+.row{display:flex;align-items:stretch;background:var(--card);border-radius:14px;box-shadow:0 1px 0 var(--line);overflow:hidden;scroll-margin:90px 0 90px}
+.row.sel{box-shadow:inset 0 0 0 2.5px var(--blaze)}
+.row.flash{box-shadow:inset 0 0 0 3px var(--blaze)}
+.rmain{flex:1;display:flex;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:8px 8px 8px 8px;min-height:78px;color:inherit;min-width:0;cursor:pointer}
+.rth{flex:none;width:80px;height:66px;border-radius:10px;background:var(--stage);overflow:hidden}
+.rth svg{display:block;width:100%;height:100%}
+.rtx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rtx b{font-size:16px;line-height:1.25;font-weight:600}
+.rmeta{display:flex;flex-wrap:wrap;gap:4px}
+.rmeta .tag,.rmeta .ztag{font-size:13px;padding:1px 8px}
+.rtx small{color:var(--mute);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radd{flex:none;width:54px;border:0;border-left:1px solid var(--line);background:none;color:var(--moss);display:grid;place-items:center}
+.radd svg{width:19px;height:19px}
+.radd .on,.radd[aria-pressed=true] .off{display:none}
+.radd[aria-pressed=true]{background:var(--moss);color:var(--card)}
+.radd[aria-pressed=true] .on{display:block}
+@media(min-width:900px) and (max-width:1199px){.rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}
+/* exercise detail: right column on wide screens, side sheet on tablets, bottom sheet on phones */
+.detail{position:fixed;inset:0;z-index:45;visibility:hidden;pointer-events:none;overflow:hidden}
+.detail.open{visibility:visible;pointer-events:auto}
+.dback{position:absolute;inset:0;background:#06140ecc;opacity:0;transition:opacity .3s}
+.detail.open .dback{opacity:1}
+.dsheet{position:absolute;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 -20px 50px -20px #000a;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:899px){.dsheet{left:0;right:0;bottom:0;top:max(4vh,env(safe-area-inset-top,0px));border-radius:22px 22px 0 0;transform:translateY(102%)}}
+@media(min-width:900px) and (max-width:1199px){.dsheet{top:0;right:0;bottom:0;width:min(560px,94vw);transform:translateX(102%)}}
+.detail.open .dsheet{transform:none}
+.dsheet.drag{transition:none}
+.dbar{flex:none;display:flex;align-items:center;gap:6px;padding:10px 12px 6px;position:relative;touch-action:none}
+.dhandle{position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}
+.dclose,.dnav{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
+.dclose svg,.dnav svg{width:18px;height:18px}
+.dnav:disabled{opacity:.35}
+.dpos{flex:1;text-align:center;font-size:14px;color:var(--mute);font-weight:600}
+@media(min-width:900px) and (max-width:1199px){.dclose svg{transform:rotate(-90deg)}}
+.dscroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 20px}
+.dstage{position:relative;display:block;width:100%;border:0;padding:0;background:var(--stage);border-radius:18px;aspect-ratio:260/216;max-height:44vh;margin:0 auto;cursor:pointer;touch-action:pan-y}
+@media(max-width:899px){.dstage{width:min(100%,calc(36vh * 260 / 216))}}
+.dstage svg{display:block;width:100%;height:100%}
+.dstage .pp{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 4px #0003}
+.dstage .pp svg{width:16px;height:16px}
+.dstage .pp .play,.dstage[aria-pressed=true] .pp .pause{display:none}
+.dstage[aria-pressed=true] .pp .play{display:block}
+.dinfo{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.dinfo h2{font-size:clamp(28px,3vw,36px)}
+.dinfo .dtitle{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dinfo p,.dinfo ol{margin:0;font-size:15.5px}
+.dinfo ol{padding-left:1.25em}.dinfo ol li+li{margin-top:4px}
+.dinfo .lbl{font-weight:700;font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.dhint{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0}
+.dfoot{flex:none;padding:10px 18px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.dfoot .add{width:100%;margin:0;min-height:50px;font-size:16px}
+/* wide screens: combo | list | detail side by side, each column scrolls on its own */
+@media(min-width:1200px){
+  .app{grid-template-columns:minmax(300px,350px) minmax(340px,1fr) minmax(420px,1.12fr);grid-template-rows:minmax(0,1fr);height:calc(100vh - 58px);height:calc(100dvh - 58px);padding-top:16px;padding-bottom:16px;overflow:hidden}
+  .combo{position:static;top:auto;height:100%;max-height:none}
+  #library{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+  #library .filters{position:sticky;top:0;background:var(--bg);z-index:5}
+  .detail{position:static;visibility:visible;pointer-events:auto;height:100%;overflow:visible;z-index:auto}
+  .dsheet{position:static;height:100%;transform:none;border-radius:22px;background:var(--card);box-shadow:0 1px 0 var(--line),0 10px 30px -24px #0008}
+  .dback,.dhandle,.dclose{display:none}
+  .dfoot{background:var(--card);border-radius:0 0 22px 22px}
+  body{overflow:hidden}
+}
+.lfoot{margin-top:28px;border-radius:16px}
+@media(min-width:900px){#library .filters{background:var(--bg)}}
+/* list column: quiet background, compact section heads */
+#library{background:none}
+.filters{background:var(--bg)}
+.sec{padding-top:26px}
+.sechead{grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:12px}
+.sechead h2{font-size:clamp(24px,2.2vw,30px)}
+.sechead p{font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.sechead p.open{display:block}
+.rmeta{flex-wrap:nowrap;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.rmeta>*{flex:none}
+@media(max-width:899px){
+  .libhead .h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .appbar .lang{margin-left:auto}
+  .detail{z-index:60}
+  .rth{width:72px;height:60px}
+  .rmain{min-height:76px;gap:10px}
+}
+@media(min-width:900px) and (max-width:1199px){.dhandle{display:none}}
+@media(max-width:899px){
+  .libhead{flex-wrap:nowrap;gap:8px}
+  .libhead .search{flex:1 1 auto}
+  .libhead .ftoggle{flex:none;min-height:46px}
+  .filters{margin-top:0!important;padding-block:2px 8px}
+  #library{padding-top:10px!important}
+  .filters:not(.open) .tools{display:none}
+  .sec{padding-top:18px}
+  .sechead{margin-bottom:10px}
+}
+.lang button{min-height:44px}
+.navcount{font-size:13px!important}
+button.switch{width:62px;height:44px;background:none!important}
+.switch::before{content:"";position:absolute;left:4px;top:6px;width:54px;height:32px;border-radius:16px;background:var(--line);transition:background .2s}
+.switch[aria-checked=true]::before{background:var(--moss)}
+.switch i{top:9px;left:7px}
+@media(max-width:899px) and (max-height:500px) and (orientation:landscape){
+  .dsheet{top:6px;left:max(0px,env(safe-area-inset-left,0px));right:max(0px,env(safe-area-inset-right,0px))}
+  .dbar{padding-block:4px}.dhandle{display:none}
+  .dscroll{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-items:start}
+  .dstage{grid-row:1;grid-column:1;position:sticky;top:0;height:calc(100dvh - 150px);width:auto;max-height:none;margin:0}
+  .dhint{grid-row:2;grid-column:1;align-self:start}
+  .dinfo{grid-row:1/span 2;grid-column:2;margin-top:0}
+  .dinfo h2{font-size:26px}
+  .dfoot{padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}
+  .dfoot .add{min-height:46px}
+}
+/* phone: bottom tab bar, one screen at a time */
+.tabbar{display:none}
+@media(max-width:899px){
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:48;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--pine);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 24px -14px #000a}
+  .tabbar button{border:0;background:none;color:#a9c3b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;min-height:60px;font-size:13px;font-weight:600;position:relative}
+  .tabbar svg{width:23px;height:23px}
+  .tabbar [aria-current=page]{color:#fff}
+  .tabbar [aria-current=page] svg{color:var(--blaze)}
+  .tabbar .navcount{position:absolute;top:5px;left:calc(50% + 6px);margin:0}
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  body[data-tab=combo] #library,body[data-tab=library] #combo{display:none}
+  .view{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+  #zones .vback,#plan .vback,#more .vback{display:none}
+  .fbar{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  body.has-fbar{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+  .appbar .links,.installbtn{display:none!important}
+  .appbar .lang{display:flex}
+  .appbar .lang button{min-width:44px;min-height:44px}
+  .lfoot{display:none}
+}
+.installbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #3c6a54;background:none;color:#f3eedf;font-weight:600;font-size:14px}
+.installbtn svg{width:15px;height:15px}
+/* "More" screen */
+.mlist{display:grid;gap:8px;max-width:640px}
+.mitem{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--card);border-radius:14px;padding:12px 14px;min-height:62px;color:inherit;text-decoration:none;box-shadow:0 1px 0 var(--line)}
+.mitem>span{display:flex;flex-direction:column;gap:2px}
+.mitem b{font-weight:600;font-size:16px}
+.mitem small{color:var(--mute);font-size:13.5px}
+.mitem>svg{width:16px;height:16px;flex:none;color:var(--mute)}
+.mitem .lang{background:var(--pine)}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px}
+.switch{flex:none;width:54px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative;padding:0}
+.switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.switch[aria-checked=true]{background:var(--moss)}
+.switch[aria-checked=true] i{transform:translateX(22px)}
+@media(display-mode:standalone){.installbtn,#installRow{display:none!important}}
+</style>
 <header class="appbar">
   <div class="wrap">
-    <a class="brand" href="#combo"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
+    <a class="brand" href="#library"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
     <nav class="links scroll" aria-label="Main">
-      <a href="#combo" data-go-main><span class="en">Combo</span><span class="vi">Combo</span><span class="navcount" data-navcount hidden></span></a>
-      <a href="#library" data-go-main><span class="en">Exercises</span><span class="vi">Bài tập</span></a>
       <a href="#zones"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></a>
       <a href="#plan"><span class="en">Plan</span><span class="vi">Giáo án</span></a>
       <a href="#refs"><span class="en">Reference</span><span class="vi">Tham khảo</span></a>
     </nav>
+    <button type="button" class="installbtn" data-install hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span class="en">Install app</span><span class="vi">Cài ứng dụng</span></button>
     <div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" id="lang-vi" data-l="vi" aria-pressed="false">VI</button><button type="button" id="lang-en" data-l="en" aria-pressed="false">EN</button></div>
-    <button type="button" class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="navcount" data-navcount hidden></span></button>
   </div>
 </header>
-<div class="menu" id="menu" aria-hidden="true">
-  <div class="mback" data-close-menu></div>
-  <div class="msheet" role="dialog" aria-modal="true" aria-label="Menu">
-    <div class="mtop"><a class="brand" href="#combo"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a><button type="button" class="mclose" data-close-menu aria-label="Close menu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg></button></div>
-    <nav class="mnav" aria-label="Menu">
-      <a href="#combo" data-go-main><b><span class="en">Today’s combo</span><span class="vi">Combo hôm nay</span></b><small><span class="en">Build and start your workout</span><span class="vi">Tạo và bắt đầu buổi tập</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <a href="#library" data-go-main><b><span class="en">Exercises</span><span class="vi">Bài tập</span></b><small><span class="en">37 animated exercises and workouts</span><span class="vi">37 bài tập và buổi tập có hoạt ảnh</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <span class="sep"></span>
-      <a href="#zones"><b><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></b><small><span class="en">Work out your Zone 1–5</span><span class="vi">Tính Zone 1–5 của bạn</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <a href="#plan"><b><span class="en">Training plan</span><span class="vi">Giáo án</span></b><small><span class="en">Example week, season phases, rules</span><span class="vi">Tuần mẫu, giai đoạn mùa, nguyên tắc</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-      <a href="#refs"><b><span class="en">Reference</span><span class="vi">Tham khảo</span></b><small><span class="en">Research and sources</span><span class="vi">Nghiên cứu và nguồn</span></small><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
-    </nav>
-    <div class="mlang"><span><span class="en">Language</span><span class="vi">Ngôn ngữ</span></span><div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-l="vi" aria-pressed="false">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
-  </div>
-</div>
 <main class="app">
 <section class="combo" id="combo" aria-labelledby="comboTitle">
   <div class="cart">
@@ -458,15 +611,12 @@ body.has-fbar{padding-bottom:84px}
 </section>
 <section id="library" aria-labelledby="libTitle">
   <div class="wrap">
-    <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2></div>
+    <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2><label class="search" for="q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"><kbd>/</kbd></label><button type="button" class="chip ftoggle" id="fToggle" aria-expanded="false" aria-controls="fm fe"></button></div>
     <div class="filters">
       <div class="frow scroll" id="fm"><span><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span></div>
       <div class="frow scroll" id="fe"><span><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span></div>
       <nav class="secnav scroll" id="secnav" aria-label="Sections"></nav>
       <div class="tools"><span id="count"></span>
-        <button type="button" class="chip ftoggle" id="fToggle" aria-expanded="false" aria-controls="fm fe"></button>
-        <button type="button" class="chip" id="slow" aria-pressed="false"><span class="en">Slow motion</span><span class="vi">Chậm lại</span></button>
-        <button type="button" class="chip" id="pauseAll" aria-pressed="false"><span class="en">Pause all</span><span class="vi">Dừng tất cả</span></button>
       </div>
     </div>
 
@@ -490,9 +640,23 @@ body.has-fbar{padding-bottom:84px}
 
     <p class="empty" id="empty" hidden><span class="en">No exercises match these filters.</span><span class="vi">Không có bài tập nào phù hợp bộ lọc.</span></p>
   </div>
+  <footer class="foot lfoot"><div class="wrap"><b>Train for Trail</b><p><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p></div></footer>
 </section>
+<aside class="detail" id="detail" aria-label="Exercise">
+  <div class="dback" data-close-detail></div>
+  <div class="dsheet" role="dialog" aria-labelledby="dname">
+    <div class="dbar" id="dbar"><span class="dhandle" aria-hidden="true"></span>
+      <button type="button" class="dclose" data-close-detail aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <span class="dpos" id="dpos"></span>
+      <button type="button" class="dnav" id="dprev" aria-label="Previous exercise"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <button type="button" class="dnav" id="dnext" aria-label="Next exercise"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="dscroll" id="dbody"></div>
+    <div class="dfoot" id="dfoot"></div>
+  </div>
+</aside>
 </main>
-<footer class="foot"><div class="wrap"><b>Train for Trail</b><p><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p></div></footer>
+<nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-nav="combo" id="tab-combo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m15 17 2 2 4-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="en">Combo</span><span class="vi">Combo</span></span><span class="navcount" data-navcount hidden></span></button><button type="button" data-nav="library" id="tab-library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span><span class="en">Exercises</span><span class="vi">Bài tập</span></span></button><button type="button" data-nav="zones" id="tab-zones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M5 12h3l1.5-2.5L12 14l1.5-2H19" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="en">Zones</span><span class="vi">Nhịp tim</span></span></button><button type="button" data-nav="plan" id="tab-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="en">Plan</span><span class="vi">Giáo án</span></span></button><button type="button" data-nav="more" id="tab-more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg><span><span class="en">More</span><span class="vi">Thêm</span></span></button></nav>
 
 <section class="view" id="zones" aria-labelledby="zonesTitle" aria-hidden="true">
   <div class="vbar"><button type="button" class="vback" data-close-view><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="en">Back</span><span class="vi">Quay lại</span></button><b id="zonesTitle"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></b></div>
@@ -514,6 +678,19 @@ body.has-fbar{padding-bottom:84px}
       <p class="znote"><span class="en">Well-trained endurance athletes do roughly 80% of their training at low intensity (Zones 1–2) and about 20% hard (Zones 4–5), with two hard sessions a week usually enough.</span><span class="vi">Vận động viên sức bền tập tốt dành khoảng 80% thời gian tập ở cường độ thấp (Zone 1–2) và khoảng 20% ở cường độ cao (Zone 4–5); thường hai buổi nặng mỗi tuần là đủ.</span></p>
       <div class="split" aria-hidden="true"><span class="z2" style="flex:80">80% · Z1–2</span><span class="z5" style="flex:20">20%</span></div>
     </div>
+  </div></div>
+</section>
+
+<section class="view" id="more" aria-labelledby="moreTitle" aria-hidden="true">
+  <div class="vbar"><b id="moreTitle"><span class="en">More</span><span class="vi">Thêm</span></b></div>
+  <div class="vbody"><div class="wrap vin">
+    <div class="mlist">
+      <div class="mitem"><span><b><span class="en">Language</span><span class="vi">Ngôn ngữ</span></b></span><div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-l="vi" aria-pressed="false">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+      <div class="mitem"><span><b><span class="en">Voice guide in workouts</span><span class="vi">Giọng hướng dẫn khi tập</span></b><small><span class="en">Reads the steps of each exercise</span><span class="vi">Đọc các bước của từng bài tập</span></small></span><button type="button" class="switch" id="voiceDefault" role="switch" aria-checked="true" aria-label="Voice guide"><i></i></button></div>
+      <div class="mitem" id="installRow"><span><b><span class="en">Install as an app</span><span class="vi">Cài như ứng dụng</span></b><small id="installHint"><span class="en">Opens full screen from your home screen and works offline.</span><span class="vi">Mở toàn màn hình từ màn hình chính và dùng được khi không có mạng.</span></small></span><button type="button" class="btn small" data-install hidden><span class="en">Install</span><span class="vi">Cài đặt</span></button></div>
+      <a class="mitem" href="#refs"><span><b><span class="en">Reference</span><span class="vi">Tham khảo</span></b><small><span class="en">Research and sources</span><span class="vi">Nghiên cứu và nguồn</span></small></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+    </div>
+    <p class="znote" style="margin-top:22px"><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p>
   </div></div>
 </section>
 

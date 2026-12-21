@@ -17,6 +17,7 @@ const LBL = {
   front: { en: 'Front view', vi: 'Nhìn chính diện' },
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D = { id: null, sheet: false, entry: false, item: null };
 const both = (o, k) => ({ en: esc(o.en[k]), vi: esc(o.vi[k]) });
 
 // ----- heart-rate zones: %HRmax, or Karvonen (% of heart-rate reserve) when resting HR is known
@@ -45,50 +46,57 @@ const setLang = l => {
   root.dataset.lang = l; root.lang = l;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   try { localStorage.setItem('tsl-lang', l); } catch (e) {}
+  const q = document.getElementById('q'); if (q) q.placeholder = l === 'vi' ? 'Tìm bài tập…' : 'Search exercises…';
 };
 setLang(root.dataset.lang === 'vi' ? 'vi' : 'en');
 for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => setLang(b.dataset.l));
 
-// ----- cards
+// ----- exercise list (compact rows) and one detail view: a column on wide screens, a sheet on smaller ones
 const SPK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="currentColor"/><path d="M11 5.2a4 4 0 0 1 0 5.6M12.8 3.4a6.5 6.5 0 0 1 0 9.2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>';
 const pauseIco = '<svg class="pause" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg><svg class="play" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>';
-const card = x => {
+const PLUS = '<svg viewBox="0 0 16 16" class="off" aria-hidden="true"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z" fill="currentColor"/></svg><svg viewBox="0 0 16 16" class="on" aria-hidden="true"><path d="M6 11.2 2.8 8 1.4 9.4 6 14l9-9-1.4-1.4z" fill="currentColor"/></svg>';
+const thumbs = {};
+const thumb = id => thumbs[id] || (thumbs[id] = svgFrame(POSES[id], prep(POSES[id])._f[1] || POSES[id]._f[0]));
+const ztagOf = x => x.z ? `<span class="ztag z${x.z[x.z.length - 1]}" data-z="${x.z.join(',')}">${zLabel(x.z)}</span>` : '';
+const row = x => `<article class="row" id="ex-${x.id}" data-id="${x.id}">
+  <button type="button" class="rmain" data-open="${x.id}"><span class="rth">${thumb(x.id)}</span><span class="rtx"><b>${L2(both(x, 'n'))}</b><span class="rmeta">${ztagOf(x)}${x.mus.slice(0, 2).map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></span><small>${L2(both(x, 'd'))}</small></span></button>
+  <button type="button" class="radd" data-add="${x.id}" aria-pressed="false" aria-label="Add to combo: ${esc(x.en.n)}">${PLUS}</button>
+</article>`;
+for (const sec of document.querySelectorAll('.sec')) {
+  const g = sec.querySelector('.grid'); g.className = 'rows';
+  g.innerHTML = EX.filter(x => x.sec === sec.dataset.sec).map(row).join('');
+}
+const detailHTML = x => {
   const ex = POSES[x.id];
   const steps = x.en.s.map((s, i) => `<li>${L2({ en: esc(s), vi: esc(x.vi.s[i]) })}</li>`).join('');
-  return `<article class="card" id="ex-${x.id}" data-id="${x.id}">
-    <button type="button" class="stage" aria-pressed="false" aria-label="Play or pause animation: ${esc(x.en.n)}">
-      ${svgFrame(ex, prep(ex)._f[1] || ex._f[0])}
-      ${ex.view === 'front' ? `<span class="vlabel">${L2(LBL.front)}</span>` : ''}
-      <span class="pp">${pauseIco}</span>
-    </button>
-    <div class="cbody">
-      <div class="ctitle"><h3>${L2(both(x, 'n'))}</h3><button type="button" class="listen" id="say-${x.id}" data-say="${x.id}" aria-pressed="false" aria-label="Listen to instructions">${SPK}<span>${L2({ en: 'Listen', vi: 'Nghe' })}</span></button></div>
-      <div class="tags">${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}" data-z="${x.z.join(',')}">${zLabel(x.z)}</span>` : ''}${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span></div>
-      <div><span class="lbl">${L2(LBL.how)}</span><ol>${steps}</ol></div>
-      <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}</p>
-      <button type="button" class="mbtn" id="more-${x.id}" aria-expanded="false" aria-controls="moreb-${x.id}">${L2({ en: 'Why it helps, cues, easier or harder', vi: 'Vì sao cần, lưu ý, dễ hơn / khó hơn' })}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-      <div class="more" id="moreb-${x.id}" inert><div>
-      <p><span class="lbl">${L2(LBL.why)}</span>${L2(both(x, 'w'))}</p>
-      <p class="cue"><span class="lbl">${L2(LBL.cue)}</span>${L2(both(x, 'c'))}</p>
-      <p class="prog"><span class="lbl">${L2(LBL.prog)}</span>${L2(both(x, 'p'))}</p>
-      </div></div>
-      <button type="button" class="add" id="add-${x.id}" data-add="${x.id}" aria-pressed="false"><svg viewBox="0 0 16 16" class="off"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z" fill="currentColor"/></svg><svg viewBox="0 0 16 16" class="on"><path d="M6 11.2 2.8 8 1.4 9.4 6 14l9-9-1.4-1.4z" fill="currentColor"/></svg>${L2({ en: '<span class="off">Add to combo</span><span class="on">In your combo</span>', vi: '<span class="off">Thêm vào combo</span><span class="on">Đã có trong combo</span>' })}</button>
-    </div></article>`;
+  return `<button type="button" class="dstage" id="dstage" aria-pressed="false" aria-label="Play or pause animation: ${esc(x.en.n)}">${svgFrame(ex, prep(ex)._f[1] || ex._f[0])}${ex.view === 'front' ? `<span class="vlabel">${L2(LBL.front)}</span>` : ''}<span class="pp">${pauseIco}</span></button>
+  <p class="dhint">${L2({ en: 'Tap to pause · swipe for the next exercise', vi: 'Chạm để dừng · vuốt để sang bài khác' })}</p>
+  <div class="dinfo">
+    <div class="dtitle"><h2 id="dname">${L2(both(x, 'n'))}</h2><button type="button" class="listen" data-say="${x.id}" aria-pressed="false" aria-label="Listen to instructions">${SPK}<span>${L2({ en: 'Listen', vi: 'Nghe' })}</span></button></div>
+    <div class="tags">${ztagOf(x)}${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span><button type="button" class="chip" id="slow" aria-pressed="${speed !== 1}">${L2({ en: 'Slow motion', vi: 'Chậm lại' })}</button></div>
+    <div><span class="lbl">${L2(LBL.how)}</span><ol>${steps}</ol></div>
+    <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}</p>
+    <p><span class="lbl">${L2(LBL.why)}</span>${L2(both(x, 'w'))}</p>
+    <p class="cue"><span class="lbl">${L2(LBL.cue)}</span>${L2(both(x, 'c'))}</p>
+    <p class="prog"><span class="lbl">${L2(LBL.prog)}</span>${L2(both(x, 'p'))}</p>
+  </div>`;
 };
-for (const sec of document.querySelectorAll('.sec')) {
-  sec.querySelector('.grid').innerHTML = EX.filter(x => x.sec === sec.dataset.sec).map(card).join('');
-}
+const detailFoot = x => `<button type="button" class="add" data-add="${x.id}" aria-pressed="false">${PLUS}${L2({ en: '<span class="off">Add to combo</span><span class="on">In your combo · tap to remove</span>', vi: '<span class="off">Thêm vào combo</span><span class="on">Đã có trong combo · chạm để bỏ</span>' })}</button>`;
 
-// ----- filters
-const F = { m: 'all', e: 'all' };
+// ----- filters and search (muscle and equipment filters are remembered on this device)
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const F = Object.assign({ m: 'all', e: 'all' }, store.get('tsl-filt', {}), { q: '' });
+if (F.m !== 'all' && !MUSN[F.m]) F.m = 'all';
+if (F.e !== 'all' && !EQN[F.e]) F.e = 'all';
 const chips = (id, key, map) => {
   const row = document.getElementById(id);
   row.insertAdjacentHTML('beforeend', [['all', { en: 'All', vi: 'Tất cả' }], ...Object.entries(map)]
-    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === 'all'}">${L2(v)}</button>`).join(''));
+    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === F[key]}">${L2(v)}</button>`).join(''));
   row.addEventListener('click', ev => {
     const b = ev.target.closest('.chip'); if (!b) return;
     F[key] = b.dataset.k;
     for (const c of row.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === b));
+    store.set('tsl-filt', { m: F.m, e: F.e });
     apply();
   });
 };
@@ -97,25 +105,34 @@ chips('fe', 'e', EQN);
 const countEl = document.getElementById('count');
 const fBtn = document.getElementById('fToggle'), fBox = document.querySelector('.filters');
 fBtn.addEventListener('click', () => { const o = !fBox.classList.contains('open'); fBox.classList.toggle('open', o); fBtn.setAttribute('aria-expanded', String(o)); });
+// search ignores Vietnamese accents, so "cau thang" finds "cầu thang"
+const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const hay = Object.fromEntries(EX.map(x => [x.id, fold([x.en.n, x.vi.n, ...x.mus.flatMap(m => [MUSN[m].en, MUSN[m].vi]), ...x.eq.flatMap(e => [EQN[e].en, EQN[e].vi])].join(' '))]));
+const qEl = document.getElementById('q');
+setLang(root.dataset.lang === 'vi' ? 'vi' : 'en');
+qEl.addEventListener('input', () => { F.q = qEl.value; apply(); });
+const visibleIds = () => EX.filter(x => !document.getElementById('ex-' + x.id).hidden).map(x => x.id);
 function apply() {
-  let n = 0;
+  let n = 0; const words = fold(F.q).split(/\s+/).filter(Boolean);
   for (const x of EX) {
-    const ok = (F.m === 'all' || x.mus.includes(F.m)) && (F.e === 'all' || x.eq.includes(F.e));
+    const ok = (F.m === 'all' || x.mus.includes(F.m)) && (F.e === 'all' || x.eq.includes(F.e)) && words.every(w => hay[x.id].includes(w));
     document.getElementById('ex-' + x.id).hidden = !ok;
     if (ok) n++;
   }
-  for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.card:not([hidden])');
+  for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.row:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
   const act = (F.m !== 'all') + (F.e !== 'all');
   fBtn.innerHTML = L2({ en: 'Filters', vi: 'Bộ lọc' }) + (act ? ` <span class="navcount">${act}</span>` : '');
+  updateDetailNav();
+}
+function clearFilters() {
+  F.m = F.e = 'all'; F.q = ''; qEl.value = '';
+  for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all'));
+  store.set('tsl-filt', { m: 'all', e: 'all' }); apply();
 }
 apply();
-document.getElementById('library').addEventListener('click', ev => {
-  const b = ev.target.closest('.mbtn'); if (!b) return;
-  const open = b.getAttribute('aria-expanded') !== 'true', box = document.getElementById(b.getAttribute('aria-controls'));
-  b.setAttribute('aria-expanded', String(open)); box.classList.toggle('open', open); box.inert = !open;
-});
+if (F.m !== 'all' || F.e !== 'all') { fBox.classList.add('open'); fBtn.setAttribute('aria-expanded', 'true'); }
 
 // section intros are clamped to two lines on phones; tap to read the rest
 for (const p of document.querySelectorAll('.sechead p')) {
@@ -124,27 +141,36 @@ for (const p of document.querySelectorAll('.sechead p')) {
   p.addEventListener('click', t); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
 }
 
-// ----- views (heart-rate zones, plan, reference) open only when chosen; the main screen is combo + exercises
-const VIEWS = ['zones', 'plan', 'refs'];
+// ----- views (heart-rate zones, plan, reference, more) open only when chosen; the main screen is combo + exercises
+const VIEWS = ['zones', 'plan', 'refs', 'more'];
+const wide = matchMedia('(min-width:1200px)'), phone = matchMedia('(max-width:899px)');
 let viewFocus = null;
+const lockScroll = () => { document.body.style.overflow = (document.querySelector('.view.open') || D.sheet || !document.getElementById('player').hidden) ? 'hidden' : ''; };
 function showView(id) {
   for (const v of VIEWS) {
     const el = document.getElementById(v), on = v === id;
     el.classList.toggle('open', on); el.setAttribute('aria-hidden', String(!on)); el.inert = !on;
   }
   for (const a of document.querySelectorAll('.links a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id);
-  if (id) { viewFocus = viewFocus || document.activeElement; document.body.style.overflow = 'hidden'; setTimeout(() => { const b = document.querySelector(`#${id} .vback`); b && b.focus(); }, 60); }
-  else if (document.getElementById('player').hidden) { document.body.style.overflow = ''; if (viewFocus && viewFocus.focus) viewFocus.focus(); viewFocus = null; }
+  if (id) { viewFocus = viewFocus || document.activeElement; setTimeout(() => { const b = document.querySelector(`#${id} .vback`); if (b && b.offsetParent) b.focus(); }, 60); }
+  else if (viewFocus) { if (viewFocus.focus && !phone.matches) viewFocus.focus(); viewFocus = null; }
+  lockScroll(); syncTabs(); if (typeof fbarUpdate === 'function') fbarUpdate();
 }
-function route() {
+function route(ev) {
   const h = location.hash.slice(1);
+  if (h.startsWith('ex-') && byId[h.slice(3)]) {
+    showView(null);
+    if (ev) D.entry = true; // reached by navigation, so Back closes the sheet
+    return openDetail(h.slice(3), { route: true, keep: !ev });
+  }
+  if (D.sheet) closeDetail({ route: true });
   const v = h === 'why' || h === 'sources' ? 'refs' : h;
-  closeMenu(true);
   showView(VIEWS.includes(v) ? v : null);
   if (h === 'sources') setTimeout(() => document.getElementById('sources').scrollIntoView({ block: 'start' }), 450);
 }
 function closeView() {
-  if (VIEWS.includes(location.hash.slice(1)) || location.hash === '#why' || location.hash === '#sources') history.replaceState(null, '', location.pathname + location.search);
+  const h = location.hash.slice(1);
+  if (VIEWS.includes(h) || h === 'why' || h === 'sources') history.replaceState(null, '', location.pathname + location.search);
   showView(null);
 }
 for (const v of VIEWS) document.getElementById(v).inert = true;
@@ -152,26 +178,151 @@ document.addEventListener('click', ev => { if (ev.target.closest('[data-close-vi
 addEventListener('hashchange', route);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.view.open') && document.getElementById('player').hidden) closeView(); });
 
-// ----- mobile menu
-const menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
-menu.inert = true;
-function openMenu() { menu.classList.add('open'); menu.setAttribute('aria-hidden', 'false'); menu.inert = false; menuBtn.setAttribute('aria-expanded', 'true'); setTimeout(() => menu.querySelector('.mclose').focus(), 60); }
-function closeMenu(silent) {
-  if (!menu.classList.contains('open')) return;
-  menu.classList.remove('open'); menu.setAttribute('aria-hidden', 'true'); menu.inert = true; menuBtn.setAttribute('aria-expanded', 'false');
-  if (!silent) menuBtn.focus();
+// ----- phone tabs: Combo and Exercises are screens of the main page; Zones, Plan and More are views
+const TABS = ['combo', 'library'];
+const tabScroll = {};
+function setTab(t, opts = {}) {
+  const prev = document.body.dataset.tab;
+  if (prev && prev !== t) tabScroll[prev] = scrollY;
+  document.body.dataset.tab = t; store.set('tsl-tab', t);
+  if (phone.matches && prev !== t && !opts.keepScroll) scrollTo({ top: tabScroll[t] || 0, behavior: 'instant' });
+  syncTabs(); if (typeof fbarUpdate === 'function') fbarUpdate();
 }
-menuBtn.addEventListener('click', openMenu);
-menu.addEventListener('click', ev => {
-  if (ev.target.closest('[data-close-menu]')) return closeMenu();
-  const a = ev.target.closest('a'); if (a) closeMenu(true);
+function syncTabs() {
+  const v = document.querySelector('.view.open');
+  const cur = v ? (v.id === 'refs' ? 'more' : v.id) : document.body.dataset.tab;
+  for (const b of document.querySelectorAll('[data-nav]')) { if (b.dataset.nav === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+}
+document.body.dataset.tab = TABS.includes(store.get('tsl-tab', 'library')) ? store.get('tsl-tab', 'library') : 'library';
+document.getElementById('tabbar').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-nav]'); if (!b) return;
+  const t = b.dataset.nav;
+  if (TABS.includes(t)) {
+    const again = !document.querySelector('.view.open') && document.body.dataset.tab === t;
+    closeView(); if (D.sheet) closeDetail();
+    if (again) scrollTo({ top: 0, behavior: 'smooth' }); else setTab(t);
+  } else {
+    if (D.sheet) closeDetail();
+    if (location.hash === '#' + t) return;
+    if (document.querySelector('.view.open')) history.replaceState(null, '', '#' + t), route(); else location.hash = t;
+  }
 });
-addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) closeMenu(); });
 // links to the main screen close any open view first
 document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go-main]'); if (!a) return;
-  ev.preventDefault(); closeMenu(true); closeView();
+  ev.preventDefault(); closeView();
+  if (phone.matches) setTab('library', { keepScroll: true });
   const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ block: 'start' });
+});
+
+// ----- exercise detail
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dEl = document.getElementById('detail'), dBody = document.getElementById('dbody'), dFoot = document.getElementById('dfoot'), dSheet = dEl.querySelector('.dsheet');
+function renderDetail(id) {
+  const x = byId[id]; D.id = id;
+  dBody.innerHTML = detailHTML(x); dFoot.innerHTML = detailFoot(x); dBody.scrollTop = 0;
+  const st = document.getElementById('dstage');
+  D.item = { id, ex: POSES[id], svg: st.querySelector('svg'), st, paused: reduce, t: 0 };
+  st.setAttribute('aria-pressed', String(D.item.paused));
+  st.addEventListener('click', () => { if (swipe.moved) return; D.item.paused = !D.item.paused; st.setAttribute('aria-pressed', String(D.item.paused)); });
+  for (const r of document.querySelectorAll('.row.sel')) r.classList.remove('sel');
+  const r = document.getElementById('ex-' + id); r.classList.add('sel');
+  for (const b of dFoot.querySelectorAll('[data-add]')) b.setAttribute('aria-pressed', String(combo.includes(id)));
+  if (VO.busy) stopVoice();
+  store.set('tsl-sel', id); updateDetailNav();
+}
+function updateDetailNav() {
+  if (!D.id) return;
+  const ids = visibleIds(), k = ids.indexOf(D.id);
+  document.getElementById('dprev').disabled = k <= 0;
+  document.getElementById('dnext').disabled = k < 0 || k >= ids.length - 1;
+  document.getElementById('dpos').textContent = k < 0 ? '' : `${k + 1} / ${ids.length}`;
+}
+function openDetail(id, opts = {}) {
+  if (!byId[id]) return;
+  if (document.getElementById('ex-' + id).hidden && !opts.keep) clearFilters();
+  renderDetail(id);
+  if (wide.matches) {
+    if (location.hash !== '#ex-' + id) history.replaceState(null, '', '#ex-' + id);
+    const r = document.getElementById('ex-' + id), lib = document.getElementById('library');
+    const rb = r.getBoundingClientRect(), lb = lib.getBoundingClientRect();
+    if (rb.top < lb.top + 150 || rb.bottom > lb.bottom - 10) r.scrollIntoView({ block: 'nearest' });
+    if (opts.focus) document.getElementById('dname').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  if (!opts.route) {
+    if (D.sheet) history.replaceState(null, '', '#ex-' + id);
+    else { history.pushState(null, '', '#ex-' + id); D.entry = true; }
+  }
+  if (!D.sheet) {
+    D.sheet = true; D.back = document.activeElement;
+    dEl.classList.add('open'); dEl.inert = false; dEl.setAttribute('aria-hidden', 'false');
+    lockScroll(); fbarUpdate();
+    setTimeout(() => { const c = dEl.querySelector('.dclose'); c && c.focus({ preventScroll: true }); }, 80);
+  }
+}
+function closeDetail(opts = {}) {
+  if (!D.sheet) return;
+  if (!opts.route && location.hash.startsWith('#ex-')) {
+    if (D.entry) { D.entry = false; history.back(); return; } // the hashchange closes the sheet
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  D.sheet = false; D.entry = false;
+  dEl.classList.remove('open'); dEl.inert = true; dEl.setAttribute('aria-hidden', 'true'); dSheet.style.transform = '';
+  if (VO.busy) stopVoice();
+  lockScroll(); fbarUpdate();
+  const r = document.querySelector(`#ex-${D.id} .rmain`); if (r) r.focus({ preventScroll: true });
+}
+function stepDetail(d) {
+  const ids = visibleIds(), k = ids.indexOf(D.id) + d;
+  if (k >= 0 && k < ids.length) openDetail(ids[k]);
+}
+function layoutDetail() {
+  if (wide.matches) {
+    D.sheet = false; dEl.classList.remove('open'); dEl.inert = false; dEl.removeAttribute('aria-hidden');
+    if (!D.id) { const h = location.hash.slice(4); const s = store.get('tsl-sel', ''); renderDetail(byId[h] ? h : byId[s] ? s : visibleIds()[0] || EX[0].id); }
+  } else if (!D.sheet) { dEl.inert = true; dEl.setAttribute('aria-hidden', 'true'); }
+  lockScroll();
+}
+wide.addEventListener('change', layoutDetail);
+document.getElementById('dprev').addEventListener('click', () => stepDetail(-1));
+document.getElementById('dnext').addEventListener('click', () => stepDetail(1));
+dEl.addEventListener('click', ev => { if (ev.target.closest('[data-close-detail]')) closeDetail(); });
+document.getElementById('library').addEventListener('click', ev => { const b = ev.target.closest('[data-open]'); if (b) openDetail(b.dataset.open, { focus: true }); });
+// swipe down on the sheet's top bar to close; swipe sideways on the animation for the next exercise
+const swipe = { moved: false };
+const dBar = document.getElementById('dbar');
+dBar.addEventListener('pointerdown', e => {
+  if (!D.sheet || !phone.matches || e.target.closest('button')) return;
+  const y0 = e.clientY, t0 = performance.now(); let dy = 0;
+  dSheet.classList.add('drag'); dBar.setPointerCapture(e.pointerId);
+  const mv = ev => { dy = Math.max(0, ev.clientY - y0); dSheet.style.transform = `translateY(${dy}px)`; };
+  const up = () => {
+    dBar.removeEventListener('pointermove', mv); dBar.removeEventListener('pointerup', up); dBar.removeEventListener('pointercancel', up);
+    dSheet.classList.remove('drag');
+    const fast = dy > 40 && dy / (performance.now() - t0) > 0.5;
+    if (dy > 110 || fast) closeDetail(); else dSheet.style.transform = '';
+  };
+  dBar.addEventListener('pointermove', mv); dBar.addEventListener('pointerup', up); dBar.addEventListener('pointercancel', up);
+});
+dBody.addEventListener('touchstart', e => {
+  const st = e.target.closest('.dstage'); if (!st) return;
+  const t = e.touches[0]; swipe.x = t.clientX; swipe.y = t.clientY; swipe.moved = false; swipe.on = true;
+}, { passive: true });
+dBody.addEventListener('touchend', e => {
+  if (!swipe.on) return; swipe.on = false;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swipe.moved = true; stepDetail(dx < 0 ? 1 : -1); setTimeout(() => { swipe.moved = false; }, 400); }
+});
+// keyboard: "/" to search, arrow keys to move through the list, Esc to close
+addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (!document.getElementById('player').hidden || document.querySelector('.view.open')) return;
+  if (e.key === '/' && !typing) { e.preventDefault(); if (phone.matches) setTab('library', { keepScroll: true }); qEl.focus(); qEl.select(); return; }
+  if (e.key === 'Escape' && typing && document.activeElement === qEl) { if (qEl.value) { qEl.value = ''; F.q = ''; apply(); } else qEl.blur(); return; }
+  if (e.key === 'Escape' && D.sheet) return closeDetail();
+  if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'j' || e.key === 'k') && (wide.matches || D.sheet)) { e.preventDefault(); stepDetail(e.key === 'ArrowDown' || e.key === 'j' ? 1 : -1); }
 });
 
 // ----- section shortcuts
@@ -191,57 +342,38 @@ document.getElementById('sessions').innerHTML = SESS.map(s => `<div class="sess"
   s.items.map(([id, r]) => `<li><a href="#ex-${id}" data-go="${id}">${L2(both(byId[id], 'n'))}</a> <span class="r">${typeof r === 'string' ? r : L2(r)}</span></li>`).join('')}</ol><button type="button" class="load" data-load="${SESS.indexOf(s)}">${L2({ en: 'Load as today’s combo', vi: 'Dùng làm combo hôm nay' })}</button></div>`).join('');
 document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go]'); if (!a) return;
-  ev.preventDefault(); closeView();
-  const el = document.getElementById('ex-' + a.dataset.go);
-  if (el.hidden) { F.m = F.e = 'all'; for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all')); apply(); }
-  requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
-  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
+  ev.preventDefault();
+  closeView();
+  if (phone.matches) setTab('library', { keepScroll: true });
+  openDetail(a.dataset.go, { focus: true });
 });
 
-// ----- animation
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let speed = 1, allPaused = reduce;
-const live = new Map();
-const vis = new Set();
-for (const el of document.querySelectorAll('.card')) {
-  const id = el.dataset.id, st = el.querySelector('.stage');
-  const item = { id, ex: POSES[id], svg: st.querySelector('svg'), st, paused: reduce, t: 0 };
-  live.set(el, item);
-  st.setAttribute('aria-pressed', String(item.paused));
-  st.addEventListener('click', () => { item.paused = !item.paused; st.setAttribute('aria-pressed', String(item.paused)); });
-}
-const io = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? vis.add(live.get(e.target)) : vis.delete(live.get(e.target)); }, { rootMargin: '100px' });
-for (const el of live.keys()) io.observe(el);
+// ----- animation: the list shows still thumbnails; only the open exercise, the player and the banner move
+let speed = 1;
 const hero = document.getElementById('heroRunner');
 const heroEx = POSES.run;
 const inner = (ex, pose) => { const s = svgFrame(ex, pose); return s.slice(s.indexOf('>') + 1, -6); };
 hero.innerHTML = inner(heroEx, prep(heroEx)._f[0]).replace(/<line class="ground"[^>]*\/>/, '');
-let last = performance.now(), acc = 0, heroT = 0;
-const pa = document.getElementById('pauseAll'), sl = document.getElementById('slow');
-pa.setAttribute('aria-pressed', String(allPaused));
-pa.addEventListener('click', () => {
-  allPaused = !allPaused; pa.setAttribute('aria-pressed', String(allPaused));
-  for (const it of live.values()) { it.paused = allPaused; it.st.setAttribute('aria-pressed', String(allPaused)); }
+let last = performance.now(), acc = 0, heroT = 0, heroSeen = true;
+new IntersectionObserver(es => { heroSeen = es[0].isIntersecting; }).observe(hero);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('#slow'); if (!b) return;
+  speed = speed === 1 ? 0.5 : 1; b.setAttribute('aria-pressed', String(speed !== 1));
 });
-sl.addEventListener('click', () => { speed = speed === 1 ? 0.5 : 1; sl.setAttribute('aria-pressed', String(speed !== 1)); });
 function tick(now) {
   const dt = Math.min(100, now - last); last = now; acc += dt;
-  if (acc >= 33) {
-    for (const it of vis) {
-      if (it.paused || it.st.closest('[hidden]')) continue;
-      it.t += acc * speed;
-      it.svg.innerHTML = inner(it.ex, poseAt(it.ex, it.t));
-    }
+  if (acc >= 33 && !document.hidden) {
+    const it = D.item;
+    if (it && !it.paused && !reduce && (wide.matches || D.sheet) && pl.hidden) { it.t += acc * speed; it.svg.innerHTML = inner(it.ex, poseAt(it.ex, it.t)); }
     if (!reduce && !pl.hidden && cur() && $id('pdone').hidden) { P.t += acc * speed; pSvg.innerHTML = inner(POSES[cur().id], poseAt(POSES[cur().id], P.t)); }
-    if (!reduce) { heroT += acc; hero.innerHTML = inner(heroEx, poseAt(heroEx, heroT)).replace(/<line class="ground"[^>]*\/>/, ''); }
+    if (!reduce && heroSeen && pl.hidden) { heroT += acc; hero.innerHTML = inner(heroEx, poseAt(heroEx, heroT)).replace(/<line class="ground"[^>]*\/>/, ''); }
     acc = 0;
-  }
+  } else if (acc >= 33) acc = 0;
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
 // ----- combo
-const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 // ----- voice: VieNeu clips in audio/<lang>/<id>.mp3, browser speech as a fallback
 const VO = { on: store.get('tsl-voice', true), el: new Audio(), q: [], busy: false, src: '', ext: ['mp3', 'wav'] };
 VO.el.preload = 'auto';
@@ -281,7 +413,7 @@ function browserSay(item) {
   speechSynthesis.speak(u);
 }
 function markSaying(id) { for (const b of document.querySelectorAll('[data-say]')) b.setAttribute('aria-pressed', String(b.dataset.say === id)); }
-document.getElementById('library').addEventListener('click', ev => {
+document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-say]'); if (!b) return;
   if (b.getAttribute('aria-pressed') === 'true') return stopVoice();
   say([b.dataset.say]); markSaying(b.dataset.say);
@@ -353,8 +485,6 @@ document.getElementById('genBtn').addEventListener('click', () => {
   const c = document.getElementById('combo'); c.scrollTo({ top: 0, behavior: 'smooth' }); c.scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
 const ico = { up: '<svg viewBox="0 0 14 14"><path d="M7 3 2 8.5h10z" fill="currentColor"/></svg>', down: '<svg viewBox="0 0 14 14"><path d="M7 11 2 5.5h10z" fill="currentColor"/></svg>', x: '<svg viewBox="0 0 14 14"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg>' };
-const thumbs = {};
-const thumb = id => thumbs[id] || (thumbs[id] = svgFrame(POSES[id], prep(POSES[id])._f[1] || POSES[id]._f[0]));
 const totalMin = () => FMT.mode === 'circuit'
   ? 5 + Math.round((FMT.rounds * combo.length * 80 + (FMT.rounds - 1) * 90) / 60)
   : 5 + combo.reduce((a, id) => a + minsOf(byId[id]), 0);
@@ -373,14 +503,14 @@ document.getElementById('fmt').addEventListener('click', ev => {
 function saveCombo() { store.set('tsl-combo', combo); renderCombo(); }
 function renderCombo() {
   const list = document.getElementById('clist');
-  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : ''}${L2(doseNow(x))}</small></div>
+  list.innerHTML = combo.map((id, i) => { const x = byId[id]; return `<li><a class="th" href="#ex-${id}" data-go="${id}" aria-label="${esc(x.en.n)}">${thumb(id)}</a><div><b>${L2(both(x, 'n'))}</b><small>${x.z ? `<span class="ztag z${x.z[x.z.length - 1]}">${zLabel(x.z)}</span> ` : ''}${L2(doseNow(x))}</small></div>
     <div class="ibtn"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>${ico.up}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i < combo.length - 1 ? '' : 'disabled'}>${ico.down}</button><button type="button" data-rm="${i}" aria-label="Remove">${ico.x}</button></div></li>`; }).join('');
   const has = combo.length > 0;
   renderFmt(); document.getElementById('fmt').hidden = !has;
   document.getElementById('cempty').hidden = has;
   for (const id of ['startBtn', 'copyBtn', 'clearBtn', 'addMore', 'cnote']) document.getElementById(id).hidden = !has;
   const circ = FMT.mode === 'circuit';
-  const meta = has ? { en: `${combo.length} exercises${circ ? ` × ${FMT.rounds} rounds` : ''} · about ${totalMin()} min`, vi: `${combo.length} bài${circ ? ` × ${FMT.rounds} vòng` : ''} · khoảng ${totalMin()} phút` } : { en: '', vi: '' };
+  const meta = has ? { en: `${combo.length} exercise${combo.length > 1 ? 's' : ''}${circ ? ` × ${FMT.rounds} rounds` : ''} · about ${totalMin()} min`, vi: `${combo.length} bài${circ ? ` × ${FMT.rounds} vòng` : ''} · khoảng ${totalMin()} phút` } : { en: '', vi: '' };
   document.getElementById('cmeta').innerHTML = L2(meta);
   document.getElementById('fbarTxt').innerHTML = L2({ en: `Combo · ${meta.en}`, vi: `Combo · ${meta.vi}` });
   for (const nc of document.querySelectorAll('[data-navcount]')) { nc.hidden = !has; nc.textContent = combo.length; }
@@ -393,14 +523,14 @@ document.getElementById('clist').addEventListener('click', ev => {
   else { const i = +b.dataset.i, j = i + +b.dataset.mv; [combo[i], combo[j]] = [combo[j], combo[i]]; }
   saveCombo();
 });
-document.getElementById('library').addEventListener('click', ev => {
+document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-add]'); if (!b) return;
   const id = b.dataset.add;
   combo = combo.includes(id) ? combo.filter(c => c !== id) : [...combo, id];
   saveCombo();
 });
 document.getElementById('clearBtn').addEventListener('click', () => { combo = []; saveCombo(); });
-document.getElementById('addMore').addEventListener('click', () => document.getElementById('library').scrollIntoView());
+document.getElementById('addMore').addEventListener('click', () => { if (phone.matches) setTab('library'); else if (wide.matches) qEl.focus(); else document.getElementById('library').scrollIntoView(); });
 document.getElementById('copyBtn').addEventListener('click', async ev => {
   const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
   const head = (l === 'vi' ? 'Combo hôm nay' : 'Today’s combo') + (FMT.mode === 'circuit' ? (l === 'vi' ? ` — circuit ${FMT.rounds} vòng` : ` — circuit, ${FMT.rounds} rounds`) : '');
@@ -414,9 +544,9 @@ document.getElementById('copyBtn').addEventListener('click', async ev => {
 const fbar = document.getElementById('fbar'), comboEl = document.getElementById('combo');
 let comboSeen = true;
 new IntersectionObserver(es => { comboSeen = es[0].isIntersecting; fbarUpdate(); }).observe(document.getElementById('clist'));
-function openCombo() { closeMenu(true); closeView(); comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
+function openCombo() { closeView(); if (D.sheet) closeDetail(); if (phone.matches) { setTab('combo'); scrollTo({ top: 0, behavior: 'instant' }); } else comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
 document.addEventListener('click', ev => { if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); } });
-function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
+function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || wide.matches || D.sheet || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
 
 // ----- workout player: a plan of steps (straight sets, or rounds of a circuit)
 const P = { j: 0, plan: [], rest: 0, timer: null, t: 0, restLen: store.get('tsl-rest', 0), heard: new Set() };
@@ -449,7 +579,7 @@ function openPlayer() {
   $id('pmain').hidden = false; $id('pdone').hidden = true; $id('pfoot').hidden = false;
   showEx(); $id('pclose').focus(); sayIfNew();
 }
-function closePlayer() { stopVoice(); stopRest(); pl.hidden = true; document.body.style.overflow = ''; fbarUpdate(); }
+function closePlayer() { stopVoice(); stopRest(); pl.hidden = true; lockScroll(); fbarUpdate(); }
 function showEx() {
   const st = cur(), x = byId[st.id], circ = FMT.mode === 'circuit';
   $id('pcount').innerHTML = circ
@@ -521,7 +651,11 @@ $id('pprev').addEventListener('click', () => { if (P.j === 0) return; const s0 =
 $id('pnextBtn').addEventListener('click', () => jumpTo(nextBlock()));
 const vbtn = $id('pvoiceBtn');
 vbtn.setAttribute('aria-pressed', String(VO.on));
-vbtn.addEventListener('click', () => { VO.on = !VO.on; store.set('tsl-voice', VO.on); vbtn.setAttribute('aria-pressed', String(VO.on)); if (VO.on) say([cur().id]); else stopVoice(); });
+vbtn.addEventListener('click', () => { setVoice(!VO.on); if (VO.on) say([cur().id]); else stopVoice(); });
+const vdef = $id('voiceDefault');
+function setVoice(on) { VO.on = on; store.set('tsl-voice', on); vbtn.setAttribute('aria-pressed', String(on)); vdef.setAttribute('aria-checked', String(on)); }
+vdef.addEventListener('click', () => setVoice(!VO.on));
+setVoice(VO.on);
 $id('preplay').addEventListener('click', () => say([cur().id]));
 try { speechSynthesis.getVoices(); } catch (e) {}
 $id('pclose').addEventListener('click', closePlayer);
@@ -568,7 +702,23 @@ const WEEK = [
   { k: 'low', en: ['Sun', 'Recovery run, Zone 1–2'], vi: ['Chủ nhật', 'Chạy hồi phục, Zone 1–2'], go: 'zone2' },
 ];
 document.getElementById('week').innerHTML = WEEK.map(d => `<div class="day ${d.k}"><b>${L2({ en: d.en[0], vi: d.vi[0] })}</b><p>${d.go ? `<a href="#ex-${d.go}" data-go="${d.go}">${L2({ en: d.en[1], vi: d.vi[1] })}</a>` : L2({ en: d.en[1], vi: d.vi[1] })}${d.also ? `<br>+ ${L2({ en: d.also[0], vi: d.also[1] })}` : ''}</p></div>`).join('');
+layoutDetail();
 route();
+if (!wide.matches && !D.id) { const s0 = store.get('tsl-sel', ''); if (byId[s0]) document.getElementById('ex-' + s0).classList.add('sel'); }
+
+// ----- install as an app: the browser's own prompt where offered, otherwise a short how-to
+let installEv = null;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (isIOS && !standalone) $id('installHint').innerHTML = L2({ en: 'In Safari, tap Share, then “Add to Home Screen”. It opens full screen and works offline.', vi: 'Trong Safari, chạm Chia sẻ rồi chọn “Thêm vào MH chính”. Ứng dụng mở toàn màn hình và dùng được khi không có mạng.' });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; for (const b of document.querySelectorAll('[data-install]')) b.hidden = false; });
+addEventListener('appinstalled', () => { installEv = null; for (const b of document.querySelectorAll('[data-install]')) b.hidden = true; });
+document.addEventListener('click', async ev => {
+  if (!ev.target.closest('[data-install]') || !installEv) return;
+  installEv.prompt(); try { await installEv.userChoice; } catch (e) {}
+  installEv = null; for (const b of document.querySelectorAll('[data-install]')) b.hidden = true;
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 // ----- Markdown export: every exercise, in the current language
 addEventListener('claude:export', e => {
