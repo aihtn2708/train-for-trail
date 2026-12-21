@@ -507,10 +507,15 @@ button.switch{width:62px;height:44px;background:none!important}
   .dfoot{padding-block:6px max(6px,env(safe-area-inset-bottom,0px))}
   .dfoot .add{min-height:46px}
 }
+.zlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.rjump{display:flex;gap:8px;margin:0 0 18px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.rjump a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.rpart{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);scroll-margin-top:70px}
+#refs-top,#sources{scroll-margin-top:70px}
 /* phone: bottom tab bar, one screen at a time */
 .tabbar{display:none}
 @media(max-width:899px){
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:48;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--pine);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 24px -14px #000a}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:48;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--pine);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 24px -14px #000a}
   .tabbar button{border:0;background:none;color:#a9c3b3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px 6px;min-height:60px;font-size:13px;font-weight:600;position:relative}
   .tabbar svg{width:23px;height:23px}
   .tabbar [aria-current=page]{color:#fff}
@@ -519,7 +524,7 @@ button.switch{width:62px;height:44px;background:none!important}
   body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   body[data-tab=combo] #library,body[data-tab=library] #combo{display:none}
   .view{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
-  #zones .vback,#plan .vback,#more .vback{display:none}
+  #plan .vback,#more .vback{display:none}
   .fbar{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   body.has-fbar{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
   .appbar .links,.installbtn{display:none!important}
@@ -548,7 +553,6 @@ button.switch{width:62px;height:44px;background:none!important}
   <div class="wrap">
     <a class="brand" href="#library"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 11 5l5 8 4-5 9 13Z" fill="#ff5a36"/><path d="M11 5l3 5-3 2-2-3Z" fill="#fff8"/></svg><span>Train for Trail</span></a>
     <nav class="links scroll" aria-label="Main">
-      <a href="#zones"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></a>
       <a href="#plan"><span class="en">Plan</span><span class="vi">Giáo án</span></a>
       <a href="#refs"><span class="en">Reference</span><span class="vi">Tham khảo</span></a>
     </nav>
@@ -656,30 +660,8 @@ button.switch{width:62px;height:44px;background:none!important}
   </div>
 </aside>
 </main>
-<nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-nav="combo" id="tab-combo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m15 17 2 2 4-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="en">Combo</span><span class="vi">Combo</span></span><span class="navcount" data-navcount hidden></span></button><button type="button" data-nav="library" id="tab-library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span><span class="en">Exercises</span><span class="vi">Bài tập</span></span></button><button type="button" data-nav="zones" id="tab-zones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M5 12h3l1.5-2.5L12 14l1.5-2H19" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="en">Zones</span><span class="vi">Nhịp tim</span></span></button><button type="button" data-nav="plan" id="tab-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="en">Plan</span><span class="vi">Giáo án</span></span></button><button type="button" data-nav="more" id="tab-more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg><span><span class="en">More</span><span class="vi">Thêm</span></span></button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Sections"><button type="button" data-nav="combo" id="tab-combo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m15 17 2 2 4-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="en">Combo</span><span class="vi">Combo</span></span><span class="navcount" data-navcount hidden></span></button><button type="button" data-nav="library" id="tab-library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span><span class="en">Exercises</span><span class="vi">Bài tập</span></span></button><button type="button" data-nav="plan" id="tab-plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><span class="en">Plan</span><span class="vi">Giáo án</span></span></button><button type="button" data-nav="more" id="tab-more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg><span><span class="en">More</span><span class="vi">Thêm</span></span></button></nav>
 
-<section class="view" id="zones" aria-labelledby="zonesTitle" aria-hidden="true">
-  <div class="vbar"><button type="button" class="vback" data-close-view><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="en">Back</span><span class="vi">Quay lại</span></button><b id="zonesTitle"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></b></div>
-  <div class="vbody"><div class="wrap vin">
-    <p class="kicker"><span class="en">Train by heart rate</span><span class="vi">Tập theo nhịp tim</span></p>
-    <h2 class="h2"><span class="en">Your five training zones</span><span class="vi">Năm vùng nhịp tim của bạn</span></h2>
-    <div>
-    <form class="zform" id="zform" autocomplete="off">
-      <label for="hrAge"><span class="en">Age</span><span class="vi">Tuổi</span><input id="hrAge" name="hrAge" type="number" inputmode="numeric" min="12" max="90" placeholder="35"></label>
-      <label for="hrRest"><span class="en">Resting HR</span><span class="vi">Nhịp tim nghỉ</span><input id="hrRest" name="hrRest" type="number" inputmode="numeric" min="30" max="110" placeholder="60"><small><span class="en">optional, morning in bed</span><span class="vi">không bắt buộc, đo sáng sớm</span></small></label>
-      <label for="hrMax"><span class="en">Max HR</span><span class="vi">Nhịp tim tối đa</span><input id="hrMax" name="hrMax" type="number" inputmode="numeric" min="120" max="230" placeholder=""><small><span class="en">optional, if you know it</span><span class="vi">không bắt buộc, nếu đã biết</span></small></label>
-    </form>
-    <p class="znote" id="zmethod"></p>
-    <div class="zlist" id="zlist"></div>
-    <p class="znote"><span class="en">Age formulas are estimates: real max heart rate commonly differs by 10 bpm or more. A max measured in a hard hill effort or a race is better. If you take heart-rate medication or have a heart condition, ask your doctor which zones to use.</span><span class="vi">Công thức theo tuổi chỉ là ước tính: nhịp tim tối đa thật thường lệch 10 nhịp/phút trở lên. Giá trị đo được khi leo dốc hết sức hoặc trong cuộc đua sẽ chính xác hơn. Nếu bạn dùng thuốc ảnh hưởng nhịp tim hoặc có bệnh tim, hãy hỏi bác sĩ nên dùng vùng nào.</span></p>
-    </div>
-    <div style="margin-top:34px">
-      <h3 style="font-size:28px"><span class="en">Keep about 80% of training easy</span><span class="vi">Giữ khoảng 80% buổi tập ở mức nhẹ</span></h3>
-      <p class="znote"><span class="en">Well-trained endurance athletes do roughly 80% of their training at low intensity (Zones 1–2) and about 20% hard (Zones 4–5), with two hard sessions a week usually enough.</span><span class="vi">Vận động viên sức bền tập tốt dành khoảng 80% thời gian tập ở cường độ thấp (Zone 1–2) và khoảng 20% ở cường độ cao (Zone 4–5); thường hai buổi nặng mỗi tuần là đủ.</span></p>
-      <div class="split" aria-hidden="true"><span class="z2" style="flex:80">80% · Z1–2</span><span class="z5" style="flex:20">20%</span></div>
-    </div>
-  </div></div>
-</section>
 
 <section class="view" id="more" aria-labelledby="moreTitle" aria-hidden="true">
   <div class="vbar"><b id="moreTitle"><span class="en">More</span><span class="vi">Thêm</span></b></div>
@@ -688,7 +670,7 @@ button.switch{width:62px;height:44px;background:none!important}
       <div class="mitem"><span><b><span class="en">Language</span><span class="vi">Ngôn ngữ</span></b></span><div class="lang" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-l="vi" aria-pressed="false">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
       <div class="mitem"><span><b><span class="en">Voice guide in workouts</span><span class="vi">Giọng hướng dẫn khi tập</span></b><small><span class="en">Reads the steps of each exercise</span><span class="vi">Đọc các bước của từng bài tập</span></small></span><button type="button" class="switch" id="voiceDefault" role="switch" aria-checked="true" aria-label="Voice guide"><i></i></button></div>
       <div class="mitem" id="installRow"><span><b><span class="en">Install as an app</span><span class="vi">Cài như ứng dụng</span></b><small id="installHint"><span class="en">Opens full screen from your home screen and works offline.</span><span class="vi">Mở toàn màn hình từ màn hình chính và dùng được khi không có mạng.</span></small></span><button type="button" class="btn small" data-install hidden><span class="en">Install</span><span class="vi">Cài đặt</span></button></div>
-      <a class="mitem" href="#refs"><span><b><span class="en">Reference</span><span class="vi">Tham khảo</span></b><small><span class="en">Research and sources</span><span class="vi">Nghiên cứu và nguồn</span></small></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
+      <a class="mitem" href="#refs"><span><b><span class="en">Reference</span><span class="vi">Tham khảo</span></b><small><span class="en">Research, heart-rate zones and sources</span><span class="vi">Nghiên cứu, vùng nhịp tim và nguồn</span></small></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
     </div>
     <p class="znote" style="margin-top:22px"><span class="en">Educational content, not medical advice. If you are injured, pregnant or managing a health condition, check with a physiotherapist or doctor before starting a new programme.</span><span class="vi">Nội dung mang tính giáo dục, không phải lời khuyên y tế. Nếu bạn đang chấn thương, mang thai hoặc có vấn đề sức khỏe, hãy hỏi ý kiến chuyên viên vật lý trị liệu hoặc bác sĩ trước khi bắt đầu chương trình mới.</span></p>
   </div></div>
@@ -724,7 +706,8 @@ button.switch{width:62px;height:44px;background:none!important}
 <section class="view" id="refs" aria-labelledby="refsTitle" aria-hidden="true">
   <div class="vbar"><button type="button" class="vback" data-close-view><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="en">Back</span><span class="vi">Quay lại</span></button><b id="refsTitle"><span class="en">Reference</span><span class="vi">Tham khảo</span></b></div>
   <div class="vbody"><div class="wrap vin">
-    <p class="kicker"><span class="en">The research</span><span class="vi">Nghiên cứu</span></p>
+    <nav class="rjump scroll" aria-label="On this page"><a href="#refs-top" data-rjump="refs-top"><span class="en">Research</span><span class="vi">Nghiên cứu</span></a><a href="#hrzones" data-rjump="hrzones"><span class="en">Heart-rate zones</span><span class="vi">Vùng nhịp tim</span></a><a href="#sources" data-rjump="sources"><span class="en">Sources</span><span class="vi">Nguồn</span></a></nav>
+    <p class="kicker" id="refs-top"><span class="en">The research</span><span class="vi">Nghiên cứu</span></p>
     <h2 class="h2"><span class="en">Why these exercises</span><span class="vi">Vì sao là những bài tập này</span></h2>
     <div class="stats ev">
       <div class="stat"><b>−69%</b><span class="en">sports injuries in trials of strength training</span><span class="vi">chấn thương thể thao trong các thử nghiệm tập sức mạnh</span><small>Lauersen 2014 · 25 RCTs</small></div>
@@ -749,6 +732,25 @@ button.switch{width:62px;height:44px;background:none!important}
         <div class="demand"><b>~10%</b><div><h3><span class="en">Weak hips show up at the knee</span><span class="vi">Hông yếu biểu hiện ở gối</span></h3><p><span class="en">Iliotibial band syndrome makes up about a tenth of running injuries. Runners with it have weaker hip abductors, and hip-abductor strengthening is a common part of successful rehab.</span><span class="vi">Hội chứng dải chậu chày chiếm khoảng một phần mười chấn thương khi chạy. Người bị hội chứng này có cơ dạng hông yếu hơn, và tập mạnh cơ dạng hông là phần thường gặp trong các phác đồ phục hồi hiệu quả.</span></p><cite>Fredericson 2000 · Sanchez-Alvarado 2024</cite></div></div>
       </div>
     </div>
+    <div class="rpart" id="hrzones">
+    <p class="kicker"><span class="en">Train by heart rate</span><span class="vi">Tập theo nhịp tim</span></p>
+    <h2 class="h2 rh2"><span class="en">Your five training zones</span><span class="vi">Năm vùng nhịp tim của bạn</span></h2>
+    <div>
+    <form class="zform" id="zform" autocomplete="off">
+      <label for="hrAge"><span class="en">Age</span><span class="vi">Tuổi</span><input id="hrAge" name="hrAge" type="number" inputmode="numeric" min="12" max="90" placeholder="35"></label>
+      <label for="hrRest"><span class="en">Resting HR</span><span class="vi">Nhịp tim nghỉ</span><input id="hrRest" name="hrRest" type="number" inputmode="numeric" min="30" max="110" placeholder="60"><small><span class="en">optional, morning in bed</span><span class="vi">không bắt buộc, đo sáng sớm</span></small></label>
+      <label for="hrMax"><span class="en">Max HR</span><span class="vi">Nhịp tim tối đa</span><input id="hrMax" name="hrMax" type="number" inputmode="numeric" min="120" max="230" placeholder=""><small><span class="en">optional, if you know it</span><span class="vi">không bắt buộc, nếu đã biết</span></small></label>
+    </form>
+    <p class="znote" id="zmethod"></p>
+    <div class="zlist" id="zlist"></div>
+    <p class="znote"><span class="en">Age formulas are estimates: real max heart rate commonly differs by 10 bpm or more. A max measured in a hard hill effort or a race is better. If you take heart-rate medication or have a heart condition, ask your doctor which zones to use.</span><span class="vi">Công thức theo tuổi chỉ là ước tính: nhịp tim tối đa thật thường lệch 10 nhịp/phút trở lên. Giá trị đo được khi leo dốc hết sức hoặc trong cuộc đua sẽ chính xác hơn. Nếu bạn dùng thuốc ảnh hưởng nhịp tim hoặc có bệnh tim, hãy hỏi bác sĩ nên dùng vùng nào.</span></p>
+    </div>
+    <div style="margin-top:34px">
+      <h3 style="font-size:28px"><span class="en">Keep about 80% of training easy</span><span class="vi">Giữ khoảng 80% buổi tập ở mức nhẹ</span></h3>
+      <p class="znote"><span class="en">Well-trained endurance athletes do roughly 80% of their training at low intensity (Zones 1–2) and about 20% hard (Zones 4–5), with two hard sessions a week usually enough.</span><span class="vi">Vận động viên sức bền tập tốt dành khoảng 80% thời gian tập ở cường độ thấp (Zone 1–2) và khoảng 20% ở cường độ cao (Zone 4–5); thường hai buổi nặng mỗi tuần là đủ.</span></p>
+      <div class="split" aria-hidden="true"><span class="z2" style="flex:80">80% · Z1–2</span><span class="z5" style="flex:20">20%</span></div>
+    </div>
+  </div>
     <div class="reflist" id="sources">
       <h3><span class="en">Sources</span><span class="vi">Nguồn</span></h3>
       <ol>

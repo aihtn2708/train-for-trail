@@ -75,7 +75,7 @@ const detailHTML = x => {
     <div class="dtitle"><h2 id="dname">${L2(both(x, 'n'))}</h2><button type="button" class="listen" data-say="${x.id}" aria-pressed="false" aria-label="Listen to instructions">${SPK}<span>${L2({ en: 'Listen', vi: 'Nghe' })}</span></button></div>
     <div class="tags">${ztagOf(x)}${x.mus.map(m => `<span class="tag m">${L2(MUSN[m])}</span>`).join('')}${x.eq.map(e => `<span class="tag">${L2(EQN[e])}</span>`).join('')}<span class="tag l">${L2(LVN[x.lv])}</span><button type="button" class="chip" id="slow" aria-pressed="${speed !== 1}">${L2({ en: 'Slow motion', vi: 'Chậm lại' })}</button></div>
     <div><span class="lbl">${L2(LBL.how)}</span><ol>${steps}</ol></div>
-    <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}</p>
+    <p class="dose"><span class="lbl">${L2(LBL.dose)}</span>${L2(both(x, 'd'))}${x.z ? ` <a class="zlink" href="#zones">${L2({ en: 'Find your heart-rate zones', vi: 'Xem vùng nhịp tim của bạn' })} →</a>` : ''}</p>
     <p><span class="lbl">${L2(LBL.why)}</span>${L2(both(x, 'w'))}</p>
     <p class="cue"><span class="lbl">${L2(LBL.cue)}</span>${L2(both(x, 'c'))}</p>
     <p class="prog"><span class="lbl">${L2(LBL.prog)}</span>${L2(both(x, 'p'))}</p>
@@ -142,7 +142,9 @@ for (const p of document.querySelectorAll('.sechead p')) {
 }
 
 // ----- views (heart-rate zones, plan, reference, more) open only when chosen; the main screen is combo + exercises
-const VIEWS = ['zones', 'plan', 'refs', 'more'];
+const VIEWS = ['plan', 'refs', 'more'];
+// old links: #zones, #why and #sources all open Reference, scrolled to the right part
+const REF_AT = { zones: 'hrzones', hrzones: 'hrzones', sources: 'sources', why: null };
 const wide = matchMedia('(min-width:1200px)'), phone = matchMedia('(max-width:899px)');
 let viewFocus = null;
 const lockScroll = () => { document.body.style.overflow = (document.querySelector('.view.open') || D.sheet || !document.getElementById('player').hidden) ? 'hidden' : ''; };
@@ -164,16 +166,20 @@ function route(ev) {
     return openDetail(h.slice(3), { route: true, keep: !ev });
   }
   if (D.sheet) closeDetail({ route: true });
-  const v = h === 'why' || h === 'sources' ? 'refs' : h;
+  const v = h in REF_AT ? 'refs' : h;
   showView(VIEWS.includes(v) ? v : null);
-  if (h === 'sources') setTimeout(() => document.getElementById('sources').scrollIntoView({ block: 'start' }), 450);
+  if (REF_AT[h]) setTimeout(() => document.getElementById(REF_AT[h]).scrollIntoView({ block: 'start' }), 450);
 }
 function closeView() {
   const h = location.hash.slice(1);
-  if (VIEWS.includes(h) || h === 'why' || h === 'sources') history.replaceState(null, '', location.pathname + location.search);
+  if (VIEWS.includes(h) || h in REF_AT) history.replaceState(null, '', location.pathname + location.search);
   showView(null);
 }
 for (const v of VIEWS) document.getElementById(v).inert = true;
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-rjump]'); if (!a) return;
+  ev.preventDefault(); document.getElementById(a.dataset.rjump).scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
 document.addEventListener('click', ev => { if (ev.target.closest('[data-close-view]')) closeView(); });
 addEventListener('hashchange', route);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.view.open') && document.getElementById('player').hidden) closeView(); });
