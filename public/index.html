@@ -106,7 +106,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #library>.wrap{padding:0;max-width:none}
 #library .h2{font-size:clamp(28px,3vw,40px)}
 .ftoggle{display:none}
-@media(max-width:899px){.ftoggle{display:inline-flex;align-items:center;gap:4px}.filters:not(.open) .frow{display:none}.cart{height:96px}.cart p{top:46px}}
+@media(max-width:899px){.cart{height:96px}.cart p{top:46px}}
 .secnav{display:flex;gap:6px;padding:4px 0 2px;margin-top:8px}
 .secnav a{flex:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center}
 .sec{scroll-margin-top:80px}
@@ -494,7 +494,6 @@ body[data-tab=combo] #library,body[data-tab=library] #combo{display:none}
   .app{grid-template-columns:minmax(0,1fr);max-width:1240px}
   .combo{position:static;top:auto;max-height:none;overflow:visible;width:100%;max-width:860px;margin:0 auto}
   .view{top:58px}
-  .frow{flex-wrap:wrap;overflow:visible}
   #library{border-radius:22px;padding:8px clamp(18px,2.4vw,32px) 28px!important}
   #library .filters{margin-inline:calc(-1 * clamp(18px,2.4vw,32px));padding-inline:clamp(18px,2.4vw,32px);border-radius:22px 22px 0 0}
   .lfoot{margin-inline:calc(-1 * clamp(18px,2.4vw,32px));margin-bottom:-28px;border-radius:0 0 22px 22px}
@@ -532,7 +531,6 @@ body[data-tab=combo] #library,body[data-tab=library] #combo{display:none}
   .libhead .ftoggle{flex:none;min-height:46px}
   .filters{margin-top:0!important;padding-block:2px 8px}
   #library{padding-top:10px!important}
-  .filters:not(.open) .tools{display:none}
   .sec{padding-top:18px}
   .sechead{margin-bottom:10px}
 }
@@ -560,11 +558,16 @@ button.switch{width:62px;height:44px;background:none!important}
 #refs-top,#sources{scroll-margin-top:70px}
 /* horizontal section row: drag, wheel or arrows; fades show there is more */
 .hs{position:relative;display:flex;align-items:center;margin-top:10px}
-.hs .secnav{margin:0;flex:1;cursor:grab;scroll-behavior:smooth}
-.hs .secnav.drag{cursor:grabbing;scroll-behavior:auto;user-select:none}
-.hs.more-r .secnav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent)}
-.hs.more-l .secnav{-webkit-mask-image:linear-gradient(90deg,transparent,#000 70px);mask-image:linear-gradient(90deg,transparent,#000 70px)}
-.hs.more-l.more-r .secnav{-webkit-mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent)}
+.hs>.scroll{margin:0;flex:1;min-width:0;cursor:grab;scroll-behavior:smooth;padding-block:2px}
+.hs>.scroll.drag{cursor:grabbing;scroll-behavior:auto;user-select:none}
+.frow2{display:flex;align-items:center;gap:10px;margin-top:10px}
+.frow2 .flab{flex:none;width:6.4em;font-size:14px;color:var(--mute)}
+.frow2 .hs{flex:1;min-width:0;margin:0}
+.frow2 .frow{padding-bottom:2px}
+@media(max-width:899px){.frow2{gap:8px}.frow2 .flab{width:5.6em;font-size:13.5px}}
+.hs.more-r >.scroll{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent)}
+.hs.more-l >.scroll{-webkit-mask-image:linear-gradient(90deg,transparent,#000 70px);mask-image:linear-gradient(90deg,transparent,#000 70px)}
+.hs.more-l.more-r >.scroll{-webkit-mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent)}
 .hsb{position:absolute;top:50%;margin-top:-22px;z-index:2;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px #0002}
 .hsb svg{width:16px;height:16px}
 .hsl{left:-4px}.hsr{right:-4px}
@@ -689,7 +692,9 @@ button.switch{width:62px;height:44px;background:none!important}
     <div class="filters">
       <div class="fmini" id="fmini" hidden><button type="button" class="fshow" id="fshow" aria-controls="fpanel" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="en">Search, filters &amp; sections</span><span class="vi">Tìm, lọc &amp; nhóm bài</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><span class="fsum" id="fsum"></span></div>
       <div class="fpanel" id="fpanel">
-      <div class="fline"><label class="search" for="q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"><kbd>/</kbd></label><div class="fsels"><label class="fsel" id="fsel-m"><span class="fsl"><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span><select id="sel-m" aria-label="Muscle"></select><svg class="fchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></label><label class="fsel" id="fsel-e"><span class="fsl"><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span><select id="sel-e" aria-label="Equipment"></select><svg class="fchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></label><button type="button" class="fclear" id="fclear" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg><span class="en">Clear</span><span class="vi">Xoá lọc</span></button></div></div>
+      <div class="fline"><label class="search" for="q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"><kbd>/</kbd></label><button type="button" class="fclear" id="fclear" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg><span class="en">Clear</span><span class="vi">Xoá lọc</span></button></div>
+      <div class="frow2"><span class="flab"><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span><div class="hs"><button type="button" class="hsb hsl" data-hs="-1" aria-label="Scroll left" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><div class="frow scroll" id="fm" role="group" aria-label="Muscle"></div><button type="button" class="hsb hsr" data-hs="1" aria-label="Scroll right" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div></div>
+      <div class="frow2"><span class="flab"><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span><div class="hs"><button type="button" class="hsb hsl" data-hs="-1" aria-label="Scroll left" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><div class="frow scroll" id="fe" role="group" aria-label="Equipment"></div><button type="button" class="hsb hsr" data-hs="1" aria-label="Scroll right" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div></div>
       <div class="hs" id="secwrap"><button type="button" class="hsb hsl" data-hs="-1" aria-label="Scroll sections left" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><nav class="secnav scroll" id="secnav" aria-label="Sections"></nav><button type="button" class="hsb hsr" data-hs="1" aria-label="Scroll sections right" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
       <div class="tools"><span id="count"></span>
         <button type="button" class="chip fhide" id="fhide" aria-controls="fpanel" aria-expanded="true"><span class="en">Hide menu</span><span class="vi">Ẩn menu</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
@@ -1608,7 +1613,6 @@ const setLang = l => {
   root.dataset.lang = l; root.lang = l;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   try { localStorage.setItem('tsl-lang', l); } catch (e) {}
-  if (typeof renderSelects === 'function' && document.getElementById('sel-m').options.length) renderSelects();
   try { fSummary(); } catch (e) {}
   const q = document.getElementById('q'); if (q) q.placeholder = l === 'vi' ? 'Tìm bài tập…' : 'Search exercises…';
 };
@@ -1682,18 +1686,21 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? 
 const F = Object.assign({ m: 'all', e: 'all' }, store.get('tsl-filt', {}), { q: '' });
 if (F.m !== 'all' && !MUSN[F.m]) F.m = 'all';
 if (F.e !== 'all' && !EQN[F.e]) F.e = 'all';
-// two labelled dropdowns; their option text follows the language switch
-const SELS = { m: [document.getElementById('sel-m'), MUSN, { en: 'All muscles', vi: 'Mọi nhóm cơ' }], e: [document.getElementById('sel-e'), EQN, { en: 'Any equipment', vi: 'Mọi dụng cụ' }] };
-function renderSelects() {
-  const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
-  for (const k in SELS) {
-    const [el, map, all] = SELS[k];
-    el.innerHTML = [['all', all], ...Object.entries(map)].map(([v, o]) => `<option value="${v}">${esc(o[l])}</option>`).join('');
-    el.value = F[k];
-  }
-}
-renderSelects();
-for (const k in SELS) SELS[k][0].addEventListener('change', e => { F[k] = e.target.value; store.set('tsl-filt', { m: F.m, e: F.e }); apply(); });
+// muscle and equipment chips (one row each, scroll sideways)
+const chips = (id, key, map) => {
+  const row = document.getElementById(id);
+  row.innerHTML = [['all', { en: 'All', vi: 'Tất cả' }], ...Object.entries(map)]
+    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === F[key]}">${L2(v)}</button>`).join('');
+  row.addEventListener('click', ev => {
+    const b = ev.target.closest('.chip'); if (!b) return;
+    F[key] = b.dataset.k;
+    for (const c of row.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === b));
+    store.set('tsl-filt', { m: F.m, e: F.e });
+    apply();
+  });
+};
+chips('fm', 'm', MUSN);
+chips('fe', 'e', EQN);
 document.getElementById('fclear').addEventListener('click', () => clearFilters());
 const countEl = document.getElementById('count');
 const fBox = document.querySelector('.filters');
@@ -1714,7 +1721,6 @@ function apply() {
   for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.row:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
-  for (const k in SELS) document.getElementById('fsel-' + k).classList.toggle('act', F[k] !== 'all');
   const act = F.m !== 'all' || F.e !== 'all' || !!F.q.trim();
   document.getElementById('fclear').hidden = !act; fBox.classList.toggle('active', act);
   if (typeof fSummary === 'function' && document.getElementById('fsum')) try { fSummary(); } catch (e) {}
@@ -1722,7 +1728,7 @@ function apply() {
 }
 function clearFilters() {
   F.m = F.e = 'all'; F.q = ''; qEl.value = '';
-  for (const k in SELS) SELS[k][0].value = 'all';
+  for (const c of document.querySelectorAll('#fm .chip, #fe .chip')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all'));
   store.set('tsl-filt', { m: 'all', e: 'all' }); apply();
 }
 apply();
@@ -1921,24 +1927,32 @@ addEventListener('keydown', e => {
 
 // ----- section shortcuts
 document.getElementById('secnav').innerHTML = [...document.querySelectorAll('.sec')].map(sec => `<a href="#${sec.id}" data-go-main>${sec.querySelector('h2').innerHTML}</a>`).join('');
-// section row scrolls sideways: drag with the mouse, use the wheel, or the arrow buttons
-const secwrap = document.getElementById('secwrap'), secnav = document.getElementById('secnav');
-function hsUpdate() {
-  const max = secnav.scrollWidth - secnav.clientWidth - 2, l = secnav.scrollLeft > 2, r = secnav.scrollLeft < max;
-  secwrap.classList.toggle('more-l', l); secwrap.classList.toggle('more-r', r);
-  secwrap.querySelector('.hsl').hidden = !l; secwrap.querySelector('.hsr').hidden = !r;
-}
-secnav.addEventListener('scroll', hsUpdate, { passive: true }); addEventListener('resize', hsUpdate);
-secwrap.addEventListener('click', ev => { const b = ev.target.closest('[data-hs]'); if (b) secnav.scrollBy({ left: +b.dataset.hs * secnav.clientWidth * 0.7 }); });
-secnav.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && secnav.scrollWidth > secnav.clientWidth) { e.preventDefault(); secnav.scrollLeft += e.deltaY; } }, { passive: false });
-{ let x0 = 0, s0 = 0, moved = false, on = false;
-  secnav.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; on = true; moved = false; x0 = e.clientX; s0 = secnav.scrollLeft; });
-  addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) { moved = true; secnav.classList.add('drag'); } if (moved) secnav.scrollLeft = s0 - dx; });
-  addEventListener('pointerup', () => { if (!on) return; on = false; secnav.classList.remove('drag'); if (moved) { const stop = ev => { ev.preventDefault(); ev.stopPropagation(); }; secnav.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => secnav.removeEventListener('click', stop, { capture: true }), 50); } });
-}
-secnav.addEventListener('dragstart', e => e.preventDefault());
-for (const l of secnav.querySelectorAll('a')) l.draggable = false;
+// chip rows scroll sideways: drag with the mouse, use the wheel, the arrow buttons, or swipe
+const HS = [...document.querySelectorAll('.hs')].map(wrap => {
+  const row = wrap.querySelector('.scroll');
+  const upd = () => {
+    const max = row.scrollWidth - row.clientWidth - 2, l = row.scrollLeft > 2, r = row.scrollLeft < max;
+    wrap.classList.toggle('more-l', l); wrap.classList.toggle('more-r', r);
+    wrap.querySelector('.hsl').hidden = !l; wrap.querySelector('.hsr').hidden = !r;
+  };
+  row.addEventListener('scroll', upd, { passive: true });
+  wrap.addEventListener('click', ev => { const b = ev.target.closest('[data-hs]'); if (b) row.scrollBy({ left: +b.dataset.hs * row.clientWidth * 0.7 }); });
+  row.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth + 2) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
+  let x0 = 0, s0 = 0, moved = false, on = false;
+  row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; on = true; moved = false; x0 = e.clientX; s0 = row.scrollLeft; });
+  addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) { moved = true; row.classList.add('drag'); } if (moved) row.scrollLeft = s0 - dx; });
+  addEventListener('pointerup', () => {
+    if (!on) return; on = false; row.classList.remove('drag');
+    if (moved) { const stop = ev => { ev.preventDefault(); ev.stopPropagation(); }; row.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => row.removeEventListener('click', stop, { capture: true }), 50); }
+  });
+  row.addEventListener('dragstart', e => e.preventDefault());
+  for (const a of row.querySelectorAll('a')) a.draggable = false;
+  return upd;
+});
+const hsUpdate = () => HS.forEach(f => f());
+addEventListener('resize', hsUpdate);
 requestAnimationFrame(hsUpdate);
+const secnav = document.getElementById('secnav');
 // hide the whole menu once you have chosen; a slim bar shows what is active and brings it back
 const fPanel = document.getElementById('fpanel'), fMini = document.getElementById('fmini');
 function setMenu(open, save = true) {

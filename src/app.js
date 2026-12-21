@@ -46,7 +46,6 @@ const setLang = l => {
   root.dataset.lang = l; root.lang = l;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   try { localStorage.setItem('tsl-lang', l); } catch (e) {}
-  if (typeof renderSelects === 'function' && document.getElementById('sel-m').options.length) renderSelects();
   try { fSummary(); } catch (e) {}
   const q = document.getElementById('q'); if (q) q.placeholder = l === 'vi' ? 'Tìm bài tập…' : 'Search exercises…';
 };
@@ -120,18 +119,21 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? 
 const F = Object.assign({ m: 'all', e: 'all' }, store.get('tsl-filt', {}), { q: '' });
 if (F.m !== 'all' && !MUSN[F.m]) F.m = 'all';
 if (F.e !== 'all' && !EQN[F.e]) F.e = 'all';
-// two labelled dropdowns; their option text follows the language switch
-const SELS = { m: [document.getElementById('sel-m'), MUSN, { en: 'All muscles', vi: 'Mọi nhóm cơ' }], e: [document.getElementById('sel-e'), EQN, { en: 'Any equipment', vi: 'Mọi dụng cụ' }] };
-function renderSelects() {
-  const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
-  for (const k in SELS) {
-    const [el, map, all] = SELS[k];
-    el.innerHTML = [['all', all], ...Object.entries(map)].map(([v, o]) => `<option value="${v}">${esc(o[l])}</option>`).join('');
-    el.value = F[k];
-  }
-}
-renderSelects();
-for (const k in SELS) SELS[k][0].addEventListener('change', e => { F[k] = e.target.value; store.set('tsl-filt', { m: F.m, e: F.e }); apply(); });
+// muscle and equipment chips (one row each, scroll sideways)
+const chips = (id, key, map) => {
+  const row = document.getElementById(id);
+  row.innerHTML = [['all', { en: 'All', vi: 'Tất cả' }], ...Object.entries(map)]
+    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === F[key]}">${L2(v)}</button>`).join('');
+  row.addEventListener('click', ev => {
+    const b = ev.target.closest('.chip'); if (!b) return;
+    F[key] = b.dataset.k;
+    for (const c of row.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === b));
+    store.set('tsl-filt', { m: F.m, e: F.e });
+    apply();
+  });
+};
+chips('fm', 'm', MUSN);
+chips('fe', 'e', EQN);
 document.getElementById('fclear').addEventListener('click', () => clearFilters());
 const countEl = document.getElementById('count');
 const fBox = document.querySelector('.filters');
@@ -152,7 +154,6 @@ function apply() {
   for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.row:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
-  for (const k in SELS) document.getElementById('fsel-' + k).classList.toggle('act', F[k] !== 'all');
   const act = F.m !== 'all' || F.e !== 'all' || !!F.q.trim();
   document.getElementById('fclear').hidden = !act; fBox.classList.toggle('active', act);
   if (typeof fSummary === 'function' && document.getElementById('fsum')) try { fSummary(); } catch (e) {}
@@ -160,7 +161,7 @@ function apply() {
 }
 function clearFilters() {
   F.m = F.e = 'all'; F.q = ''; qEl.value = '';
-  for (const k in SELS) SELS[k][0].value = 'all';
+  for (const c of document.querySelectorAll('#fm .chip, #fe .chip')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all'));
   store.set('tsl-filt', { m: 'all', e: 'all' }); apply();
 }
 apply();
@@ -359,24 +360,32 @@ addEventListener('keydown', e => {
 
 // ----- section shortcuts
 document.getElementById('secnav').innerHTML = [...document.querySelectorAll('.sec')].map(sec => `<a href="#${sec.id}" data-go-main>${sec.querySelector('h2').innerHTML}</a>`).join('');
-// section row scrolls sideways: drag with the mouse, use the wheel, or the arrow buttons
-const secwrap = document.getElementById('secwrap'), secnav = document.getElementById('secnav');
-function hsUpdate() {
-  const max = secnav.scrollWidth - secnav.clientWidth - 2, l = secnav.scrollLeft > 2, r = secnav.scrollLeft < max;
-  secwrap.classList.toggle('more-l', l); secwrap.classList.toggle('more-r', r);
-  secwrap.querySelector('.hsl').hidden = !l; secwrap.querySelector('.hsr').hidden = !r;
-}
-secnav.addEventListener('scroll', hsUpdate, { passive: true }); addEventListener('resize', hsUpdate);
-secwrap.addEventListener('click', ev => { const b = ev.target.closest('[data-hs]'); if (b) secnav.scrollBy({ left: +b.dataset.hs * secnav.clientWidth * 0.7 }); });
-secnav.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && secnav.scrollWidth > secnav.clientWidth) { e.preventDefault(); secnav.scrollLeft += e.deltaY; } }, { passive: false });
-{ let x0 = 0, s0 = 0, moved = false, on = false;
-  secnav.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; on = true; moved = false; x0 = e.clientX; s0 = secnav.scrollLeft; });
-  addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) { moved = true; secnav.classList.add('drag'); } if (moved) secnav.scrollLeft = s0 - dx; });
-  addEventListener('pointerup', () => { if (!on) return; on = false; secnav.classList.remove('drag'); if (moved) { const stop = ev => { ev.preventDefault(); ev.stopPropagation(); }; secnav.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => secnav.removeEventListener('click', stop, { capture: true }), 50); } });
-}
-secnav.addEventListener('dragstart', e => e.preventDefault());
-for (const l of secnav.querySelectorAll('a')) l.draggable = false;
+// chip rows scroll sideways: drag with the mouse, use the wheel, the arrow buttons, or swipe
+const HS = [...document.querySelectorAll('.hs')].map(wrap => {
+  const row = wrap.querySelector('.scroll');
+  const upd = () => {
+    const max = row.scrollWidth - row.clientWidth - 2, l = row.scrollLeft > 2, r = row.scrollLeft < max;
+    wrap.classList.toggle('more-l', l); wrap.classList.toggle('more-r', r);
+    wrap.querySelector('.hsl').hidden = !l; wrap.querySelector('.hsr').hidden = !r;
+  };
+  row.addEventListener('scroll', upd, { passive: true });
+  wrap.addEventListener('click', ev => { const b = ev.target.closest('[data-hs]'); if (b) row.scrollBy({ left: +b.dataset.hs * row.clientWidth * 0.7 }); });
+  row.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth + 2) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, { passive: false });
+  let x0 = 0, s0 = 0, moved = false, on = false;
+  row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; on = true; moved = false; x0 = e.clientX; s0 = row.scrollLeft; });
+  addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) { moved = true; row.classList.add('drag'); } if (moved) row.scrollLeft = s0 - dx; });
+  addEventListener('pointerup', () => {
+    if (!on) return; on = false; row.classList.remove('drag');
+    if (moved) { const stop = ev => { ev.preventDefault(); ev.stopPropagation(); }; row.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => row.removeEventListener('click', stop, { capture: true }), 50); }
+  });
+  row.addEventListener('dragstart', e => e.preventDefault());
+  for (const a of row.querySelectorAll('a')) a.draggable = false;
+  return upd;
+});
+const hsUpdate = () => HS.forEach(f => f());
+addEventListener('resize', hsUpdate);
 requestAnimationFrame(hsUpdate);
+const secnav = document.getElementById('secnav');
 // hide the whole menu once you have chosen; a slim bar shows what is active and brings it back
 const fPanel = document.getElementById('fpanel'), fMini = document.getElementById('fmini');
 function setMenu(open, save = true) {
