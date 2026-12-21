@@ -47,6 +47,7 @@ const setLang = l => {
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   try { localStorage.setItem('tsl-lang', l); } catch (e) {}
   if (typeof renderSelects === 'function' && document.getElementById('sel-m').options.length) renderSelects();
+  try { fSummary(); } catch (e) {}
   const q = document.getElementById('q'); if (q) q.placeholder = l === 'vi' ? 'Tìm bài tập…' : 'Search exercises…';
 };
 setLang(root.dataset.lang === 'vi' ? 'vi' : 'en');
@@ -154,6 +155,7 @@ function apply() {
   for (const k in SELS) document.getElementById('fsel-' + k).classList.toggle('act', F[k] !== 'all');
   const act = F.m !== 'all' || F.e !== 'all' || !!F.q.trim();
   document.getElementById('fclear').hidden = !act; fBox.classList.toggle('active', act);
+  if (typeof fSummary === 'function' && document.getElementById('fsum')) try { fSummary(); } catch (e) {}
   updateDetailNav();
 }
 function clearFilters() {
@@ -357,6 +359,46 @@ addEventListener('keydown', e => {
 
 // ----- section shortcuts
 document.getElementById('secnav').innerHTML = [...document.querySelectorAll('.sec')].map(sec => `<a href="#${sec.id}" data-go-main>${sec.querySelector('h2').innerHTML}</a>`).join('');
+// section row scrolls sideways: drag with the mouse, use the wheel, or the arrow buttons
+const secwrap = document.getElementById('secwrap'), secnav = document.getElementById('secnav');
+function hsUpdate() {
+  const max = secnav.scrollWidth - secnav.clientWidth - 2, l = secnav.scrollLeft > 2, r = secnav.scrollLeft < max;
+  secwrap.classList.toggle('more-l', l); secwrap.classList.toggle('more-r', r);
+  secwrap.querySelector('.hsl').hidden = !l; secwrap.querySelector('.hsr').hidden = !r;
+}
+secnav.addEventListener('scroll', hsUpdate, { passive: true }); addEventListener('resize', hsUpdate);
+secwrap.addEventListener('click', ev => { const b = ev.target.closest('[data-hs]'); if (b) secnav.scrollBy({ left: +b.dataset.hs * secnav.clientWidth * 0.7 }); });
+secnav.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && secnav.scrollWidth > secnav.clientWidth) { e.preventDefault(); secnav.scrollLeft += e.deltaY; } }, { passive: false });
+{ let x0 = 0, s0 = 0, moved = false, on = false;
+  secnav.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; on = true; moved = false; x0 = e.clientX; s0 = secnav.scrollLeft; });
+  addEventListener('pointermove', e => { if (!on) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) { moved = true; secnav.classList.add('drag'); } if (moved) secnav.scrollLeft = s0 - dx; });
+  addEventListener('pointerup', () => { if (!on) return; on = false; secnav.classList.remove('drag'); if (moved) { const stop = ev => { ev.preventDefault(); ev.stopPropagation(); }; secnav.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => secnav.removeEventListener('click', stop, { capture: true }), 50); } });
+}
+secnav.addEventListener('dragstart', e => e.preventDefault());
+for (const l of secnav.querySelectorAll('a')) l.draggable = false;
+requestAnimationFrame(hsUpdate);
+// hide the whole menu once you have chosen; a slim bar shows what is active and brings it back
+const fPanel = document.getElementById('fpanel'), fMini = document.getElementById('fmini');
+function setMenu(open, save = true) {
+  fPanel.hidden = !open; fMini.hidden = open; fBox.classList.toggle('min', !open);
+  document.getElementById('fhide').setAttribute('aria-expanded', String(open)); document.getElementById('fshow').setAttribute('aria-expanded', String(open));
+  if (save) store.set('tsl-menu', open);
+  if (open) requestAnimationFrame(hsUpdate);
+  fSummary();
+}
+function fSummary() {
+  const l = root.dataset.lang === 'vi' ? 'vi' : 'en', parts = [];
+  if (F.q.trim()) parts.push(`“${esc(F.q.trim())}”`);
+  if (F.m !== 'all') parts.push(esc(MUSN[F.m][l]));
+  if (F.e !== 'all') parts.push(esc(EQN[F.e][l]));
+  const n = visibleIds().length;
+  document.getElementById('fsum').innerHTML = (parts.length ? `<b>${parts.join(' · ')}</b> · ` : '') + (l === 'vi' ? `${n} / ${EX.length} bài tập` : `${n} of ${EX.length} exercises`);
+}
+document.getElementById('fhide').addEventListener('click', () => { setMenu(false); const t = document.getElementById('library'); if (t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); });
+document.getElementById('fshow').addEventListener('click', () => { setMenu(true); setTimeout(() => document.getElementById('q').focus({ preventScroll: true }), 50); });
+// picking a section from the row jumps there and folds the menu out of the way
+secnav.addEventListener('click', () => setTimeout(() => setMenu(false), 0));
+setMenu(store.get('tsl-menu', true), false);
 
 // ----- sample sessions
 const SESS = [

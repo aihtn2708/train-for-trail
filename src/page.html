@@ -495,12 +495,16 @@ body[data-tab=combo] #library,body[data-tab=library] #combo{display:none}
   .combo{position:static;top:auto;max-height:none;overflow:visible;width:100%;max-width:860px;margin:0 auto}
   .view{top:58px}
   .frow{flex-wrap:wrap;overflow:visible}
+  #library{border-radius:22px;padding:8px clamp(18px,2.4vw,32px) 28px!important}
+  #library .filters{margin-inline:calc(-1 * clamp(18px,2.4vw,32px));padding-inline:clamp(18px,2.4vw,32px);border-radius:22px 22px 0 0}
+  .lfoot{margin-inline:calc(-1 * clamp(18px,2.4vw,32px));margin-bottom:-28px;border-radius:0 0 22px 22px}
+  #library .filters{top:58px}
+  #library>.wrap{padding-bottom:32px}
   .cart{height:130px}
   .cart-art{left:auto;width:560px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
   .cart::after{background:linear-gradient(90deg,#f1dcaef5 0,#f1dcaee0 40%,#f1dcae00 70%)}
 }
 @media(max-width:899px){.sec .grid,.deskonly{display:none!important}}
-}
 .lfoot{margin-top:28px;border-radius:16px}
 /* phone list: quiet background, compact section heads */
 @media(max-width:899px){
@@ -554,6 +558,28 @@ button.switch{width:62px;height:44px;background:none!important}
 .rjump a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .rpart{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);scroll-margin-top:70px}
 #refs-top,#sources{scroll-margin-top:70px}
+/* horizontal section row: drag, wheel or arrows; fades show there is more */
+.hs{position:relative;display:flex;align-items:center;margin-top:10px}
+.hs .secnav{margin:0;flex:1;cursor:grab;scroll-behavior:smooth}
+.hs .secnav.drag{cursor:grabbing;scroll-behavior:auto;user-select:none}
+.hs.more-r .secnav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 70px),transparent)}
+.hs.more-l .secnav{-webkit-mask-image:linear-gradient(90deg,transparent,#000 70px);mask-image:linear-gradient(90deg,transparent,#000 70px)}
+.hs.more-l.more-r .secnav{-webkit-mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,transparent,#000 70px,#000 calc(100% - 70px),transparent)}
+.hsb{position:absolute;top:50%;margin-top:-22px;z-index:2;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px #0002}
+.hsb svg{width:16px;height:16px}
+.hsl{left:-4px}.hsr{right:-4px}
+@media(hover:none){.hsb{display:none}}
+/* the whole menu can be hidden once you have chosen, leaving a slim bar */
+.tools{align-items:center}
+.fhide{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.fhide svg{width:14px;height:14px}
+.fmini{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fshow{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--moss);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
+.fshow svg{width:15px;height:15px}
+.fsum{font-size:14.5px;color:var(--mute)}
+.fsum b{color:var(--ink);font-weight:600}
+.filters.min{padding-block:10px!important}
+@media(max-width:899px){.tools{display:flex!important;margin-top:8px}.tools #count{font-size:14px}}
 /* phone: bottom tab bar, one screen at a time */
 .tabbar{display:none}
 @media(max-width:899px){
@@ -661,11 +687,15 @@ button.switch{width:62px;height:44px;background:none!important}
   <div class="wrap">
     <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2></div>
     <div class="filters">
+      <div class="fmini" id="fmini" hidden><button type="button" class="fshow" id="fshow" aria-controls="fpanel" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="en">Search, filters &amp; sections</span><span class="vi">Tìm, lọc &amp; nhóm bài</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><span class="fsum" id="fsum"></span></div>
+      <div class="fpanel" id="fpanel">
       <div class="fline"><label class="search" for="q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"><kbd>/</kbd></label><div class="fsels"><label class="fsel" id="fsel-m"><span class="fsl"><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span><select id="sel-m" aria-label="Muscle"></select><svg class="fchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></label><label class="fsel" id="fsel-e"><span class="fsl"><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span><select id="sel-e" aria-label="Equipment"></select><svg class="fchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></label><button type="button" class="fclear" id="fclear" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg><span class="en">Clear</span><span class="vi">Xoá lọc</span></button></div></div>
-      <nav class="secnav scroll" id="secnav" aria-label="Sections"></nav>
+      <div class="hs" id="secwrap"><button type="button" class="hsb hsl" data-hs="-1" aria-label="Scroll sections left" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><nav class="secnav scroll" id="secnav" aria-label="Sections"></nav><button type="button" class="hsb hsr" data-hs="1" aria-label="Scroll sections right" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
       <div class="tools"><span id="count"></span>
+        <button type="button" class="chip fhide" id="fhide" aria-controls="fpanel" aria-expanded="true"><span class="en">Hide menu</span><span class="vi">Ẩn menu</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
         <button type="button" class="chip deskonly" data-slow aria-pressed="false"><span class="en">Slow motion</span><span class="vi">Chậm lại</span></button>
         <button type="button" class="chip deskonly" id="pauseAll" aria-pressed="false"><span class="en">Pause all</span><span class="vi">Dừng tất cả</span></button>
+      </div>
       </div>
     </div>
 

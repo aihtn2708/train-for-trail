@@ -13,7 +13,7 @@ It is one static page with no server, no account and no tracking. Everything you
 
 ### Screens
 
-Every screen size uses the same four tabs: **Combo · Exercises · Plan · More**. They sit in a bottom tab bar on phones and in the top bar on tablet and desktop. The app opens on Exercises and remembers the last tab you used. Above the exercises, one filter bar is always visible: a search box, a **Muscle** dropdown and an **Equipment** dropdown. Active filters are highlighted, and **Clear** resets them.
+Every screen size uses the same four tabs: **Combo · Exercises · Plan · More**. They sit in a bottom tab bar on phones and in the top bar on tablet and desktop. The app opens on Exercises and remembers the last tab you used. Above the exercises, one filter bar is always visible: a search box, a **Muscle** dropdown and an **Equipment** dropdown. Active filters are highlighted, and **Clear** resets them. The section row scrolls sideways: drag it with the mouse, use the wheel, tap the arrows, or swipe on a phone. **Hide menu** folds the whole bar into one slim line, which shows the active filters and the number of exercises. Picking a section folds it automatically, and the app remembers whether you left the menu open or hidden.
 
 - **Phone (under 900 px):** exercises are compact rows. Tapping one opens a slide-up sheet with the animation and full details.
 - **Tablet and desktop:** exercises are a grid of full animated cards, each with steps, dose and a toggle for "why it helps, cues, easier or harder". Combo is its own tab. When the combo has exercises, a small bar on the Exercises tab offers "Edit / Start".
