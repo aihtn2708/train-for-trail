@@ -183,7 +183,6 @@ function showView(id) {
     const el = document.getElementById(v), on = v === id;
     el.classList.toggle('open', on); el.setAttribute('aria-hidden', String(!on)); el.inert = !on;
   }
-  for (const a of document.querySelectorAll('.links a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id);
   if (id) { viewFocus = viewFocus || document.activeElement; setTimeout(() => { const b = document.querySelector(`#${id} .vback`); if (b && b.offsetParent) b.focus(); }, 60); }
   else if (viewFocus) { if (viewFocus.focus && !phone.matches) viewFocus.focus(); viewFocus = null; }
   lockScroll(); syncTabs(); if (typeof fbarUpdate === 'function') fbarUpdate();
@@ -221,7 +220,7 @@ function setTab(t, opts = {}) {
   const prev = document.body.dataset.tab;
   if (prev && prev !== t) tabScroll[prev] = scrollY;
   document.body.dataset.tab = t; store.set('tsl-tab', t);
-  if (phone.matches && prev !== t && !opts.keepScroll) scrollTo({ top: tabScroll[t] || 0, behavior: 'instant' });
+  if (prev !== t && !opts.keepScroll) scrollTo({ top: tabScroll[t] || 0, behavior: 'instant' });
   syncTabs(); if (typeof fbarUpdate === 'function') fbarUpdate();
 }
 function syncTabs() {
@@ -230,7 +229,7 @@ function syncTabs() {
   for (const b of document.querySelectorAll('[data-nav]')) { if (b.dataset.nav === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
 document.body.dataset.tab = TABS.includes(store.get('tsl-tab', 'library')) ? store.get('tsl-tab', 'library') : 'library';
-document.getElementById('tabbar').addEventListener('click', ev => {
+document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-nav]'); if (!b) return;
   const t = b.dataset.nav;
   if (TABS.includes(t)) {
@@ -247,7 +246,7 @@ document.getElementById('tabbar').addEventListener('click', ev => {
 document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go-main]'); if (!a) return;
   ev.preventDefault(); closeView();
-  if (phone.matches) setTab('library', { keepScroll: true });
+  setTab('library', { keepScroll: true });
   const t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ block: 'start' });
 });
 
@@ -350,7 +349,7 @@ dBody.addEventListener('touchend', e => {
 addEventListener('keydown', e => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   if (!document.getElementById('player').hidden || document.querySelector('.view.open')) return;
-  if (e.key === '/' && !typing) { e.preventDefault(); if (phone.matches) setTab('library', { keepScroll: true }); qEl.focus(); qEl.select(); return; }
+  if (e.key === '/' && !typing) { e.preventDefault(); setTab('library', { keepScroll: true }); qEl.focus(); qEl.select(); return; }
   if (e.key === 'Escape' && typing && document.activeElement === qEl) { if (qEl.value) { qEl.value = ''; F.q = ''; apply(); } else qEl.blur(); return; }
   if (e.key === 'Escape' && D.sheet) return closeDetail();
   if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -376,7 +375,7 @@ document.addEventListener('click', ev => {
   const a = ev.target.closest('[data-go]'); if (!a) return;
   ev.preventDefault();
   closeView();
-  if (phone.matches) setTab('library', { keepScroll: true });
+  setTab('library', { keepScroll: true });
   openDetail(a.dataset.go, { focus: true });
 });
 
@@ -579,7 +578,7 @@ document.addEventListener('click', ev => {
   saveCombo();
 });
 document.getElementById('clearBtn').addEventListener('click', () => { combo = []; saveCombo(); });
-document.getElementById('addMore').addEventListener('click', () => { if (phone.matches) setTab('library'); else document.getElementById('library').scrollIntoView(); });
+document.getElementById('addMore').addEventListener('click', () => { setTab('library'); });
 document.getElementById('copyBtn').addEventListener('click', async ev => {
   const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
   const head = (l === 'vi' ? 'Combo hôm nay' : 'Today’s combo') + (FMT.mode === 'circuit' ? (l === 'vi' ? ` — circuit ${FMT.rounds} vòng` : ` — circuit, ${FMT.rounds} rounds`) : '');
@@ -593,7 +592,7 @@ document.getElementById('copyBtn').addEventListener('click', async ev => {
 const fbar = document.getElementById('fbar'), comboEl = document.getElementById('combo');
 let comboSeen = true;
 new IntersectionObserver(es => { comboSeen = es[0].isIntersecting; fbarUpdate(); }).observe(document.getElementById('clist'));
-function openCombo() { closeView(); if (D.sheet) closeDetail(); if (phone.matches) { setTab('combo'); scrollTo({ top: 0, behavior: 'instant' }); } else comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
+function openCombo() { closeView(); if (D.sheet) closeDetail(); setTab('combo'); scrollTo({ top: 0, behavior: 'instant' }); if (!combo.length) setGen(true); }
 document.addEventListener('click', ev => { if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); } });
 function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || D.sheet || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
 
