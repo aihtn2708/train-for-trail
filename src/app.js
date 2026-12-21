@@ -595,7 +595,7 @@ let comboSeen = true;
 new IntersectionObserver(es => { comboSeen = es[0].isIntersecting; fbarUpdate(); }).observe(document.getElementById('clist'));
 function openCombo() { closeView(); if (D.sheet) closeDetail(); if (phone.matches) { setTab('combo'); scrollTo({ top: 0, behavior: 'instant' }); } else comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
 document.addEventListener('click', ev => { if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); } });
-function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || wide.matches || D.sheet || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
+function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || D.sheet || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
 
 // ----- workout player: a plan of steps (straight sets, or rounds of a circuit)
 const P = { j: 0, plan: [], rest: 0, timer: null, t: 0, restLen: store.get('tsl-rest', 0), heard: new Set() };

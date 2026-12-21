@@ -16,7 +16,7 @@ It is one static page with no server, no account and no tracking. Everything you
 Phones (under 900 px wide) and larger screens (tablet and desktop) have different layouts:
 
 - **Phone:** bottom tab bar (Combo · Exercises · Plan · More). Exercises are compact rows; tapping one opens a slide-up sheet with the animation and full details.
-- **Tablet and desktop:** combo builder as a sticky sidebar on the left, and the exercise library as a grid of full animated cards on the right. Plan and Reference open from the top bar.
+- **Tablet and desktop:** one vertical column. The combo builder is at the top, and the exercise library below it is a grid of full animated cards. When you scroll past the combo, a small bar keeps it one click away. Plan and Reference open from the top bar.
 
 | Screen | What it does |
 |---|---|
@@ -154,34 +154,3 @@ python voice/gen_voice.py --only <exercise-id> --force
 The default voices are Mỹ Duyên for Vietnamese and Adam for English, with English slowed to 0.88× and pauses between steps. The first run downloads the VieNeu-TTS v3 Turbo model (~540 MB) into `vieneu-model/`, which git ignores.
 
 4. Commit and push to `main`.
-
----
-
-## 4. Deploy (Cloudflare Pages → `*.pages.dev`)
-
-The repo is ready for Cloudflare Pages. The site in `public/` is already built, so Pages only has to copy it. `wrangler.jsonc` sets the output folder to `./public`, and `public/_headers` sets the caching rules.
-
-You only need the one branch, `main`. Pages deploys `main` to production, and every push to `main` redeploys it automatically.
-
-**One-time setup:**
-
-1. Cloudflare dashboard → **Workers & Pages** → **Create application**.
-2. At the bottom of the page, click **Get started** / **Continue to Pages** (not "Import a repository" in the Workers section), then **Import an existing Git repository**.
-3. Choose **GitHub** → `aihtn2708/train-for-trail` → **Begin setup**.
-4. Settings:
-   - Project name: `train-for-trail` → site at `https://train-for-trail.pages.dev`
-   - Production branch: `main`
-   - Framework preset: `None`
-   - Build command: *(leave empty)*
-   - Build output directory: `public`
-5. **Save and Deploy**.
-
-**Updating the site:** edit `src/`, run `python3 build.py`, then commit and push to `main`. The new version appears at `train-for-trail.pages.dev` within about a minute. To redeploy without changing anything, open the project → **Deployments** → **Retry deployment**, or push an empty commit: `git commit --allow-empty -m "redeploy" && git push`.
-
-If Cloudflare says the name `train-for-trail` is taken (for example by the old Worker), either delete that Worker first or pick another project name and change `"name"` in `wrangler.jsonc` to match.
-
-The old Worker at `train-for-trail.supernhaibauvevo.workers.dev` was uploaded by hand and won't update itself. You can delete it once the Pages site is live.
-
-### Any other static host
-
-Upload the contents of `public/` (Netlify, GitHub Pages, Vercel…). No build step is needed.

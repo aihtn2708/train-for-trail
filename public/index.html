@@ -450,6 +450,14 @@ body.has-fbar{padding-bottom:84px}
 /* wide screens: combo | list | detail side by side, each column scrolls on its own */
 /* desktop and tablet keep the original layout: combo sidebar + grid of full exercise cards; phones get rows + sheet */
 @media(min-width:900px){.detail,.rows,.phoneonly{display:none!important}}
+/* desktop and tablet: one vertical column, combo on top, exercises below */
+@media(min-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);max-width:1240px}
+  .combo{position:static;top:auto;max-height:none;overflow:visible}
+  .cart{height:130px}
+  .cart-art{left:auto;width:560px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+  .cart::after{background:linear-gradient(90deg,#f1dcaef5 0,#f1dcaee0 40%,#f1dcae00 70%)}
+}
 @media(max-width:899px){.sec .grid,.deskonly{display:none!important}}
 }
 .lfoot{margin-top:28px;border-radius:16px}
@@ -2079,7 +2087,7 @@ let comboSeen = true;
 new IntersectionObserver(es => { comboSeen = es[0].isIntersecting; fbarUpdate(); }).observe(document.getElementById('clist'));
 function openCombo() { closeView(); if (D.sheet) closeDetail(); if (phone.matches) { setTab('combo'); scrollTo({ top: 0, behavior: 'instant' }); } else comboEl.scrollIntoView({ block: 'start' }); if (!combo.length) setGen(true); }
 document.addEventListener('click', ev => { if (ev.target.closest('[data-open-combo]')) { ev.preventDefault(); openCombo(); } });
-function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || wide.matches || D.sheet || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
+function fbarUpdate() { fbar.hidden = !combo.length || comboSeen || D.sheet || !document.getElementById('player').hidden || !!document.querySelector('.view.open'); document.body.classList.toggle('has-fbar', !fbar.hidden); }
 
 // ----- workout player: a plan of steps (straight sets, or rounds of a circuit)
 const P = { j: 0, plan: [], rest: 0, timer: null, t: 0, restLen: store.get('tsl-rest', 0), heard: new Set() };
