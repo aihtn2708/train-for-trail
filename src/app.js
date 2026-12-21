@@ -46,6 +46,7 @@ const setLang = l => {
   root.dataset.lang = l; root.lang = l;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   try { localStorage.setItem('tsl-lang', l); } catch (e) {}
+  if (typeof renderSelects === 'function' && document.getElementById('sel-m').options.length) renderSelects();
   const q = document.getElementById('q'); if (q) q.placeholder = l === 'vi' ? 'Tìm bài tập…' : 'Search exercises…';
 };
 setLang(root.dataset.lang === 'vi' ? 'vi' : 'en');
@@ -118,23 +119,21 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? 
 const F = Object.assign({ m: 'all', e: 'all' }, store.get('tsl-filt', {}), { q: '' });
 if (F.m !== 'all' && !MUSN[F.m]) F.m = 'all';
 if (F.e !== 'all' && !EQN[F.e]) F.e = 'all';
-const chips = (id, key, map) => {
-  const row = document.getElementById(id);
-  row.insertAdjacentHTML('beforeend', [['all', { en: 'All', vi: 'Tất cả' }], ...Object.entries(map)]
-    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === F[key]}">${L2(v)}</button>`).join(''));
-  row.addEventListener('click', ev => {
-    const b = ev.target.closest('.chip'); if (!b) return;
-    F[key] = b.dataset.k;
-    for (const c of row.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === b));
-    store.set('tsl-filt', { m: F.m, e: F.e });
-    apply();
-  });
-};
-chips('fm', 'm', MUSN);
-chips('fe', 'e', EQN);
+// two labelled dropdowns; their option text follows the language switch
+const SELS = { m: [document.getElementById('sel-m'), MUSN, { en: 'All muscles', vi: 'Mọi nhóm cơ' }], e: [document.getElementById('sel-e'), EQN, { en: 'Any equipment', vi: 'Mọi dụng cụ' }] };
+function renderSelects() {
+  const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
+  for (const k in SELS) {
+    const [el, map, all] = SELS[k];
+    el.innerHTML = [['all', all], ...Object.entries(map)].map(([v, o]) => `<option value="${v}">${esc(o[l])}</option>`).join('');
+    el.value = F[k];
+  }
+}
+renderSelects();
+for (const k in SELS) SELS[k][0].addEventListener('change', e => { F[k] = e.target.value; store.set('tsl-filt', { m: F.m, e: F.e }); apply(); });
+document.getElementById('fclear').addEventListener('click', () => clearFilters());
 const countEl = document.getElementById('count');
-const fBtn = document.getElementById('fToggle'), fBox = document.querySelector('.filters');
-fBtn.addEventListener('click', () => { const o = !fBox.classList.contains('open'); fBox.classList.toggle('open', o); fBtn.setAttribute('aria-expanded', String(o)); });
+const fBox = document.querySelector('.filters');
 // search ignores Vietnamese accents, so "cau thang" finds "cầu thang"
 const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const hay = Object.fromEntries(EX.map(x => [x.id, fold([x.en.n, x.vi.n, ...x.mus.flatMap(m => [MUSN[m].en, MUSN[m].vi]), ...x.eq.flatMap(e => [EQN[e].en, EQN[e].vi])].join(' '))]));
@@ -152,17 +151,17 @@ function apply() {
   for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.row:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
-  const act = (F.m !== 'all') + (F.e !== 'all');
-  fBtn.innerHTML = L2({ en: 'Filters', vi: 'Bộ lọc' }) + (act ? ` <span class="navcount">${act}</span>` : '');
+  for (const k in SELS) document.getElementById('fsel-' + k).classList.toggle('act', F[k] !== 'all');
+  const act = F.m !== 'all' || F.e !== 'all' || !!F.q.trim();
+  document.getElementById('fclear').hidden = !act; fBox.classList.toggle('active', act);
   updateDetailNav();
 }
 function clearFilters() {
   F.m = F.e = 'all'; F.q = ''; qEl.value = '';
-  for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all'));
+  for (const k in SELS) SELS[k][0].value = 'all';
   store.set('tsl-filt', { m: 'all', e: 'all' }); apply();
 }
 apply();
-if (F.m !== 'all' || F.e !== 'all') { fBox.classList.add('open'); fBtn.setAttribute('aria-expanded', 'true'); }
 
 // section intros are clamped to two lines on phones; tap to read the rest
 for (const p of document.querySelectorAll('.sechead p')) {

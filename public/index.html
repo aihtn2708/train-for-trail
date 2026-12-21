@@ -454,9 +454,39 @@ body.has-fbar{padding-bottom:84px}
 body[data-tab=combo] #library,body[data-tab=library] #combo{display:none}
 #plan .vback,#more .vback{display:none}
 .scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
-.ftoggle{display:inline-flex!important;align-items:center;gap:4px;min-height:46px}
-.filters:not(.open) .frow,.filters:not(.open) .tools{display:none}
-.libhead .search{flex:1 1 220px}
+/* filter bar: search + two labelled dropdowns, always visible */
+.libhead .h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#library{padding-top:16px}
+#library .filters{margin-top:0;padding-top:16px}
+.fline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fline .search{flex:1 1 260px;max-width:none}
+.fsels{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fsel{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 34px 0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.fsel:focus-within{border-color:var(--moss)}
+.fsel .fsl{font-size:14px;color:var(--mute);white-space:nowrap}
+.fsel select{min-height:44px;appearance:none;-webkit-appearance:none;border:0;background:none;font:600 15px/1.2 "Be Vietnam Pro",sans-serif;color:var(--ink);padding:12px 0;cursor:pointer;outline:none;max-width:200px;text-overflow:ellipsis}
+.fsel .fchev{position:absolute;right:12px;top:50%;width:14px;height:14px;margin-top:-7px;color:var(--mute);pointer-events:none}
+.fsel.act{background:var(--moss);border-color:var(--moss)}
+.fsel.act .fsl,.fsel.act select,.fsel.act .fchev{color:var(--card)}
+.fsel.act select option{color:initial}
+.fclear{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border:0;background:none;color:var(--moss);font-weight:600;font-size:15px;border-radius:999px}
+.fclear svg{width:12px;height:12px}
+.fclear:hover{background:var(--card)}
+.secnav{margin-top:10px}
+.tools{margin-top:6px}
+@media(max-width:899px){
+  .fline{gap:8px}
+  .fline .search{flex:1 1 100%}
+  .fsels{flex:1 1 100%;flex-wrap:nowrap}
+  .fsel{flex:1 1 0;min-width:0;padding-left:12px}
+  .fsel .fsl{display:none}
+  .fsel select{max-width:none;width:100%}
+  .fclear{flex:none;padding:0 10px}
+  .fclear span{display:none}
+  .fclear svg{width:14px;height:14px}
+  .tools{display:none}
+  .filters.active .tools{display:flex}
+}
 .links button{border:0;background:none;color:#dfe9e0;padding:10px 14px;border-radius:9px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:4px}
 .links button:hover{background:#ffffff16}
 .links button[aria-current=page]{background:#ffffff1f;color:#fff;box-shadow:inset 0 -3px 0 var(--blaze)}
@@ -629,10 +659,9 @@ button.switch{width:62px;height:44px;background:none!important}
 </section>
 <section id="library" aria-labelledby="libTitle">
   <div class="wrap">
-    <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2><label class="search" for="q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"><kbd>/</kbd></label><button type="button" class="chip ftoggle" id="fToggle" aria-expanded="false" aria-controls="fm fe"></button></div>
+    <div class="libhead"><h2 class="h2" id="libTitle"><span class="en">Exercises</span><span class="vi">Bài tập</span></h2></div>
     <div class="filters">
-      <div class="frow scroll" id="fm"><span><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span></div>
-      <div class="frow scroll" id="fe"><span><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span></div>
+      <div class="fline"><label class="search" for="q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises"><kbd>/</kbd></label><div class="fsels"><label class="fsel" id="fsel-m"><span class="fsl"><span class="en">Muscle</span><span class="vi">Nhóm cơ</span></span><select id="sel-m" aria-label="Muscle"></select><svg class="fchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></label><label class="fsel" id="fsel-e"><span class="fsl"><span class="en">Equipment</span><span class="vi">Dụng cụ</span></span><select id="sel-e" aria-label="Equipment"></select><svg class="fchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></label><button type="button" class="fclear" id="fclear" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg><span class="en">Clear</span><span class="vi">Xoá lọc</span></button></div></div>
       <nav class="secnav scroll" id="secnav" aria-label="Sections"></nav>
       <div class="tools"><span id="count"></span>
         <button type="button" class="chip deskonly" data-slow aria-pressed="false"><span class="en">Slow motion</span><span class="vi">Chậm lại</span></button>
@@ -1549,6 +1578,7 @@ const setLang = l => {
   root.dataset.lang = l; root.lang = l;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.l === l));
   try { localStorage.setItem('tsl-lang', l); } catch (e) {}
+  if (typeof renderSelects === 'function' && document.getElementById('sel-m').options.length) renderSelects();
   const q = document.getElementById('q'); if (q) q.placeholder = l === 'vi' ? 'Tìm bài tập…' : 'Search exercises…';
 };
 setLang(root.dataset.lang === 'vi' ? 'vi' : 'en');
@@ -1621,23 +1651,21 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? 
 const F = Object.assign({ m: 'all', e: 'all' }, store.get('tsl-filt', {}), { q: '' });
 if (F.m !== 'all' && !MUSN[F.m]) F.m = 'all';
 if (F.e !== 'all' && !EQN[F.e]) F.e = 'all';
-const chips = (id, key, map) => {
-  const row = document.getElementById(id);
-  row.insertAdjacentHTML('beforeend', [['all', { en: 'All', vi: 'Tất cả' }], ...Object.entries(map)]
-    .map(([k, v]) => `<button type="button" class="chip" id="${key}-${k}" data-k="${k}" aria-pressed="${k === F[key]}">${L2(v)}</button>`).join(''));
-  row.addEventListener('click', ev => {
-    const b = ev.target.closest('.chip'); if (!b) return;
-    F[key] = b.dataset.k;
-    for (const c of row.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === b));
-    store.set('tsl-filt', { m: F.m, e: F.e });
-    apply();
-  });
-};
-chips('fm', 'm', MUSN);
-chips('fe', 'e', EQN);
+// two labelled dropdowns; their option text follows the language switch
+const SELS = { m: [document.getElementById('sel-m'), MUSN, { en: 'All muscles', vi: 'Mọi nhóm cơ' }], e: [document.getElementById('sel-e'), EQN, { en: 'Any equipment', vi: 'Mọi dụng cụ' }] };
+function renderSelects() {
+  const l = root.dataset.lang === 'vi' ? 'vi' : 'en';
+  for (const k in SELS) {
+    const [el, map, all] = SELS[k];
+    el.innerHTML = [['all', all], ...Object.entries(map)].map(([v, o]) => `<option value="${v}">${esc(o[l])}</option>`).join('');
+    el.value = F[k];
+  }
+}
+renderSelects();
+for (const k in SELS) SELS[k][0].addEventListener('change', e => { F[k] = e.target.value; store.set('tsl-filt', { m: F.m, e: F.e }); apply(); });
+document.getElementById('fclear').addEventListener('click', () => clearFilters());
 const countEl = document.getElementById('count');
-const fBtn = document.getElementById('fToggle'), fBox = document.querySelector('.filters');
-fBtn.addEventListener('click', () => { const o = !fBox.classList.contains('open'); fBox.classList.toggle('open', o); fBtn.setAttribute('aria-expanded', String(o)); });
+const fBox = document.querySelector('.filters');
 // search ignores Vietnamese accents, so "cau thang" finds "cầu thang"
 const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const hay = Object.fromEntries(EX.map(x => [x.id, fold([x.en.n, x.vi.n, ...x.mus.flatMap(m => [MUSN[m].en, MUSN[m].vi]), ...x.eq.flatMap(e => [EQN[e].en, EQN[e].vi])].join(' '))]));
@@ -1655,17 +1683,17 @@ function apply() {
   for (const sec of document.querySelectorAll('.sec')) sec.hidden = !sec.querySelector('.row:not([hidden])');
   document.getElementById('empty').hidden = n > 0;
   countEl.innerHTML = L2({ en: `${n} of ${EX.length} exercises`, vi: `${n} / ${EX.length} bài tập` });
-  const act = (F.m !== 'all') + (F.e !== 'all');
-  fBtn.innerHTML = L2({ en: 'Filters', vi: 'Bộ lọc' }) + (act ? ` <span class="navcount">${act}</span>` : '');
+  for (const k in SELS) document.getElementById('fsel-' + k).classList.toggle('act', F[k] !== 'all');
+  const act = F.m !== 'all' || F.e !== 'all' || !!F.q.trim();
+  document.getElementById('fclear').hidden = !act; fBox.classList.toggle('active', act);
   updateDetailNav();
 }
 function clearFilters() {
   F.m = F.e = 'all'; F.q = ''; qEl.value = '';
-  for (const c of document.querySelectorAll('.filters .chip[data-k]')) c.setAttribute('aria-pressed', String(c.dataset.k === 'all'));
+  for (const k in SELS) SELS[k][0].value = 'all';
   store.set('tsl-filt', { m: 'all', e: 'all' }); apply();
 }
 apply();
-if (F.m !== 'all' || F.e !== 'all') { fBox.classList.add('open'); fBtn.setAttribute('aria-expanded', 'true'); }
 
 // section intros are clamped to two lines on phones; tap to read the rest
 for (const p of document.querySelectorAll('.sechead p')) {
