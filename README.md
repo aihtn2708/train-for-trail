@@ -133,7 +133,7 @@ The site's Reference screen links each source to PubMed, PMC or the publisher.
 | `src/sw.js` | Service-worker template (the build stamps a version into it) |
 | `build.py` | Combines `src/` into `public/index.html` and writes `public/sw.js` |
 | `voice/` | VieNeu-TTS generator (`gen_voice.py`) and script exporter (`make_scripts.js`) |
-| `wrangler.jsonc` | Cloudflare Workers config: serves `./public` as the Worker `train-for-trail` |
+| `wrangler.jsonc` | Cloudflare Pages config: project `train-for-trail`, output folder `./public` |
 
 Saved in the browser (`localStorage`): `tsl-lang`, `tsl-combo`, `tsl-gen`, `tsl-fmt`, `tsl-rest`, `tsl-voice`, `tsl-hr`, `tsl-tab`, `tsl-filt`, `tsl-sel`.
 
@@ -155,16 +155,31 @@ The default voices are Mỹ Duyên for Vietnamese and Adam for English, with Eng
 
 ---
 
-## 4. Deploy
+## 4. Deploy (Cloudflare Pages → `*.pages.dev`)
 
-### Cloudflare Workers (current)
+The repo is ready for Cloudflare Pages. The site in `public/` is already built, so Pages only has to copy it. `wrangler.jsonc` sets the output folder to `./public`, and `public/_headers` sets the caching rules.
 
-`wrangler.jsonc` tells Cloudflare to serve `./public` as the Worker **train-for-trail**. To deploy on every push, connect the repo once:
+You only need the one branch, `main`. Pages deploys `main` to production, and every push to `main` redeploys it automatically.
 
-**Workers & Pages → train-for-trail → Settings → Build → Connect → GitHub → `aihtn2708/train-for-trail`**, branch `main`, build command *empty*, deploy command `npx wrangler deploy`.
+**One-time setup:**
 
-After that, every push to `main` updates `https://train-for-trail.supernhaibauvevo.workers.dev`.
+1. Cloudflare dashboard → **Workers & Pages** → **Create application**.
+2. At the bottom of the page, click **Get started** / **Continue to Pages** (not "Import a repository" in the Workers section), then **Import an existing Git repository**.
+3. Choose **GitHub** → `aihtn2708/train-for-trail` → **Begin setup**.
+4. Settings:
+   - Project name: `train-for-trail` → site at `https://train-for-trail.pages.dev`
+   - Production branch: `main`
+   - Framework preset: `None`
+   - Build command: *(leave empty)*
+   - Build output directory: `public`
+5. **Save and Deploy**.
+
+**Updating the site:** edit `src/`, run `python3 build.py`, then commit and push to `main`. The new version appears at `train-for-trail.pages.dev` within about a minute. To redeploy without changing anything, open the project → **Deployments** → **Retry deployment**, or push an empty commit: `git commit --allow-empty -m "redeploy" && git push`.
+
+If Cloudflare says the name `train-for-trail` is taken (for example by the old Worker), either delete that Worker first or pick another project name and change `"name"` in `wrangler.jsonc` to match.
+
+The old Worker at `train-for-trail.supernhaibauvevo.workers.dev` was uploaded by hand and won't update itself. You can delete it once the Pages site is live.
 
 ### Any other static host
 
-Upload the contents of `public/` (Cloudflare Pages, Netlify, GitHub Pages, Vercel…). No build step is needed. If you use Cloudflare Pages, set the build output directory to `public`.
+Upload the contents of `public/` (Netlify, GitHub Pages, Vercel…). No build step is needed.
