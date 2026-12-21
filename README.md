@@ -13,19 +13,21 @@ It is one static page with no server, no account and no tracking. Everything you
 
 ### Screens
 
-| Screen | Phone | Desktop (≥ 1200 px) | What it does |
-|---|---|---|---|
-| **Combo** | Tab 1 | Left column | Today's workout. Generate one from a goal, time and equipment, or add exercises by hand. You can reorder them, switch between straight sets and a circuit (2–4 rounds), copy the list, and start the guided player. |
-| **Exercises** | Tab 2 | Middle column | The library as compact rows (picture, name, zone, muscles, level, dose) with **+** to add to the combo. Search works in both languages without accents ("cau thang" finds "cầu thang"). Filter by muscle and equipment, and jump to a section. |
-| **Exercise detail** | Slide-up sheet | Right column | Animation, steps, dose, why it matters, coach's cue, easier/harder, Listen button, add to combo. Swipe or use ← → to move through the list. Aerobic exercises link to the heart-rate zones. |
-| **Plan** | Tab 3 | Top bar | Example training week, season phases, three sample sessions (strength, durability and spring, endurance circuit), each loadable as the combo, plus rules for fitting strength around running. |
-| **More** | Tab 4 | — | Language, voice guide on/off, install as app, Reference. |
-| **Reference** | Under More | Top bar | The research behind the exercises, the **heart-rate zone calculator**, and the full source list. |
-| **Workout player** | Full screen | Full screen | Step-by-step through every set or round, with work and rest timers, voice instructions, skip, and a "done" screen. Works in portrait and landscape. |
+Phones (under 900 px wide) and larger screens (tablet and desktop) have different layouts:
 
-Tablets (900–1199 px) show the combo and list side by side, with the detail as a side panel.
+- **Phone:** bottom tab bar (Combo · Exercises · Plan · More). Exercises are compact rows; tapping one opens a slide-up sheet with the animation and full details.
+- **Tablet and desktop:** combo builder as a sticky sidebar on the left, and the exercise library as a grid of full animated cards on the right. Plan and Reference open from the top bar.
 
-Direct links: `#plan`, `#refs`, `#zones` (Reference, scrolled to the zones), `#sources`, `#ex-<id>` (opens one exercise, e.g. `#ex-nordic`).
+| Screen | What it does |
+|---|---|
+| **Combo** | Today's workout. Generate one from a goal, time and equipment, or add exercises by hand. You can reorder them, switch between straight sets and a circuit (2–4 rounds), copy the list, and start the guided player. |
+| **Exercises** | The library, in nine sections. Search works in both languages without accents ("cau thang" finds "cầu thang"). Filter by muscle and equipment, and jump to a section. On desktop each card shows the animation, steps and dose, with "why it helps, cues, easier or harder" behind a toggle; there are Slow motion and Pause all controls. On phones, the same content is in the sheet, and you can swipe between exercises. |
+| **Plan** | Example training week, season phases, three sample sessions (strength, durability and spring, endurance circuit), each loadable as the combo, plus rules for fitting strength around running. |
+| **More** (phone) | Language, voice guide on/off, install as app, Reference. |
+| **Reference** | The research behind the exercises, the **heart-rate zone calculator**, and the full source list. |
+| **Workout player** | Full screen, step by step through every set or round, with work and rest timers, voice instructions, skip, and a "done" screen. Works in portrait and landscape. |
+
+Direct links: `#plan`, `#refs`, `#zones` (Reference, scrolled to the zones), `#sources`, `#ex-<id>` (opens one exercise on phones, scrolls to its card on desktop, e.g. `#ex-nordic`).
 
 ### Exercise sections
 
