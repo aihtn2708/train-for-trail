@@ -8,14 +8,15 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
   const days = [7, 30, 90].includes(+url.searchParams.get('days')) ? +url.searchParams.get('days') : 30;
   if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'not_configured' }, 503);
+  if (!/^[0-9a-f]{32}$/i.test(String(env.CF_ACCOUNT_ID).trim())) return json({ error: 'bad_account_id' }, 503);
 
   const cache = caches.default, key = new Request(`${url.origin}/api/stats?days=${days}`);
   const hit = await cache.match(key);
   if (hit) return hit;
 
   const since = `timestamp > NOW() - INTERVAL '${days}' DAY`;
-  const q = sql => fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/analytics_engine/sql`, {
-    method: 'POST', headers: { Authorization: `Bearer ${env.CF_API_TOKEN}` }, body: sql + ' FORMAT JSON',
+  const q = sql => fetch(`https://api.cloudflare.com/client/v4/accounts/${String(env.CF_ACCOUNT_ID).trim()}/analytics_engine/sql`, {
+    method: 'POST', headers: { Authorization: `Bearer ${String(env.CF_API_TOKEN).trim()}` }, body: sql + ' FORMAT JSON',
   }).then(async r => { if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`); return (await r.json()).data; });
 
   try {

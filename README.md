@@ -148,7 +148,7 @@ Analytics Engine keeps data for about three months. Add `?demo=1` to preview the
 
 **One-time setup for the stats page** (the counting itself works as soon as the site is deployed, through the `TFT_EVENTS` binding in `wrangler.jsonc`):
 1. Cloudflare dashboard → **My Profile → API Tokens → Create Token → Create Custom Token**. Permission: *Account · Account Analytics · Read*. Copy the token.
-2. Workers & Pages → **train-for-trail → Settings → Variables and Secrets**: add `CF_API_TOKEN` (type *Secret*) with the token, and `CF_ACCOUNT_ID` with your account ID.
+2. Workers & Pages → **train-for-trail → Settings → Variables and Secrets**: add `CF_API_TOKEN` (type *Secret*) with the token, and `CF_ACCOUNT_ID` with your Cloudflare account ID. That is the 32-character code in the dashboard address (`dash.cloudflare.com/<account-id>/…`), not your user name.
 3. Redeploy.
 
 For page-level traffic (countries, devices, referrers), you can also switch on **Cloudflare Web Analytics** for the project (Metrics → Web Analytics → Enable). It is also cookieless and does not collect personal data.

@@ -124,16 +124,22 @@ async function load() {
 }
 
 function setup(j) {
+  if (j.error === 'bad_account_id') {
+    $('#out').innerHTML = `<div class="box"><h2>${T('CF_ACCOUNT_ID is not a Cloudflare account ID', 'CF_ACCOUNT_ID chưa đúng mã tài khoản Cloudflare')}</h2>${T(
+      `<p>It must be the 32-character code of letters and numbers from Cloudflare, not a user name or email. Find it on the Cloudflare dashboard: <b>Account home → ⋯ next to your account name → Copy account ID</b>, or in the address bar: <code>dash.cloudflare.com/<b>this-part</b>/…</code>.</p><p>Then update <code>CF_ACCOUNT_ID</code> in Workers &amp; Pages → train-for-trail → Settings → Variables and Secrets, and redeploy.</p>`,
+      `<p>Mã này gồm 32 ký tự chữ và số do Cloudflare cấp, không phải tên người dùng hay email. Tìm trong Cloudflare dashboard: <b>Account home → nút ⋯ cạnh tên tài khoản → Copy account ID</b>, hoặc trên thanh địa chỉ: <code>dash.cloudflare.com/<b>phần-này</b>/…</code>.</p><p>Sau đó sửa <code>CF_ACCOUNT_ID</code> trong Workers &amp; Pages → train-for-trail → Settings → Variables and Secrets rồi triển khai lại.</p>`)}</div>`;
+    return;
+  }
   const cfg = j.error === 'not_configured';
   $('#out').innerHTML = `<div class="box">
     <h2>${cfg ? T('One more step to see your numbers', 'Còn một bước để xem số liệu') : T('Stats are not available right now', 'Hiện chưa xem được thống kê')}</h2>
     ${cfg ? T(`<p>The app is already counting. To let this page read the totals, add two settings to the Cloudflare Pages project:</p>
       <ol><li>Cloudflare dashboard → <b>My Profile → API Tokens</b> → <b>Create Token</b> → <b>Create Custom Token</b>. Permission: <code>Account</code> · <code>Account Analytics</code> · <code>Read</code>. Create it and copy the token.</li>
-      <li>Workers &amp; Pages → <b>train-for-trail</b> → <b>Settings → Variables and Secrets</b> → add <code>CF_API_TOKEN</code> (type <b>Secret</b>) with that token, and <code>CF_ACCOUNT_ID</code> with your account ID (shown on the account home page).</li>
+      <li>Workers &amp; Pages → <b>train-for-trail</b> → <b>Settings → Variables and Secrets</b> → add <code>CF_API_TOKEN</code> (type <b>Secret</b>) with that token, and <code>CF_ACCOUNT_ID</code> with your Cloudflare account ID: the 32-character code in the dashboard address, <code>dash.cloudflare.com/<b>account-id</b>/…</code>.</li>
       <li>Redeploy (Deployments → Retry deployment), then reload this page.</li></ol>`,
       `<p>Ứng dụng đã bắt đầu đếm. Để trang này đọc được số liệu, hãy thêm hai thiết lập vào dự án Cloudflare Pages:</p>
       <ol><li>Cloudflare dashboard → <b>My Profile → API Tokens</b> → <b>Create Token</b> → <b>Create Custom Token</b>. Quyền: <code>Account</code> · <code>Account Analytics</code> · <code>Read</code>. Tạo xong thì sao chép token.</li>
-      <li>Workers &amp; Pages → <b>train-for-trail</b> → <b>Settings → Variables and Secrets</b> → thêm <code>CF_API_TOKEN</code> (loại <b>Secret</b>) là token vừa tạo, và <code>CF_ACCOUNT_ID</code> là mã tài khoản (hiện ở trang chủ tài khoản).</li>
+      <li>Workers &amp; Pages → <b>train-for-trail</b> → <b>Settings → Variables and Secrets</b> → thêm <code>CF_API_TOKEN</code> (loại <b>Secret</b>) là token vừa tạo, và <code>CF_ACCOUNT_ID</code> là mã tài khoản Cloudflare: chuỗi 32 ký tự trên thanh địa chỉ, <code>dash.cloudflare.com/<b>account-id</b>/…</code>.</li>
       <li>Triển khai lại (Deployments → Retry deployment), rồi tải lại trang này.</li></ol>`)
       : `<p class="note">${esc(j.detail || j.error || '')}</p><p>${T('If the site is opened locally or in a preview, the counter is off. On the live site, try again in a few minutes.', 'Nếu mở trang trên máy hoặc bản xem trước thì bộ đếm không chạy. Trên trang thật, hãy thử lại sau vài phút.')}</p>`}
     <p class="note"><a href="?demo=1">${T('Preview this page with sample data', 'Xem thử trang này với dữ liệu mẫu')}</a></p></div>`;
