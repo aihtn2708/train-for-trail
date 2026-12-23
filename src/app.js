@@ -18,6 +18,17 @@ const LBL = {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const D = { id: null, sheet: false, entry: false, item: null };
+// ----- anonymous counter: sends only an event name, an exercise id and the page language.
+// No cookies, no user id, no device details; the server stores no IP address. Off on previews and when the browser asks not to be tracked.
+const TRACK_ON = location.protocol === 'https:' && !/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname) && !(navigator.globalPrivacyControl || navigator.doNotTrack === '1');
+const tracked = new Map();
+function track(e, x = '') {
+  if (!TRACK_ON || !navigator.sendBeacon) return;
+  const k = e + ':' + x, now = Date.now();
+  if (now - (tracked.get(k) || 0) < 10000) return; // ignore repeats within 10 s
+  tracked.set(k, now);
+  try { navigator.sendBeacon('api/e', new Blob([JSON.stringify({ e, x, l: document.documentElement.dataset.lang === 'vi' ? 'vi' : 'en' })], { type: 'text/plain' })); } catch (err) {}
+}
 const both = (o, k) => ({ en: esc(o.en[k]), vi: esc(o.vi[k]) });
 
 // ----- heart-rate zones: %HRmax, or Karvonen (% of heart-rate reserve) when resting HR is known
@@ -96,6 +107,7 @@ document.getElementById('library').addEventListener('click', ev => {
   const b = ev.target.closest('.mbtn'); if (!b) return;
   const open = b.getAttribute('aria-expanded') !== 'true', box = document.getElementById(b.getAttribute('aria-controls'));
   b.setAttribute('aria-expanded', String(open)); box.classList.toggle('open', open); box.inert = !open;
+  if (open) track('view', b.closest('.card').dataset.id);
 });
 const detailHTML = x => {
   const ex = POSES[x.id];
@@ -290,7 +302,7 @@ function openDetail(id, opts = {}) {
     else { history.pushState(null, '', '#ex-' + id); D.entry = true; }
   }
   if (!D.sheet) {
-    D.sheet = true; D.back = document.activeElement;
+    D.sheet = true; D.back = document.activeElement; track('view', id);
     dEl.classList.add('open'); dEl.inert = false; dEl.setAttribute('aria-hidden', 'false');
     lockScroll(); fbarUpdate();
     setTimeout(() => { const c = dEl.querySelector('.dclose'); c && c.focus({ preventScroll: true }); }, 80);
@@ -514,7 +526,7 @@ function markSaying(id) { for (const b of document.querySelectorAll('[data-say]'
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-say]'); if (!b) return;
   if (b.getAttribute('aria-pressed') === 'true') return stopVoice();
-  say([b.dataset.say]); markSaying(b.dataset.say);
+  say([b.dataset.say]); markSaying(b.dataset.say); track('listen', b.dataset.say);
 });
 
 const OPT_DB = new Set(['bulgarian', 'lungedrive', 'hipthrust', 'stepup', 'soleus', 'calfraise', 'rdl', 'altlunge']);
@@ -579,7 +591,7 @@ const gToggle = document.getElementById('gToggle'), gWrap = document.getElementB
 function setGen(open) { gToggle.setAttribute('aria-expanded', String(open)); gWrap.classList.toggle('open', open); gWrap.inert = !open; }
 gToggle.addEventListener('click', () => setGen(gToggle.getAttribute('aria-expanded') !== 'true'));
 document.getElementById('genBtn').addEventListener('click', () => {
-  generate(); setGen(false);
+  generate(); setGen(false); track('gen', GEN.goal);
   const c = document.getElementById('combo'); c.scrollTo({ top: 0, behavior: 'smooth' }); c.scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
 const ico = { up: '<svg viewBox="0 0 14 14"><path d="M7 3 2 8.5h10z" fill="currentColor"/></svg>', down: '<svg viewBox="0 0 14 14"><path d="M7 11 2 5.5h10z" fill="currentColor"/></svg>', x: '<svg viewBox="0 0 14 14"><path d="M3 2 2 3l4 4-4 4 1 1 4-4 4 4 1-1-4-4 4-4-1-1-4 4z" fill="currentColor"/></svg>' };
@@ -624,6 +636,7 @@ document.getElementById('clist').addEventListener('click', ev => {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-add]'); if (!b) return;
   const id = b.dataset.add;
+  if (!combo.includes(id)) track('add', id);
   combo = combo.includes(id) ? combo.filter(c => c !== id) : [...combo, id];
   saveCombo();
 });
@@ -672,6 +685,7 @@ function restAfter(j) {
 function sayIfNew() { const st = cur(); if (VO.on && st && !P.heard.has(st.id)) { P.heard.add(st.id); say([st.id]); } }
 function openPlayer() {
   if (!combo.length) return;
+  track('start'); for (const id of combo) track('do', id);
   P.plan = buildPlan(); P.j = 0; P.heard = new Set(); stopRest();
   pl.hidden = false; document.body.style.overflow = 'hidden'; fbarUpdate();
   $id('pmain').hidden = false; $id('pdone').hidden = true; $id('pfoot').hidden = false;
@@ -701,7 +715,7 @@ function showEx() {
   pSvg.innerHTML = inner(ex, prep(ex)._f[1] || ex._f[0]);
   P.t = 0;
 }
-function finish() { stopRest(); $id('pmain').hidden = true; $id('pdone').hidden = false; $id('pfoot').hidden = true; $id('pprog').style.width = '100%'; $id('pcount').innerHTML = L2({ en: 'Finished', vi: 'Hoàn thành' }); }
+function finish() { track('done'); stopRest(); $id('pmain').hidden = true; $id('pdone').hidden = false; $id('pfoot').hidden = true; $id('pprog').style.width = '100%'; $id('pcount').innerHTML = L2({ en: 'Finished', vi: 'Hoàn thành' }); }
 function jumpTo(j) { stopRest(); if (j >= P.plan.length) return finish(); if (j < 0) return; P.j = j; showEx(); sayIfNew(); }
 // prev/next move by exercise block (all sets of one exercise), or by step in a circuit
 function blockStart(j) { if (FMT.mode !== 'sets') return Math.max(0, j); while (j > 0 && P.plan[j - 1].id === P.plan[j].id) j--; return j; }
@@ -810,12 +824,13 @@ const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform 
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (isIOS && !standalone) $id('installHint').innerHTML = L2({ en: 'In Safari, tap Share, then “Add to Home Screen”. It opens full screen and works offline.', vi: 'Trong Safari, chạm Chia sẻ rồi chọn “Thêm vào MH chính”. Ứng dụng mở toàn màn hình và dùng được khi không có mạng.' });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; for (const b of document.querySelectorAll('[data-install]')) b.hidden = false; });
-addEventListener('appinstalled', () => { installEv = null; for (const b of document.querySelectorAll('[data-install]')) b.hidden = true; });
+addEventListener('appinstalled', () => { track('install'); installEv = null; for (const b of document.querySelectorAll('[data-install]')) b.hidden = true; });
 document.addEventListener('click', async ev => {
   if (!ev.target.closest('[data-install]') || !installEv) return;
   installEv.prompt(); try { await installEv.userChoice; } catch (e) {}
   installEv = null; for (const b of document.querySelectorAll('[data-install]')) b.hidden = true;
 });
+track(standalone ? 'app' : 'visit');
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 // ----- Markdown export: every exercise, in the current language

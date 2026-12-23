@@ -120,7 +120,40 @@ The site's Reference screen links each source to PubMed, PMC or the publisher.
 
 ---
 
-## 3. How the code is organised
+## 3. Statistics without personal data
+
+The app counts anonymous totals so you can see traffic and which exercises people use, without collecting anything about the people themselves.
+
+**What is counted.** Each count is one event, plus an exercise or goal id where it applies, plus the page language:
+
+| Event | When |
+|---|---|
+| `visit` / `app` | The page opens in a browser / from the home-screen app |
+| `install` | The app is installed (reported by Chrome, Edge and Android only) |
+| `view` | An exercise's details are opened |
+| `add` | An exercise is added to the combo |
+| `listen` | The voice instructions are played |
+| `gen` | A combo is generated (with the goal) |
+| `start` / `do` / `done` | A workout starts (and each exercise in it) / finishes |
+
+**What is never collected:** no cookies, no user or device ID, no IP address, no user agent, no location. The browser sends `{"e":"add","x":"nordic","l":"vi"}` and nothing else. The server function (`functions/api/e.js`) only accepts known events and short ids, and adds 1 to a total in Cloudflare Workers Analytics Engine. Repeats within 10 seconds are ignored. Nothing is sent when the browser has Do Not Track or Global Privacy Control turned on, or on previews and localhost. The More screen explains this to users.
+
+**Seeing the numbers:** open `/stats.html` on the live site. It shows:
+- visits and home-screen opens per day, week or month, for the last 7, 30 or 90 days;
+- installs, workouts started and finished, and combos generated;
+- the most popular exercises, ranked by trained, added, opened and listened;
+- which combo goals people pick, and the Vietnamese / English split.
+
+Analytics Engine keeps data for about three months. Add `?demo=1` to preview the page with sample data.
+
+**One-time setup for the stats page** (the counting itself works as soon as the site is deployed, through the `TFT_EVENTS` binding in `wrangler.jsonc`):
+1. Cloudflare dashboard → **My Profile → API Tokens → Create Token → Create Custom Token**. Permission: *Account · Account Analytics · Read*. Copy the token.
+2. Workers & Pages → **train-for-trail → Settings → Variables and Secrets**: add `CF_API_TOKEN` (type *Secret*) with the token, and `CF_ACCOUNT_ID` with your account ID.
+3. Redeploy.
+
+For page-level traffic (countries, devices, referrers), you can also switch on **Cloudflare Web Analytics** for the project (Metrics → Web Analytics → Enable). It is also cookieless and does not collect personal data.
+
+## 4. How the code is organised
 
 | Path | What it is |
 |---|---|
@@ -135,7 +168,10 @@ The site's Reference screen links each source to PubMed, PMC or the publisher.
 | `src/sw.js` | Service-worker template (the build stamps a version into it) |
 | `build.py` | Combines `src/` into `public/index.html` and writes `public/sw.js` |
 | `voice/` | VieNeu-TTS generator (`gen_voice.py`) and script exporter (`make_scripts.js`) |
-| `wrangler.jsonc` | Cloudflare Pages config: project `train-for-trail`, output folder `./public` |
+| `wrangler.jsonc` | Cloudflare Pages config: project `train-for-trail`, output folder `./public`, anonymous counter binding `TFT_EVENTS` |
+| `functions/api/e.js` | Receives anonymous counts (event + id + language) and adds them to Analytics Engine |
+| `functions/api/stats.js` | Reads the totals for `public/stats.html` (needs `CF_ACCOUNT_ID` and `CF_API_TOKEN`) |
+| `public/stats.html` | Stats page: traffic, installs, workouts, most popular exercises |
 
 Saved in the browser (`localStorage`): `tsl-lang`, `tsl-combo`, `tsl-gen`, `tsl-fmt`, `tsl-rest`, `tsl-voice`, `tsl-hr`, `tsl-tab`, `tsl-filt`, `tsl-sel`.
 

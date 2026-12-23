@@ -2,5 +2,9 @@
 	// Cloudflare Pages project: the prebuilt site in ./public is served as-is (no build step).
 	"name": "train-for-trail",
 	"pages_build_output_dir": "./public",
-	"compatibility_date": "2026-12-17"
+	"compatibility_date": "2026-12-17",
+	// Anonymous counters (event name + exercise id only). Read by functions/api/stats.js.
+	"analytics_engine_datasets": [
+		{ "binding": "TFT_EVENTS", "dataset": "tft_events" }
+	]
 }

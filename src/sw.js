@@ -10,6 +10,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(k => k.put('index.html', c)); return res; }).catch(() => caches.match('index.html')));
     return;
   }
+  if (u.pathname.includes('/api/')) return; // counters and stats always go to the network
   const cacheable = u.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if (!cacheable) return;
   e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
